@@ -56,7 +56,14 @@ jobs:
           cache: npm
       - run: npm ci
       # Frame rates are never measured here: software rendering is slow and would make results flaky.
-      - run: npx playwright test --project=${{ matrix.browser }}
+      # Firefox runs headed under a virtual display: headless Firefox has no WebGL on a GPU-less runner.
+      - name: Run Playwright (${{ matrix.browser }})
+        run: |
+          if [ "${{ matrix.browser }}" = "firefox" ]; then
+            FIREFOX_HEADED=1 xvfb-run -a npx playwright test --project=firefox
+          else
+            npx playwright test --project=${{ matrix.browser }}
+          fi
         env:
           CI: 'true'
       - uses: actions/upload-artifact@v5

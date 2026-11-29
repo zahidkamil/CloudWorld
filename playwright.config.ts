@@ -41,6 +41,9 @@ export default defineConfig({
       use: {
         ...devices['Desktop Firefox'],
         viewport: { width: 1440, height: 900 },
+        // Headless Firefox on a GPU-less Linux runner exposes no WebGL at all. CI runs it headed under
+        // xvfb-run (FIREFOX_HEADED=1), where it gets WebGL 2 from the llvmpipe software renderer.
+        headless: process.env.FIREFOX_HEADED !== '1',
         launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
       },
     },
