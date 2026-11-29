@@ -28,7 +28,7 @@ regions connect. Every world gets its own planet colours, sky and animated ambie
 
 ### R3 Planet
 
-1. All worlds share one continent shape (a public-domain land mask). Each world supplies its own palette,
+1. All worlds share one continent shape (a public-domain land mask, `public/globe/land-mask.png`). Each world supplies its own palette,
    atmosphere, stars and spin in `library.json` (`globe`).
 2. City reads as a bright blue Earth. Haunted reads as a dark indigo planet with orange coasts and teal mist.
 

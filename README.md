@@ -49,3 +49,7 @@ Each world is a library in `worlds/<id>/` (how every AWS resource looks, plus re
 ## Project layout
 
 See `.kiro/steering/structure.md`. Specs live in `.kiro/specs/`; progress in `docs/PROGRESS.md`.
+
+## Credits
+
+- Planet land shapes: [Natural Earth](https://www.naturalearthdata.com/) 1:110m land (public domain), baked by `npm run bake:land-mask`.

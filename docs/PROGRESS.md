@@ -27,7 +27,7 @@ ambient life per world, constant-size labels, Attack Path removed from the UI. E
 | --- | ------------------------------------------- | --------------------------- |
 | G1  | Larger labels at a constant screen size     | ✅ Done (awaiting approval) |
 | G2  | Remove Attack Path from the UI              | ✅ Done (awaiting approval) |
-| G3  | Geography, land mask and globe maths (pure) | —                           |
+| G3  | Geography, land mask and globe maths (pure) | ✅ Done (awaiting approval) |
 | G4  | Planet scene and per-world `globe` palette  | —                           |
 | G5  | Places and navigation state                 | —                           |
 | G6  | Camera flights and the one-AZ local view    | —                           |

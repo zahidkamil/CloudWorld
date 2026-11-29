@@ -11,9 +11,9 @@ Order matters: each task ends in something you can see. After each task: validat
   - [x] G2.1 Remove the panel mount, mission picker, default-mission setting and `mode` switch; keep `engine/security` and `apps/defender` on disk
   - [x] G2.2 Update `App.test.tsx`, E2E menu tests, `visual-review`, the `product` rule, specs, README and progress notes
   - _Requirements: R7_
-- [ ] G3. Geography, land mask and globe maths (pure)
-  - [ ] G3.1 `engine/geo`: AWS region latitude and longitude table, AZ ring offsets, unknown-region fallback, great-circle and camera-pose maths (tests)
-  - [ ] G3.2 Script that bakes Natural Earth 110m land into `public/globe/land-mask.webp`
+- [x] G3. Geography, land mask and globe maths (pure)
+  - [x] G3.1 `engine/geo`: AWS region latitude and longitude table, AZ ring offsets, unknown-region fallback, great-circle and camera-pose maths (tests)
+  - [x] G3.2 `npm run bake:land-mask` bakes Natural Earth 110m land into `public/globe/land-mask.png` (2048x1024 grayscale, 39 KB, anti-aliased)
   - _Requirements: R3_
 - [ ] G4. Planet scene and per-world `globe` palette
   - [ ] G4.1 `globe` schema block and land-mask planet shader, atmosphere, stars, region pins, Global satellite

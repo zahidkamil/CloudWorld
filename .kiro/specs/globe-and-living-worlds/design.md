@@ -18,16 +18,16 @@ stateDiagram-v2
 
 ## Modules
 
-| Module                        | Role                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `engine/geo`                  | Pure: region latitude and longitude table, AZ ring offsets, fallback, great-circle maths, camera poses |
-| `engine/places`               | Pure: `places(layout)` ordering, `placeOf(resourceId)`, `placeLinks(graph, layout)` aggregation        |
-| `engine/render/ResourceLabel` | Constant screen size labels                                                                            |
-| `themes/kits/globe`           | Land-mask planet shader, atmosphere, stars, pins, satellite, link arcs                                 |
-| `themes/kits/sky`             | Per-world sky dome from `library.sky`                                                                  |
-| `themes/kits/ambient`         | Actor paths (extends the street planner) and instanced animation                                       |
-| `ui/world/PlaceBar`           | Previous, Next, Back to orbit, place name                                                              |
-| `public/globe/land-mask.webp` | Shared land shape baked from Natural Earth 110m (public domain)                                        |
+| Module                        | Role                                                                                                                                                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine/geo`                  | Pure: the 34 commercial AWS Regions (AWS Regions docs) plus GovCloud and China with city coordinates, prefix fallback for unknown Regions, AZ ring, `latLonToVector` (matches three.js UVs), slerp, arcs, `poseOver`, `flightAt` |
+| `engine/places`               | Pure: `places(layout)` ordering, `placeOf(resourceId)`, `placeLinks(graph, layout)` aggregation                                                                                                                                  |
+| `engine/render/ResourceLabel` | Constant screen size labels                                                                                                                                                                                                      |
+| `themes/kits/globe`           | Land-mask planet shader, atmosphere, stars, pins, satellite, link arcs                                                                                                                                                           |
+| `themes/kits/sky`             | Per-world sky dome from `library.sky`                                                                                                                                                                                            |
+| `themes/kits/ambient`         | Actor paths (extends the street planner) and instanced animation                                                                                                                                                                 |
+| `ui/world/PlaceBar`           | Previous, Next, Back to orbit, place name                                                                                                                                                                                        |
+| `public/globe/land-mask.png`  | Shared land shape from Natural Earth 110m (public domain), baked by `npm run bake:land-mask`: 2048x1024 equirectangular grayscale, white = land, matching three.js `SphereGeometry` UVs                                          |
 
 The layout, graph and findings never read the theme. Dioramas stay flat; the camera moves to the place and the globe
 fades out as the sky fades in.
