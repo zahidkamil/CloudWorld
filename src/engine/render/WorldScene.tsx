@@ -15,7 +15,7 @@ import { Island } from './Island';
 import { GltfLandmark } from './GltfLandmark';
 import { Landmark, type LandmarkLook } from './Landmark';
 import { ResourceLabel } from './ResourceLabel';
-import { shouldShowResourceLabel } from './resourceLabelVisibility';
+import { isPriorityLabel, shouldShowResourceLabel } from './resourceLabelVisibility';
 import { landmarkKindOf, LANDMARK_HEIGHT, type LandmarkKind } from './landmarkKind';
 import type { ScenePalette } from './palette';
 
@@ -220,6 +220,7 @@ export function WorldScene({
               name={p.name}
               state={state}
               visible={labelVisible}
+              priority={isPriorityLabel(state, p.id, hoveredId)}
             />
           </group>
         );

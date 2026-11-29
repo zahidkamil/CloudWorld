@@ -22,10 +22,18 @@ interface WorldCanvasProps {
 function RenderProbe({ target }: { target: RefObject<HTMLDivElement | null> }) {
   const gl = useThree((s) => s.gl);
   const frames = useRef(0);
-  useFrame(() => {
+  useFrame((state) => {
     frames.current += 1;
     const el = target.current;
-    if (!el || (frames.current > 3 && frames.current % 30 !== 0)) return;
+    if (!el) return;
+    if (frames.current % 6 === 0) {
+      const controls = state.controls as { target?: { distanceTo: (v: unknown) => number } } | null;
+      const distance = controls?.target
+        ? controls.target.distanceTo(state.camera.position)
+        : state.camera.position.length();
+      el.dataset.cameraDistance = distance.toFixed(1);
+    }
+    if (frames.current > 3 && frames.current % 30 !== 0) return;
     el.dataset.frames = String(frames.current);
     el.dataset.drawCalls = String(gl.info.render.calls);
     el.dataset.triangles = String(gl.info.render.triangles);

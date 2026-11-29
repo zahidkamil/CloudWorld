@@ -1,5 +1,9 @@
 import { Html } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useMemo, useState } from 'react';
+import { Vector3 } from 'three';
 import type { HighlightState } from '@/engine/graph/highlight';
+import { isLabelInRange } from './resourceLabelVisibility';
 
 interface ResourceLabelProps {
   x: number;
@@ -9,19 +13,30 @@ interface ResourceLabelProps {
   name: string;
   state: HighlightState;
   visible: boolean;
+  /** Hovered, selected or type-highlighted: shown from any distance and drawn above the other labels. */
+  priority: boolean;
 }
 
-/** DOM nameplate: readable at every browser zoom, no costly 3D text geometry. */
-export function ResourceLabel({ x, y, z, type, name, state, visible }: ResourceLabelProps) {
-  if (!visible) return null;
+/**
+ * DOM nameplate. It keeps the same size on screen from any camera distance (no `distanceFactor`), so a hovered
+ * resource is just as readable from far away as up close. No costly 3D text geometry.
+ */
+export function ResourceLabel({ x, y, z, type, name, state, visible, priority }: ResourceLabelProps) {
+  const camera = useThree((s) => s.camera);
+  const position = useMemo(() => new Vector3(x, y, z), [x, y, z]);
+  const [inRange, setInRange] = useState(true);
+  useFrame(() => {
+    const next = isLabelInRange(priority, camera.position.distanceTo(position));
+    if (next !== inRange) setInRange(next);
+  });
+  if (!visible || !inRange) return null;
   return (
     <Html
       position={[x, y, z]}
       center
-      zIndexRange={[8, 0]}
+      zIndexRange={priority ? [8, 4] : [3, 0]}
       className={`resource-label resource-label--${state}`}
       pointerEvents="none"
-      distanceFactor={12}
     >
       <span className="resource-label__type">{type}</span>
       <span className="resource-label__name">({name})</span>

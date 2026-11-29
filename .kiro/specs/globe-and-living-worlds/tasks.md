@@ -1,0 +1,55 @@
+# Tasks: Globe and Living Worlds
+
+Order matters: each task ends in something you can see. After each task: validate, report, wait for approval, then commit and push.
+
+- [x] G1. Larger labels at a constant screen size
+  - [x] G1.1 Remove `distanceFactor` from `ResourceLabel`; larger type (about 14 px type, 13 px name), wider name cap, hover and selected on top
+  - [x] G1.2 All-labels layer shows only labels near the camera (pure distance rule, tested); hover and selected always show
+  - [x] G1.3 E2E: a hovered label has the same width at two camera distances
+  - _Requirements: R6_
+- [ ] G2. Remove Attack Path from the UI
+  - [ ] G2.1 Remove the panel mount, mission picker, default-mission setting and `mode` switch; keep `engine/security` and `apps/defender` on disk
+  - [ ] G2.2 Update `App.test.tsx`, E2E menu tests, `visual-review`, the `product` rule, specs, README and progress notes
+  - _Requirements: R7_
+- [ ] G3. Geography, land mask and globe maths (pure)
+  - [ ] G3.1 `engine/geo`: AWS region latitude and longitude table, AZ ring offsets, unknown-region fallback, great-circle and camera-pose maths (tests)
+  - [ ] G3.2 Script that bakes Natural Earth 110m land into `public/globe/land-mask.webp`
+  - _Requirements: R3_
+- [ ] G4. Planet scene and per-world `globe` palette
+  - [ ] G4.1 `globe` schema block and land-mask planet shader, atmosphere, stars, region pins, Global satellite
+  - [ ] G4.2 City bright blue Earth and Haunted dark indigo planet with orange coasts; orbit view E2E
+  - _Requirements: R1.1, R3_
+- [ ] G5. Places and navigation state
+  - [ ] G5.1 Pure `places(layout)` and `placeOf` (tests); `place` state in the selection store
+  - [ ] G5.2 Place bar: Previous, Next, Back to orbit
+  - _Requirements: R1.3_
+- [ ] G6. Camera flights and the one-AZ local view
+  - [ ] G6.1 State machine (orbit, region, local) with eased slerp and distance; reduced-motion jump cuts
+  - [ ] G6.2 Local view renders only the selected district
+  - _Requirements: R1_
+- [ ] G7. Connections between AZs and regions
+  - [ ] G7.1 Pure `placeLinks(graph, layout)` aggregation (tests)
+  - [ ] G7.2 Arcs at Orbit (regions) and Region (AZs) levels, hover list, click to fly, selection highlight, legend
+  - _Requirements: R2_
+- [ ] G8. Selection across places
+  - [ ] G8.1 Panel, legend and links fly to the resource's place; labels and highlight counts stay correct
+  - _Requirements: R1.4_
+- [ ] G9. Sky for every world
+  - [ ] G9.1 `sky` schema block and sky dome that fades with the descent; City bright blue with sun and clouds, Haunted dark night with moon and stars
+  - [ ] G9.2 HUD toggle shows only when `nightScene` exists
+  - _Requirements: R4_
+- [ ] G10. Ambient life engine and City actors
+  - [ ] G10.1 `ambient` schema, actor path planner (sidewalk, lane, sky), instanced part animation, reduced-motion static poses (tests)
+  - [ ] G10.2 Blender kit support for part-joined actor GLBs; City pedestrians and birds
+  - _Requirements: R5_
+- [ ] G11. Haunted actors and distinctness
+  - [ ] G11.1 Zombies (shamble, lanes and graveyard lots) and bats (erratic flap), each with its own models and behaviours
+  - [ ] G11.2 Distinctness test: no shared actor files or behaviour tables (the planet land mask is exempt)
+  - _Requirements: R5.2_
+- [ ] G12. Skill, template, validator and workflow
+  - [ ] G12.1 Skill, template and `create-world` workflow require `globe`, `sky`, `ambient` and `actor:*` entries with vivid imagery
+  - [ ] G12.2 `validate-worlds` accepts and checks `actor:` keys and the new blocks; add Aqua's fish and plankton as planned entries
+  - _Requirements: R8_
+- [ ] G13. Previews, docs and full verification
+  - [ ] G13.1 New card previews, progress doc and specs, performance tuning
+  - [ ] G13.2 Format, validate, build, audit, visual review, full Playwright; 1440x900 screenshots of orbit, region, local and sky in both worlds

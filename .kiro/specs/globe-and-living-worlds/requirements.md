@@ -1,0 +1,69 @@
+# Requirements: Globe and Living Worlds
+
+Approved November 14, 2026. Extends the theme-composer and game-interface specs.
+
+## Introduction
+
+CloudWorld shows infrastructure on one flat slab. This spec replaces that with a planet seen from space.
+Each region is a pin, you dive into one availability zone at a time, and you can zoom out to see how AZs and
+regions connect. Every world gets its own planet colours, sky and animated ambient life. Attack Path leaves the UI.
+
+## Requirements
+
+### R1 Place navigation
+
+1. The world opens in orbit: a planet with one pin per region, a Global satellite and, when needed, an Unresolved marker.
+2. A place is one AZ, one region's "Regional services", Global, or Unresolved. Entering a place shows only that
+   place's district.
+3. Previous, Next and "Back to orbit" move between places in a stable order (region by region, AZs in order).
+4. Selecting a resource anywhere (panel, legend, link, search) flies the camera to its place.
+5. Reduced motion replaces flights with jump cuts.
+
+### R2 Connections
+
+1. Zooming out from a place shows its region: AZ markers with links between AZs.
+2. Zooming out again shows orbit: region pins with links between regions.
+3. A link aggregates every graph edge between two places (count and kinds). Hover lists them, click flies to the far end.
+4. Selecting a resource lights up its own links at every level.
+
+### R3 Planet
+
+1. All worlds share one continent shape (a public-domain land mask). Each world supplies its own palette,
+   atmosphere, stars and spin in `library.json` (`globe`).
+2. City reads as a bright blue Earth. Haunted reads as a dark indigo planet with orange coasts and teal mist.
+
+### R4 Sky
+
+1. Each world has one fixed sky that suits its mood (`sky` in `library.json`): City bright blue with a sun and clouds,
+   Haunted a dark night with a moon and stars, Aqua a colour that suits it.
+2. The sky fades in when descending into a place and out when returning to orbit.
+3. Light and dark modes are not required. `nightScene` stays optional, and the HUD toggle shows only for worlds that define it.
+
+### R5 Ambient life
+
+1. Each world has animated actors (`ambient` in `library.json`): City people walking and birds flying, Haunted
+   zombies walking and bats flying, Aqua fish swimming.
+2. The engine, behaviours (walker, flyer, swimmer) and the Blender pipeline are shared. Every world builds its own
+   actor models and layouts. No actor file is shared between worlds.
+3. Actors are instanced parts animated in code, and stay inside the draw-call budget. Reduced motion shows static poses.
+
+### R6 Labels
+
+1. A resource label is the same readable size on screen from any camera distance.
+2. Hovered and selected labels are always shown and drawn on top. The all-labels layer only shows labels near the camera.
+
+### R7 Attack Path removed from the UI
+
+1. No Attack Path panel, mission picker or default-mission setting. The menu goes World, then Start.
+2. `engine/security` stays on disk, unmounted, for later.
+
+### R8 World creation
+
+1. The `create-cloudworld-world` skill, template, workflow and validator require a `globe` palette, a `sky`, an `ambient`
+   block with `actor:*` entries (walker, flyer, swimmer) and the existing vivid imagery rules.
+
+## Non-goals
+
+- Bending the diorama onto the sphere. Dioramas stay flat; the camera dives to the place.
+- Skeletal animation clips. Actors are procedural parts.
+- Required light/dark modes for every world.

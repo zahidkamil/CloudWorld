@@ -18,6 +18,31 @@ Source of truth for task status. Detailed subtasks live in `.kiro/specs/*/tasks.
 | 12  | Production validation, docs, deployment                      | —                           |
 | 13  | Create World with an LLM key (DEFERRED, likely out of scope) | —                           |
 
+## Globe and Living Worlds (new spec, approved November 14, 2026)
+
+Spec: `.kiro/specs/globe-and-living-worlds/`. Planet view from space, one AZ at a time, connections between AZs and regions, a sky and
+ambient life per world, constant-size labels, Attack Path removed from the UI. Each task ends in a visible result and waits for approval.
+
+| #   | Task                                        | Status                      |
+| --- | ------------------------------------------- | --------------------------- |
+| G1  | Larger labels at a constant screen size     | ✅ Done (awaiting approval) |
+| G2  | Remove Attack Path from the UI              | —                           |
+| G3  | Geography, land mask and globe maths (pure) | —                           |
+| G4  | Planet scene and per-world `globe` palette  | —                           |
+| G5  | Places and navigation state                 | —                           |
+| G6  | Camera flights and the one-AZ local view    | —                           |
+| G7  | Connections between AZs and regions         | —                           |
+| G8  | Selection across places                     | —                           |
+| G9  | Sky for every world                         | —                           |
+| G10 | Ambient life engine and City actors         | —                           |
+| G11 | Haunted actors and distinctness             | —                           |
+| G12 | Skill, template, validator and workflow     | —                           |
+| G13 | Previews, docs and full verification        | —                           |
+
+Decisions: one fixed sky per world (no required light/dark modes, `nightScene` stays optional); one shared land-mask planet shape with
+per-world palettes; actors are procedural instanced parts, with the engine shared and models owned by each world; Attack Path is hidden,
+and `engine/security` stays on disk.
+
 World instruction sets (`worlds/modern-city`, `haunted-world`, `aqua-world`), the `create-cloudworld-world` Skill,
 the `world-builder` agent and the `create-world` Kiro Workflow are written. Modern City and Haunted World are `built`; Aqua is built in Task 11.
 
@@ -39,9 +64,11 @@ a plain description and deduces the world name.
 - Both worlds are original Blender MCP libraries built from scripts (`worlds/<id>/blender/build_library.py`) on a shared kit
   (`worlds/_shared/blender/cw_kit.py`): Blender Z up exported +Y up (no rotation in the app), three materials (vertex-coloured
   `paint`, `glow`, `neon`) joined per material, Draco with the decoder self-hosted in `public/draco/`.
-- **Modern City** is a Manhattan-style downtown: 31 GLBs (264 KB). EC2 is sized by `instance_type`: walk-up (nano/micro), limestone
-  mid-rise (small/medium), art-deco skyscraper (large/xlarge), glass supertall (2xlarge+). RDS is a copper-domed rotunda, DynamoDB a
-  tank refinery, Lambda a food truck, the load balancer a Times-Square junction. Props: yellow cabs, food carts, cafés, shop rows.
+- **Modern City** is a sunlit Los Angeles downtown: 31 GLBs. EC2 is sized by `instance_type`: stucco low-rise with a mural (nano/micro),
+  turquoise Art Deco loft (small/medium), glass curtain-wall tower (large/xlarge), crowned glass supertall (2xlarge+). RDS is a
+  Griffith-style domed observatory, DynamoDB a tank refinery, Lambda a food truck, the load balancer the Four Level Interchange, the
+  internet gateway the Sixth Street Viaduct, IAM City Hall, CloudWatch Union Station. Palm-lined streets (`streets.treeStyle: palm`).
+  Props: convertibles, taco carts, juice shacks, shop rows.
 - **Haunted World** is a vampire estate: 32 GLBs. EC2 grows from a crooked cottage to a Victorian house, a gated manor and Dracula's
   castle. RDS is a round moon crypt, DynamoDB a cauldron brewery, the internet gateway a castle gatehouse. Props: hearses, pumpkin
   heaps, ghosts, little graveyards, dead trees with fairy lights. Orange lantern pools on cobbled lanes.

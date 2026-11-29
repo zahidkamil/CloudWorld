@@ -63,6 +63,51 @@ test.describe('3D world from the graph', () => {
     await expect(canvas).toHaveAttribute('data-selected', EC2);
   });
 
+  test('a resource label keeps the same on-screen size from near and far', async ({ page }) => {
+    await enterWorld(page, 'Modern City');
+    const canvas = await ready(page);
+    const cameraDistance = async () => Number((await canvas.getAttribute('data-camera-distance')) ?? 0);
+    /** Waits until the camera has stopped moving (flights and damping finished). */
+    const stableDistance = async () => {
+      let previous = -1;
+      await expect
+        .poll(
+          async () => {
+            const now = await cameraDistance();
+            const still = Math.abs(now - previous) < 0.15;
+            previous = now;
+            return still;
+          },
+          { timeout: 20_000, intervals: [500] },
+        )
+        .toBe(true);
+      return previous;
+    };
+    await focusFromPanel(page, 'web-east-0');
+    await expect(canvas).toHaveAttribute('data-selected', EC2);
+    const label = page.locator('.resource-label--primary').first();
+    await expect(label).toBeVisible();
+    // The focus flight ends about 15 units from the target. Wait for it to arrive, then for the camera to rest.
+    await expect.poll(cameraDistance, { timeout: 20_000 }).toBeLessThan(25);
+    const nearDistance = await stableDistance();
+    const near = (await label.boundingBox())!;
+    expect(near.width).toBeGreaterThan(90);
+
+    // Pull the camera far back: the label must not shrink.
+    const { x, y } = await freeCentre(page);
+    await page.mouse.move(x, y);
+    for (let i = 0; i < 24; i += 1) {
+      await page.mouse.wheel(0, 500);
+      await page.waitForTimeout(60);
+    }
+    const farDistance = await stableDistance();
+    expect(farDistance).toBeGreaterThan(nearDistance * 1.6);
+    await expect(label).toBeVisible();
+    const far = (await label.boundingBox())!;
+    expect(Math.abs(far.width - near.width)).toBeLessThanOrEqual(2);
+    expect(Math.abs(far.height - near.height)).toBeLessThanOrEqual(2);
+  });
+
   test('selecting highlights dependencies and shared peers, and dims the rest', async ({ page }) => {
     await enterWorld(page, 'Haunted World');
     const canvas = await ready(page, true);
@@ -121,7 +166,9 @@ test.describe('legend highlighting and nameplates', () => {
 
     await page.getByRole('button', { name: 'Labels' }).click();
     await expect(page.getByRole('button', { name: 'Labels' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.resource-label')).toHaveCount(60);
+    // Labels keep one size on screen, so the layer names only the resources near the camera.
+    await expect.poll(async () => page.locator('.resource-label').count()).toBeGreaterThan(3);
+    expect(await page.locator('.resource-label').count()).toBeLessThan(60);
     await page.getByRole('button', { name: 'Labels' }).click();
     await expect(page.getByRole('button', { name: 'Labels' })).toHaveAttribute('aria-pressed', 'false');
     // Selection label remains after the all-label layer closes.
