@@ -6,7 +6,7 @@ Skeleton Crew hackathon (deadline December 4, 2026, 5 PM Eastern).
 Two applications share one foundation (parser, graph, registry, topology, layout, themes, renderer):
 
 - **CloudWorld Explorer:** explore infrastructure, select resources, trace relationships.
-- **CloudWorld Defender:** find attack paths, investigate findings, choose remediations, earn points.
+- **CloudWorld Defender (paused):** find attack paths, investigate findings, choose remediations, earn points. The Attack Path mission is hidden from the UI (globe-and-living-worlds G2). `engine/security` and `apps/defender` stay on disk, unmounted, for later.
 
 ## Priorities (in order)
 

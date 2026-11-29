@@ -28,15 +28,15 @@ const PALETTES: Record<string, ScenePalette> = {
     decor: 'blossom',
   },
   'haunted-world': {
-    background: '#141a3a',
-    ground: '#4f4a68',
-    earth: '#2c2640',
+    background: '#7a7596',
+    ground: '#7a7596',
+    earth: '#463e60',
     base: '#5b5f78',
     roof: '#2f3d7d',
     accent: '#ff8a2b',
     glow: '#ffb454',
     skyLight: '#7686e0',
-    groundLight: '#241d40',
+    groundLight: '#3e3466',
     keyLight: '#a9b9ff',
     keyIntensity: 2.3,
     fillIntensity: 1.05,
@@ -66,8 +66,7 @@ export default function WorldStage({ themeId }: { themeId: string }) {
   const [reducedMotion] = useState(prefersReducedMotion);
   const [library, setLibrary] = useState<WorldLibrary | null>(null);
   const inspectorWidth = usePanelLayout((s) => s.inspectorWidth);
-  const missionPanelOpen = usePanelLayout((s) => s.missionPanelOpen);
-  const insets = insetsFor({ inspectorWidth, missionPanelOpen }, window.innerWidth);
+  const insets = insetsFor({ inspectorWidth }, window.innerWidth);
 
   useEffect(() => {
     let cancelled = false;

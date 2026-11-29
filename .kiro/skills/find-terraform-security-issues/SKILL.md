@@ -5,7 +5,7 @@ description: Find security issues such as open ports, public buckets, and wildca
 
 # Find security issues in Terraform plan JSON
 
-CloudWorld Defender turns findings into a game: each finding has evidence, three hints, and simulated fixes.
+CloudWorld Defender turns findings into a game: each finding has evidence, three hints, and simulated fixes. The Attack Path UI is paused (hidden from the app); the rules engine in `src/engine/security/` and its tests stay for later.
 Findings come from pure rules in `src/engine/security/`. This skill covers how to find issues in a plan,
 which tools can help, and how to turn an issue into a rule.
 

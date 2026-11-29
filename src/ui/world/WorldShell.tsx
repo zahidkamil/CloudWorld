@@ -5,7 +5,6 @@ import { importPlan } from '@/engine/graph/importPlan';
 import { detectWebGL } from '@/engine/render/webgl';
 import { BUNDLED_SAMPLES } from '@/samples';
 import { BUILT_IN_WORLDS } from '@/themes/worlds';
-import { DefenderPanel } from '@/apps/defender/DefenderPanel';
 import { GraphInspector } from './GraphInspector';
 import { usePanelLayout } from './panelLayout';
 import './world-shell.css';
@@ -16,16 +15,11 @@ const WorldStage = lazy(() => import('./WorldStage'));
  * In-world HUD frame. The 3D renderer, legend, and inspector are mounted here in later tasks.
  */
 export function WorldShell() {
-  const { mode, themeId, lightingPreset, graph, setGraph, setMode, setTheme, toggleLighting, returnToMenu } =
-    useSession();
+  const { themeId, lightingPreset, graph, setGraph, setTheme, toggleLighting, returnToMenu } = useSession();
   const fit = useSelection((s) => s.fit);
   const showLabels = useSelection((s) => s.showLabels);
   const toggleLabels = useSelection((s) => s.toggleLabels);
   const inspectorWidth = usePanelLayout((s) => s.inspectorWidth);
-  const setMissionPanelOpen = usePanelLayout((s) => s.setMissionPanelOpen);
-  useEffect(() => {
-    setMissionPanelOpen(mode === 'defender');
-  }, [mode, setMissionPanelOpen]);
   const world = BUILT_IN_WORLDS.find((w) => w.id === themeId);
   const webgl = useMemo(() => detectWebGL(), []);
 
@@ -47,7 +41,7 @@ export function WorldShell() {
 
   return (
     <div
-      className={`world-shell${mode === 'defender' ? ' has-mission-panel' : ''}`}
+      className="world-shell"
       data-theme={themeId}
       style={{ '--inspector-width': `${inspectorWidth}px` } as CSSProperties}
     >
@@ -58,19 +52,6 @@ export function WorldShell() {
         <div className="hud-title">
           <span className="hud-title__brand">CloudWorld</span>
           <span className="hud-title__world">{world?.name ?? 'Custom world'}</span>
-        </div>
-        <div className="hud-group" role="group" aria-label="Mission">
-          {(['explorer', 'defender'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={`hud-button${mode === m ? ' is-active' : ''}`}
-              aria-pressed={mode === m}
-              onClick={() => setMode(m)}
-            >
-              {m === 'explorer' ? 'Showcase' : 'Attack Path'}
-            </button>
-          ))}
         </div>
         <button type="button" className="hud-button" onClick={fit} title="Frame the whole world">
           Fit view
@@ -120,7 +101,6 @@ export function WorldShell() {
       <p className="world-hint" aria-hidden="true">
         Drag to orbit · Right-drag to pan · Scroll to zoom · Click a building to inspect it
       </p>
-      {mode === 'defender' && <DefenderPanel />}
       <GraphInspector />
     </div>
   );

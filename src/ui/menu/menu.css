@@ -508,133 +508,6 @@
   height: 34px;
 }
 
-/* ---------- Mission picker ---------- */
-.mission-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  background: rgba(4, 7, 18, 0.72);
-  backdrop-filter: blur(6px);
-  animation: fade-in 0.2s ease;
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.97);
-  }
-}
-.mission-dialog {
-  width: min(820px, 100%);
-  max-height: 100%;
-  overflow: auto;
-  display: grid;
-  grid-template-columns: minmax(180px, 0.8fr) 1.6fr;
-  border-radius: 24px;
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  background: linear-gradient(160deg, #161d3a, #0c1226);
-  box-shadow:
-    0 40px 90px rgba(0, 0, 0, 0.6),
-    0 0 50px color-mix(in srgb, var(--accent) 25%, transparent);
-  animation: pop-in 0.25s ease;
-}
-.mission-dialog__art {
-  min-height: 160px;
-}
-.mission-dialog__art > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.mission-dialog__body {
-  display: grid;
-  gap: 14px;
-  align-content: start;
-  padding: 24px;
-}
-.mission-dialog__body h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 2rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-.mission-dialog__body .menu-kicker {
-  color: var(--accent);
-}
-.mission-dialog__body .link-button {
-  justify-self: start;
-}
-.mission-grid {
-  display: grid;
-  gap: 12px;
-}
-.mission-card {
-  display: grid;
-  gap: 8px;
-  padding: 16px 18px;
-  text-align: left;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: rgba(30, 41, 59, 0.75);
-  transition:
-    transform 0.18s,
-    border-color 0.18s,
-    background 0.18s;
-}
-.mission-card:hover,
-.mission-card:focus-visible {
-  transform: translateX(4px);
-}
-.mission-card--explorer:hover,
-.mission-card--explorer:focus-visible {
-  border-color: #5eead4;
-  background: linear-gradient(135deg, rgba(20, 83, 74, 0.55), rgba(30, 41, 59, 0.8));
-}
-.mission-card--defender:hover,
-.mission-card--defender:focus-visible {
-  border-color: #fb923c;
-  background: linear-gradient(135deg, rgba(124, 45, 18, 0.6), rgba(30, 41, 59, 0.8));
-}
-.mission-card__top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.mission-card__top strong {
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.mission-card__tagline {
-  color: #cbd5e1;
-}
-.mission-card__perks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.mission-card__perks span {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.16);
-  font-size: 0.76rem;
-  color: #e2e8f0;
-}
-.mission-card__go {
-  font-weight: 800;
-  color: #fde68a;
-}
-
 /* ---------- Settings ---------- */
 .settings-body {
   position: relative;
@@ -662,9 +535,6 @@
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 14px;
 }
-.choice-grid--two {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-}
 .choice-card {
   display: grid;
   gap: 4px;
@@ -679,9 +549,6 @@
     transform 0.18s,
     border-color 0.18s,
     box-shadow 0.18s;
-}
-.choice-card--text {
-  padding: 16px 18px;
 }
 .choice-card:hover:not(:disabled) {
   transform: translateY(-3px);
@@ -719,10 +586,6 @@
 .choice-card__sub {
   padding-inline: 14px;
 }
-.choice-card--text .choice-card__name,
-.choice-card--text .choice-card__sub {
-  padding-inline: 0;
-}
 .choice-card__name {
   font-family: var(--font-display);
   font-size: 1.3rem;
@@ -747,12 +610,6 @@
   .menu-header {
     grid-template-columns: 1fr;
     justify-items: start;
-  }
-  .mission-dialog {
-    grid-template-columns: 1fr;
-  }
-  .mission-dialog__art {
-    max-height: 150px;
   }
 }
 

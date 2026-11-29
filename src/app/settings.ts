@@ -7,7 +7,6 @@ export const settingsSchema = z.object({
   version: z.literal(1),
   /** Must be a world that can be played today. Locked or removed worlds fall back to the default. */
   defaultWorld: z.string().refine(isPlayableWorld),
-  defaultMission: z.enum(['explorer', 'defender']),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -15,7 +14,6 @@ export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = {
   version: 1,
   defaultWorld: 'modern-city',
-  defaultMission: 'explorer',
 };
 
 /** Reads saved settings. Anything missing, corrupted, or from another version falls back to the defaults. */

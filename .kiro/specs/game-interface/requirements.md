@@ -6,10 +6,10 @@ The interface should feel like a game, not a developer dashboard.
 ## R0 Start menu (game feel)
 
 - R0.1 The app SHALL open on a start menu with two choices: World and Settings. Wording SHALL feel like a game (for example choosing a world to play in), not a dashboard.
-- R0.2 Settings SHALL let the player pick a default world and a default mission. Both SHALL be saved on the device, validated when read, and pre-selected on the World screen. A Quick play shortcut SHALL enter the default world and mission.
+- R0.2 Settings SHALL let the player pick a default world. _(The default mission was removed with Attack Path: see globe-and-living-worlds R7.)_ Original text: a default world and a default mission. Both SHALL be saved on the device, validated when read, and pre-selected on the World screen. A Quick play shortcut SHALL enter the default world and mission.
 - R0.3 World SHALL show every world as a card with a preview, tagline, and a Default badge. Worlds that are not built yet SHALL show as locked, Coming soon.
-- R0.4 Choosing a world SHALL ask for a mission: Showcase (watch the Terraform come alive) or Attack Path (hunt the attack path for points).
-- R0.5 Attack Path SHALL show a score, how many findings are caught out of the total, progressive hints that cost points, and simulated fixes. When there are no findings it SHALL say "No findings".
+- R0.4 _(Superseded by globe-and-living-worlds R7: choosing a world now starts it directly.)_ Choosing a world SHALL ask for a mission: Showcase (watch the Terraform come alive) or Attack Path (hunt the attack path for points).
+- R0.5 _(Paused: the Attack Path panel is not mounted in the UI.)_ Attack Path SHALL show a score, how many findings are caught out of the total, progressive hints that cost points, and simulated fixes. When there are no findings it SHALL say "No findings".
 
 ## R1 Landing
 

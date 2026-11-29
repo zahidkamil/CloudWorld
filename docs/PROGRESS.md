@@ -12,8 +12,8 @@ Source of truth for task status. Detailed subtasks live in `.kiro/specs/*/tasks.
 | 6   | Haunted World library (Blender MCP models)                   | ✅ Done (awaiting approval) |
 | 7   | Game interface and synchronized navigation                   | —                           |
 | 8   | Region/AZ variation and saved themes                         | —                           |
-| 9   | Defender rules                                               | —                           |
-| 10  | Guided Defender mission and Explorer polish                  | —                           |
+| 9   | Defender rules (paused: Attack Path UI removed, engine kept) | —                           |
+| 10  | Guided Defender mission (paused) and Explorer polish         | —                           |
 | 11  | Aqua world, built with the `create-world` Kiro Workflow      | —                           |
 | 12  | Production validation, docs, deployment                      | —                           |
 | 13  | Create World with an LLM key (DEFERRED, likely out of scope) | —                           |
@@ -26,7 +26,7 @@ ambient life per world, constant-size labels, Attack Path removed from the UI. E
 | #   | Task                                        | Status                      |
 | --- | ------------------------------------------- | --------------------------- |
 | G1  | Larger labels at a constant screen size     | ✅ Done (awaiting approval) |
-| G2  | Remove Attack Path from the UI              | —                           |
+| G2  | Remove Attack Path from the UI              | ✅ Done (awaiting approval) |
 | G3  | Geography, land mask and globe maths (pure) | —                           |
 | G4  | Planet scene and per-world `globe` palette  | —                           |
 | G5  | Places and navigation state                 | —                           |
@@ -52,7 +52,7 @@ the `world-builder` agent and the `create-world` Kiro Workflow are written. Mode
 WebGL 2 availability, Three.js frame rendering (frames, draw calls, triangles), theme switching,
 navigation and mode state, and camera drag. Only `@visual` pixel baselines are Chromium-only.
 
-## Start menu and Attack Path (added after Task 2)
+## Start menu and Attack Path (added after Task 2; the mission picker and Attack Path were removed in G2)
 
 Start menu (World, Settings), world select, mission picker, saved defaults, locked Aqua card, and the Attack Path panel with a first real
 rule (open sensitive ports) are done. Attack paths across resources, more rules, and 3D finding markers stay in Task 9.

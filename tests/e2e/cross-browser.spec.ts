@@ -81,14 +81,10 @@ test.describe('cross-browser rendering', () => {
     expect(before.equals(after), 'orbit drag should move the camera').toBe(false);
   });
 
-  test('navigation keeps mode and theme consistent', async ({ page }) => {
-    await enterWorld(page, 'Haunted World', 'Attack Path');
+  test('navigation keeps the theme consistent', async ({ page }) => {
+    await enterWorld(page, 'Haunted World');
     await waitForFrames(page, 10);
-    await expect(page.getByRole('button', { name: 'Attack Path' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByLabel('Theme')).toHaveValue('haunted-world');
-
-    await page.getByRole('button', { name: 'Showcase' }).click();
-    await expect(page.getByRole('button', { name: 'Showcase' })).toHaveAttribute('aria-pressed', 'true');
 
     await page.getByRole('button', { name: /Menu/ }).click();
     await expect(page.getByRole('heading', { name: 'CloudWorld' })).toBeVisible();
@@ -98,10 +94,6 @@ test.describe('cross-browser rendering', () => {
       .getByRole('button', { name: /^World/ })
       .click();
     await page.getByRole('button', { name: /^Modern City\./ }).click();
-    await page
-      .getByRole('dialog')
-      .getByRole('button', { name: /Start Showcase/ })
-      .click();
     await expect(page.getByLabel('Theme')).toHaveValue('modern-city');
     await waitForFrames(page, 10);
   });

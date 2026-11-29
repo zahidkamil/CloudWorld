@@ -7,9 +7,9 @@ Order matters: each task ends in something you can see. After each task: validat
   - [x] G1.2 All-labels layer shows only labels near the camera (pure distance rule, tested); hover and selected always show
   - [x] G1.3 E2E: a hovered label has the same width at two camera distances
   - _Requirements: R6_
-- [ ] G2. Remove Attack Path from the UI
-  - [ ] G2.1 Remove the panel mount, mission picker, default-mission setting and `mode` switch; keep `engine/security` and `apps/defender` on disk
-  - [ ] G2.2 Update `App.test.tsx`, E2E menu tests, `visual-review`, the `product` rule, specs, README and progress notes
+- [x] G2. Remove Attack Path from the UI
+  - [x] G2.1 Remove the panel mount, mission picker, default-mission setting and `mode` switch; keep `engine/security` and `apps/defender` on disk
+  - [x] G2.2 Update `App.test.tsx`, E2E menu tests, `visual-review`, the `product` rule, specs, README and progress notes
   - _Requirements: R7_
 - [ ] G3. Geography, land mask and globe maths (pure)
   - [ ] G3.1 `engine/geo`: AWS region latitude and longitude table, AZ ring offsets, unknown-region fallback, great-circle and camera-pose maths (tests)

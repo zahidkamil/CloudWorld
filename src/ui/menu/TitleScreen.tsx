@@ -1,7 +1,6 @@
 import { useSession } from '@/app/store';
 import { WorldPreviewArt } from '@/ui/landing/WorldPreviewArt';
 import { worldById } from '@/themes/worlds';
-import { missionById } from './missions';
 import { GlobeIcon, GearIcon } from './icons';
 import { MenuBackground } from './MenuBackground';
 import './menu.css';
@@ -13,7 +12,6 @@ export function TitleScreen() {
   const graph = useSession((s) => s.graph);
   const openImport = useSession((s) => s.openImport);
   const quickWorld = worldById(settings.defaultWorld);
-  const quickMission = missionById(settings.defaultMission);
 
   return (
     <main className="menu-screen title-screen">
@@ -26,7 +24,7 @@ export function TitleScreen() {
       </div>
 
       <div className="title-center">
-        <p className="title-kicker">Build · Explore · Defend</p>
+        <p className="title-kicker">Build · Explore · Discover</p>
         <h1 className="title-logo">CloudWorld</h1>
         <p className="title-tagline">Pick a world. Bring your cloud to life.</p>
 
@@ -49,7 +47,7 @@ export function TitleScreen() {
             </span>
             <span className="menu-button__text">
               <strong>Settings</strong>
-              <small>Choose your favourite world and mission</small>
+              <small>Choose your favourite world</small>
             </span>
             <span className="menu-button__arrow" aria-hidden="true">
               ›
@@ -58,15 +56,9 @@ export function TitleScreen() {
         </nav>
 
         {quickWorld && (
-          <button
-            type="button"
-            className="quick-play"
-            onClick={() => enterWorld(settings.defaultWorld, settings.defaultMission)}
-          >
+          <button type="button" className="quick-play" onClick={() => enterWorld(settings.defaultWorld)}>
             <span className="quick-play__label">Quick play</span>
-            <span>
-              {quickWorld.name} · {quickMission.name}
-            </span>
+            <span>{quickWorld.name}</span>
           </button>
         )}
 

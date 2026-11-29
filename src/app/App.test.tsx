@@ -10,7 +10,6 @@ describe('App navigation', () => {
     window.localStorage.clear();
     useSession.setState({
       screen: 'title',
-      mode: 'explorer',
       themeId: 'modern-city',
       settings: DEFAULT_SETTINGS,
       graph: null,
@@ -25,36 +24,21 @@ describe('App navigation', () => {
     expect(within(menu).getByRole('button', { name: /Settings/ })).toBeInTheDocument();
   });
 
-  it('World -> choose a world -> choose a mission starts the game', async () => {
+  it('World -> choose a world starts the game, with no mission to pick', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: /^World/ }));
     expect(screen.getByRole('heading', { name: 'Choose your world' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Haunted World/ }));
-    const dialog = screen.getByRole('dialog', { name: 'Choose your mission' });
-    await user.click(within(dialog).getByRole('button', { name: /Start Attack Path/ }));
-
-    expect(useSession.getState()).toMatchObject({
-      screen: 'world',
-      themeId: 'haunted-world',
-      mode: 'defender',
-    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(useSession.getState()).toMatchObject({ screen: 'world', themeId: 'haunted-world' });
     expect(screen.getByLabelText('Theme')).toHaveValue('haunted-world');
-    expect(screen.getByRole('button', { name: 'Attack Path' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('button', { name: 'Attack Path' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Showcase' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: /Menu/ }));
     expect(screen.getByRole('heading', { name: 'CloudWorld' })).toBeInTheDocument();
-  });
-
-  it('closes the mission picker with Escape', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(screen.getByRole('button', { name: /^World/ }));
-    await user.click(screen.getByRole('button', { name: /Modern City/ }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('shows the locked world as coming soon and cannot be entered', async () => {
@@ -65,39 +49,33 @@ describe('App navigation', () => {
     expect(aqua).toBeDisabled();
   });
 
-  it('settings change the default world and mission, and they are saved and preselected', async () => {
+  it('settings change the default world, and it is saved and preselected', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: /Settings/ }));
+    expect(screen.queryByText('Default mission')).toBeNull();
     await user.click(screen.getByRole('radio', { name: 'Haunted World' }));
-    await user.click(screen.getByRole('radio', { name: /Attack Path/ }));
-    expect(screen.getByRole('status')).toHaveTextContent(/Attack Path is now your default mission/);
+    expect(screen.getByRole('status')).toHaveTextContent(/Haunted World is now your default world/);
 
     expect(JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? '{}')).toMatchObject({
       defaultWorld: 'haunted-world',
-      defaultMission: 'defender',
     });
 
     await user.click(screen.getByRole('button', { name: /Back/ }));
-    expect(screen.getByRole('button', { name: /Quick play/ })).toHaveTextContent(
-      'Haunted World · Attack Path',
-    );
+    expect(screen.getByRole('button', { name: /Quick play/ })).toHaveTextContent('Haunted World');
 
     await user.click(screen.getByRole('button', { name: /^World/ }));
     const tile = screen.getByRole('button', { name: /Haunted World\./ });
     expect(within(tile).getByText('Default')).toBeInTheDocument();
-    await user.click(tile);
-    expect(within(screen.getByRole('dialog')).getByText('Your default')).toBeInTheDocument();
   });
 
-  it('quick play enters the default world and mission', async () => {
+  it('quick play enters the default world', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: /Quick play/ }));
     expect(useSession.getState()).toMatchObject({
       screen: 'world',
       themeId: 'modern-city',
-      mode: 'explorer',
     });
   });
 

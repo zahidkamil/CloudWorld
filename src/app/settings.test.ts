@@ -17,24 +17,23 @@ describe('settings', () => {
     expect(loadSettings(memory())).toEqual(DEFAULT_SETTINGS);
   });
 
+  it('still loads settings saved before missions were removed, dropping the old field', () => {
+    const store = memory(
+      JSON.stringify({ version: 1, defaultWorld: 'haunted-world', defaultMission: 'defender' }),
+    );
+    expect(loadSettings(store)).toEqual({ version: 1, defaultWorld: 'haunted-world' });
+  });
+
   it('round-trips saved settings', () => {
     const store = memory();
-    saveSettings({ version: 1, defaultWorld: 'haunted-world', defaultMission: 'defender' }, store);
-    expect(loadSettings(store)).toEqual({
-      version: 1,
-      defaultWorld: 'haunted-world',
-      defaultMission: 'defender',
-    });
+    saveSettings({ version: 1, defaultWorld: 'haunted-world' }, store);
+    expect(loadSettings(store)).toEqual({ version: 1, defaultWorld: 'haunted-world' });
   });
 
   it.each([
     ['not json', '{oops'],
-    [
-      'wrong version',
-      JSON.stringify({ version: 2, defaultWorld: 'modern-city', defaultMission: 'explorer' }),
-    ],
-    ['locked world', JSON.stringify({ version: 1, defaultWorld: 'aqua-world', defaultMission: 'explorer' })],
-    ['bad mission', JSON.stringify({ version: 1, defaultWorld: 'modern-city', defaultMission: 'nope' })],
+    ['wrong version', JSON.stringify({ version: 2, defaultWorld: 'modern-city' })],
+    ['locked world', JSON.stringify({ version: 1, defaultWorld: 'aqua-world' })],
   ])('ignores corrupted data (%s)', (_name, raw) => {
     expect(loadSettings(memory(raw))).toEqual(DEFAULT_SETTINGS);
   });

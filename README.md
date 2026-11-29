@@ -3,7 +3,7 @@
 Explore and defend your AWS infrastructure as an interactive 3D game world, generated from Terraform plan JSON.
 
 - **CloudWorld Explorer** — walk your infrastructure and trace how resources connect.
-- **CloudWorld Defender** — find attack paths, investigate risks, and choose remediations.
+- **CloudWorld Defender** (paused) — attack paths and remediations are planned for later; the rules engine stays in the repo.
 
 Everything runs in the browser. No AWS credentials, backend, or installs are needed.
 

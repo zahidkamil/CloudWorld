@@ -5,7 +5,7 @@
   - [x] 1.2 WorldShell HUD with menu, mode, theme switch; navigation tests and smoke e2e
   - _Requirements: R1.1, R2.1, R6.1, R6.2_
 
-- [x] 1.3 Start menu: World and Settings, world select with mission picker, defaults, Quick play, locked Aqua, Attack Path panel (score, findings caught, hints)
+- [x] 1.3 Start menu: World and Settings, world select with mission picker, defaults, Quick play, locked Aqua, Attack Path panel (score, findings caught, hints). _Later: the mission picker, default mission and Attack Path panel were removed from the UI (globe-and-living-worlds G2)._
   - _Requirements: R0_
 
 - [x] 2. Import UI

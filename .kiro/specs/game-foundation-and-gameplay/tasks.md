@@ -28,7 +28,7 @@ Task numbers map to the global sequence in `docs/PROGRESS.md`.
   - [x] 4.2 Highlight controller: primary, dependency, shared peer, type, dimmed; type selection from the legend
   - _Requirements: R2.2–R2.4, R4_
 
-- [ ] 9. Defender rules
+- [ ] 9. Defender rules _(paused: the Attack Path UI was removed in globe-and-living-worlds G2; `engine/security` stays)_
   - [x] 9.0 Early slice: `open-sensitive-port` rule, `scanGraph`, scoring (100 pts, hints -25, wrong -10), Attack Path panel with hints and simulated fixes, `find-terraform-security-issues` skill
   - [ ] 9.1 Rule fixtures (positive, negative, partial data) and rule implementations
   - [ ] 9.2 Attack-path search, finding markers, remediation cards, deterministic scoring

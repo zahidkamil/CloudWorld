@@ -14,7 +14,7 @@ src/
   themes/         World list (worlds.ts), library loader, variation, storage, (later) llm/
   apps/
     explorer/     Explorer-specific overlays
-    defender/     Defender scoring, remediation, missions
+    defender/     Defender scoring, remediation, missions (paused: kept on disk, not mounted in the UI)
   ui/             DOM components (landing, world HUD, legend, inspector, import)
   samples/        Bundled Terraform plan JSON
   styles/         Global CSS tokens

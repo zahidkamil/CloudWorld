@@ -3,7 +3,6 @@ import { DEFAULT_SETTINGS } from '@/app/settings';
 import { useSession } from '@/app/store';
 import { WorldPreviewArt } from '@/ui/landing/WorldPreviewArt';
 import { ALL_WORLDS } from '@/themes/worlds';
-import { MISSIONS } from './missions';
 import { BackIcon, LockIcon } from './icons';
 import { MenuBackground } from './MenuBackground';
 import './menu.css';
@@ -34,7 +33,7 @@ export function SettingsScreen() {
         <div className="menu-header__titles">
           <p className="menu-kicker">Settings</p>
           <h1>Make it yours</h1>
-          <p className="menu-sub">Your favourites are saved on this device and pre-selected next time.</p>
+          <p className="menu-sub">Your favourite world is saved on this device and pre-selected next time.</p>
         </div>
         <p className="saved-note" role="status" aria-live="polite">
           {savedNote}
@@ -78,42 +77,12 @@ export function SettingsScreen() {
           </div>
         </section>
 
-        <section aria-labelledby="set-mission">
-          <h2 id="set-mission" className="settings-label">
-            Default mission
-          </h2>
-          <div className="choice-grid choice-grid--two" role="radiogroup" aria-labelledby="set-mission">
-            {MISSIONS.map((m) => {
-              const active = settings.defaultMission === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  className={`choice-card choice-card--text${active ? ' is-active' : ''}`}
-                  onClick={() => save({ defaultMission: m.id }, `${m.name} is now your default mission.`)}
-                >
-                  <span className="choice-card__name">{m.name}</span>
-                  <span className="choice-card__sub">{m.tagline}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
         <div className="settings-actions">
           <button
             type="button"
             className="link-button"
             onClick={() =>
-              save(
-                {
-                  defaultWorld: DEFAULT_SETTINGS.defaultWorld,
-                  defaultMission: DEFAULT_SETTINGS.defaultMission,
-                },
-                'Back to the original defaults.',
-              )
+              save({ defaultWorld: DEFAULT_SETTINGS.defaultWorld }, 'Back to the original default.')
             }
           >
             Reset to defaults
