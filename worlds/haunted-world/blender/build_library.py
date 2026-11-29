@@ -879,7 +879,7 @@ kit = Kit(OUT, glow="#ff8a1f", neon="#3fe0cc", glow_strength=1.15, neon_strength
 info = {i["file"]: i for i in kit.build_all(FACTORIES)}
 
 scene = {
-    "background": "#141a3a", "ground": "#4f4a68", "earth": "#2c2640", "base": "#5b5f78", "roof": "#2f3d7d", "accent": "#ff8a2b", "glow": "#ffb454", "skyLight": "#7686e0", "groundLight": "#241d40", "keyLight": "#a9b9ff",
+    "background": "#141a3a", "ground": "#7a7596", "earth": "#463e60", "base": "#5b5f78", "roof": "#2f3d7d", "accent": "#ff8a2b", "glow": "#ffb454", "skyLight": "#7686e0", "groundLight": "#3e3466", "keyLight": "#a9b9ff",
     "keyIntensity": 2.3, "fillIntensity": 1.05, "decor": "pine", "fog": 0.9,
 }
 library = {
@@ -887,10 +887,10 @@ library = {
     "id": WORLD,
     "name": "Haunted World",
     "referenceImages": ["docs/images/Haunted-Theme.jpeg"],
-    "palette": {"sky": "#141a3a", "ground": "#4f4a68", "earth": "#2c2640", "base": "#5b5f78", "roof": "#2f3d7d", "accent": "#ff8a2b", "glow": "#ffb454"},
+    "palette": {"sky": "#141a3a", "ground": "#7a7596", "earth": "#463e60", "base": "#5b5f78", "roof": "#2f3d7d", "accent": "#ff8a2b", "glow": "#ffb454"},
     "scene": scene,
     "streets": {
-        "road": "#3a3748", "sidewalk": "#77788f", "lampPost": "#1f1e27", "lampGlow": "#ff9a3c", "lightPools": True,
+        "road": "#46435a", "sidewalk": "#8c8ca6", "lampPost": "#1f1e27", "lampGlow": "#ff9a3c", "lightPools": True,
     },
     "lighting": {"preset": "night"},
     "camera": {"elevation": 40, "yaw": 45, "minDistance": 7, "maxDistance": 140},

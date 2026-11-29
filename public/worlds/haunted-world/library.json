@@ -5,8 +5,8 @@
   "referenceImages": ["docs/images/Haunted-Theme.jpeg"],
   "palette": {
     "sky": "#141a3a",
-    "ground": "#4f4a68",
-    "earth": "#2c2640",
+    "ground": "#7a7596",
+    "earth": "#463e60",
     "base": "#5b5f78",
     "roof": "#2f3d7d",
     "accent": "#ff8a2b",
@@ -14,14 +14,14 @@
   },
   "scene": {
     "background": "#141a3a",
-    "ground": "#4f4a68",
-    "earth": "#2c2640",
+    "ground": "#7a7596",
+    "earth": "#463e60",
     "base": "#5b5f78",
     "roof": "#2f3d7d",
     "accent": "#ff8a2b",
     "glow": "#ffb454",
     "skyLight": "#7686e0",
-    "groundLight": "#241d40",
+    "groundLight": "#3e3466",
     "keyLight": "#a9b9ff",
     "keyIntensity": 2.3,
     "fillIntensity": 1.05,
@@ -29,8 +29,8 @@
     "fog": 0.9
   },
   "streets": {
-    "road": "#3a3748",
-    "sidewalk": "#77788f",
+    "road": "#46435a",
+    "sidewalk": "#8c8ca6",
     "lampPost": "#1f1e27",
     "lampGlow": "#ff9a3c",
     "lightPools": true

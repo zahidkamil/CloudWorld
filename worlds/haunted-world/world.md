@@ -50,7 +50,7 @@ Models are original. These films and games are mood and silhouette references on
 | Role                 | Hex                  | Notes                                                           |
 | -------------------- | -------------------- | --------------------------------------------------------------- |
 | sky / background     | `#141a33`            | deep indigo night, faint violet haze near the horizon `#2a2550` |
-| ground (cobblestone) | `#4a4553`            | with lighter `#8e8aa0` frost patches                            |
+| ground (cobblestone) | `#7a7596`            | with lighter `#8e8aa0` frost patches                            |
 | base (walls)         | `#5b5f78`, `#4b4e66` | blue-grey stone                                                 |
 | roof                 | `#3c4f9c`            | blue slate tiles, `#2f3d7d` for shaded rows                     |
 | accent               | `#ff9a3c`            | window and pumpkin orange; region accents rotate hue from this  |
@@ -70,7 +70,7 @@ on the far side like the reference. Orbit and zoom limits keep the platform edge
 
 ## Ground and props
 
-- Every district gets a ring of cobbled lane (`#3a3748`) and frosty stone sidewalk (`#77788f`), iron lamp
+- Every district gets a ring of cobbled lane (`#46435a`) and frosty stone sidewalk (`#8c8ca6`), iron lamp
   posts with orange lanterns and soft orange light pools on the ground. No lane paint, no street trees.
   Colours live in `library.json` `streets`.
 - Props from `library.json` `props`: a hearse on the lanes, pumpkin heaps and small ghosts on the
