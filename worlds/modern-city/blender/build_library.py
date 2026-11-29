@@ -1,4 +1,4 @@
-"""Modern City: a US downtown (think Manhattan) built from your AWS plan.
+"""Modern City: a sunlit Los Angeles downtown built from your AWS plan.
 
 Run through the Blender MCP:
     exec(open("<repo>/worlds/modern-city/blender/build_library.py").read())
@@ -24,6 +24,8 @@ C = {
     "green": "#2f8f5b", "yellow": "#f2c94c", "blue": "#3b6fd1", "orange": "#ec8a2e", "wood": "#8a5a3a",
     "black": "#26282e", "asphalt": "#3a3d4a", "cab": "#f5c518", "paving": "#d9d2c3", "leaf": "#6fae3f",
     "pink": "#f3a6c8", "gold": "#e0b04a", "concrete": "#b8b4aa",
+    "stucco": "#f1dfc2", "terracotta": "#c4673f", "turq": "#35b3ae", "turq_dark": "#1f8a89", "palm": "#3f8f4e", "palm_dark": "#2d7040",
+    "cream": "#f4ecd8", "magenta": "#d6407a", "indigo": "#3a3f8f", "coral": "#ff7f6e", "metro": "#d9453d",
 }
 
 
@@ -39,6 +41,43 @@ def gable(k, color, w, d, z0, pitch=32, overhang=0.15, ridge="x"):
         else:
             k.box(color, (length, w + overhang * 2, 0.14), (s * half / 2, 0, z0 + rise / 2 - 0.07), rot=(0, s * a, 0))
     return rise
+
+
+def palm(k, x, y, h=3.2, s=1.0, z0=0.0):
+    """A tall slender fan palm, the signature of Los Angeles streets: ringed trunk and a drooping crown of fronds."""
+    seg = 6
+    for i in range(seg):
+        k.cyl(C["wood"], 0.085 * s * (1 - i * 0.05), h / seg + 0.02, (x + 0.02 * i, y, z0 + i * h / seg), verts=6)
+    top = z0 + h
+    for a in range(8):
+        ang = a / 8 * math.tau
+        col = C["palm"] if a % 2 else C["palm_dark"]
+        k.box(col, (1.0 * s, 0.17 * s, 0.05), (x + 0.12 + math.cos(ang) * 0.42 * s, y + math.sin(ang) * 0.42 * s, top - 0.1), rot=(0, 0.5, ang))
+    k.sphere(C["wood"], 0.11 * s, (x + 0.12, y, top), segments=6, rings=4)
+
+
+def arch_win(k, x, y, z, w, h):
+    """Arched window facing -Y: a lit pane with a half-round top and a terracotta sill, as on mission-revival buildings."""
+    k.box("#ffffff", (w, 0.07, h), (x, y, z), "glow")
+    k.cyl("#ffffff", w / 2, 0.07, (x, y, z + h), "glow", verts=10, rot=(math.pi / 2, 0, 0))
+    k.box(C["terracotta"], (w + 0.16, 0.08, 0.07), (x, y - 0.015, z - 0.07))
+
+
+def mural(k, x, y, z, w, h, side="front"):
+    """A big painted street mural: colour blocks of different heights and a pale sun, like the walls of the Arts District."""
+    cols = [C["turq"], C["coral"], C["yellow"], C["indigo"], C["magenta"]]
+    n = 6
+    for i in range(n):
+        bh = h * (0.5 + 0.5 * ((i * 37) % 10) / 10)
+        c = cols[i % len(cols)]
+        if side == "front":
+            k.box(c, (w / n * 0.96, 0.06, bh), (x - w / 2 + (i + 0.5) * w / n, y, z))
+        else:
+            k.box(c, (0.06, w / n * 0.96, bh), (x, y - w / 2 + (i + 0.5) * w / n, z))
+    if side == "front":
+        k.sphere(C["white"], h * 0.14, (x + w * 0.25, y - 0.03, z + h * 0.78), segments=8, rings=5)
+    else:
+        k.sphere(C["white"], h * 0.14, (x + 0.03, y + w * 0.25, z + h * 0.78), segments=8, rings=5)
 
 
 def water_tower(k, x, y, z, s=1.0):
@@ -69,116 +108,190 @@ def wheels(k, xs, y_half, r=0.22, z=0.0):
 
 
 # ---------------------------------------------------------------- EC2, sized by instance type
-def ec2_walkup(k):
-    """t*.nano / micro: four-storey red-brick walk-up, fire escape, corner deli, wooden water tower."""
-    w, d, fh = 4.4, 4.0, 1.05
-    k.box(C["brick"], (w, d, 4 * fh), (0, 0, 0))
-    k.box(C["stone"], (w + 0.18, d + 0.18, 0.22), (0, 0, 4 * fh))
-    k.box(C["brick_dark"], (w + 0.06, d + 0.06, 0.18), (0, 0, fh))
-    k.window_grid(w, d, fh, 3, fh, 3, skip_every=5)
-    storefront(k, w, -d / 2, C["green"])
-    for f in range(1, 4):  # fire escape landings and ladders
-        z = f * fh + 0.05
-        k.box(C["black"], (1.5, 0.5, 0.05), (-0.9, -d / 2 - 0.3, z))
-        k.box(C["black"], (1.5, 0.04, 0.32), (-0.9, -d / 2 - 0.55, z))
-        k.box(C["black"], (0.05, 0.05, fh), (-0.25, -d / 2 - 0.45, z), rot=(0, math.radians(22), 0))
-    water_tower(k, 1.0, 0.6, 4 * fh + 0.22, 1.1)
-    k.box(C["steel"], (0.6, 0.6, 0.3), (-1.2, 0.8, 4 * fh + 0.22))
+def ec2_stucco(k):
+    """t*.nano / micro. A two-storey Spanish-colonial stucco block as on Olvera Street or in Chinatown (the film): cream walls,
+    a terracotta barrel-tile roof, arched windows, a wrought-iron balcony with bougainvillea, a mural down the side wall, a
+    neon blade sign, a rooftop water tank and a palm out front."""
+    w, d = 4.6, 4.2
+    k.box(C["stone_dark"], (w + 0.2, d + 0.2, 0.25), (0, 0, 0))
+    k.box(C["stucco"], (w, d, 2.5), (0, 0, 0.25))
+    k.box(C["terracotta"], (w + 0.3, d + 0.3, 0.16), (0, 0, 2.75))
+    k.box(C["stucco"], (w * 0.8, d * 0.86, 1.5), (-0.4, 0, 2.91))
+    k.prism(C["terracotta"], w * 0.8 + 0.4, d * 0.86 + 0.4, 0.75, (-0.4, 0, 4.41))
+    for i in range(6):  # roof tile ribs
+        k.box(C["brick_dark"], (w * 0.8 + 0.4, 0.05, 0.04), (-0.4, -1.4 + i * 0.56, 4.5 + 0.0 - abs(i - 2.5) * 0.04))
+    for x in (-1.6, -0.6, 1.6):
+        arch_win(k, x, -d / 2 - 0.03, 0.95, 0.5, 0.8)
+    for x in (-1.6, -0.5, 0.6):
+        arch_win(k, x, -d * 0.43 - 0.03, 3.2, 0.42, 0.7)
+    k.box(C["brown"], (0.8, 0.1, 1.3), (0.7, -d / 2 - 0.03, 0.25))
+    k.cyl(C["brown"], 0.4, 0.1, (0.7, -d / 2 - 0.03, 1.55), verts=10, rot=(math.pi / 2, 0, 0))
+    k.box(C["turq"], (1.3, 0.8, 0.1), (0.7, -d / 2 - 0.4, 1.8), rot=(math.radians(-12), 0, 0))
+    k.box(C["black"], (2.0, 0.4, 0.05), (-0.6, -d * 0.43 - 0.25, 2.9))  # balcony slab and rail
+    k.box(C["black"], (2.0, 0.04, 0.35), (-0.6, -d * 0.43 - 0.45, 3.0))
+    for x in (-1.3, -0.8, -0.3, 0.1):
+        k.sphere(C["magenta"], 0.16, (x, -d * 0.43 - 0.32, 3.1), segments=6, rings=4)
+    mural(k, w / 2 + 0.03, 0, 0.5, d * 0.8, 1.9, side="right")
+    k.box("#ffffff", (0.14, 0.14, 1.8), (-w / 2 - 0.05, -d / 2 - 0.05, 1.4), "neon")
+    k.box(C["black"], (0.3, 0.12, 0.9), (-w / 2 - 0.05, -d / 2 - 0.06, 1.3))
+    water_tower(k, 1.95, 0.6, 2.91, 0.8)
+    palm(k, 2.2, -2.8, 3.8)
 
 
-def ec2_midrise(k):
-    """small / medium: nine-storey limestone office, ground-floor café, setback, rooftop tank."""
-    k.box(C["stone_dark"], (5.2, 5.0, 1.6), (0, 0, 0))
-    storefront(k, 5.2, -2.5, C["red"])
-    k.box(C["lime"], (4.4, 4.4, 6.4), (0, 0, 1.6))
-    k.window_bands(4.4, 4.4, 1.6, 7, 0.9)
-    for x in (-2.2, 2.2):
-        for y in (-2.2, 2.2):
-            k.box(C["stone"], (0.3, 0.3, 6.4), (x, y, 1.6))
-    k.box(C["stone"], (4.7, 4.7, 0.25), (0, 0, 8.0))
-    k.box(C["lime"], (3.2, 3.2, 1.4), (0, 0, 8.25))
-    k.window_bands(3.2, 3.2, 8.25, 1, 1.0)
-    k.box(C["stone_dark"], (3.4, 3.4, 0.2), (0, 0, 9.65))
-    water_tower(k, 0.7, 0.6, 9.85)
-    hvac(k, -0.9, -0.8, 9.85)
+def ec2_deco_loft(k):
+    """small / medium. The Eastern Columbia Building and the Broadway movie palaces: turquoise glazed terra-cotta with gold
+    piers, glowing floor bands, a clock tower under a gold pyramid, a vertical neon blade sign and a palm at each corner."""
+    k.box(C["stone_dark"], (5.2, 5.0, 1.4), (0, 0, 0))
+    k.box(C["gold"], (5.26, 5.06, 0.1), (0, 0, 1.0))
+    storefront(k, 5.2, -2.5, C["turq_dark"])
+    k.box(C["turq"], (4.4, 4.2, 6.2), (0, 0, 1.4))
+    k.window_bands(4.4, 4.2, 1.5, 6, 1.0)
+    for i in range(9):
+        t = -2.2 + i * 0.55
+        for y in (-2.12, 2.12):
+            k.box(C["gold"], (0.14, 0.1, 6.3), (t, y, 1.4))
+    for i in range(8):
+        t = -2.1 + i * 0.6
+        for x in (-2.22, 2.22):
+            k.box(C["gold"], (0.1, 0.14, 6.3), (x, t, 1.4))
+    k.box(C["gold"], (4.6, 4.4, 0.2), (0, 0, 7.6))
+    k.box(C["turq"], (3.2, 3.0, 1.8), (0, 0, 7.8))
+    k.window_bands(3.2, 3.0, 7.9, 1, 1.0)
+    k.box(C["gold"], (3.4, 3.2, 0.16), (0, 0, 9.6))
+    k.box(C["turq_dark"], (1.7, 1.7, 1.5), (0, 0, 9.76))
+    for ang in (0, math.pi / 2, math.pi, 1.5 * math.pi):  # four glowing clock faces
+        k.cyl("#ffffff", 0.5, 0.06, (math.sin(ang) * 0.87, -math.cos(ang) * 0.87, 10.2), "glow", verts=16, rot=(math.pi / 2, 0, ang))
+    k.cone(C["gold"], 1.25, 1.2, (0, 0, 11.26), verts=4)
+    k.cyl(C["gold"], 0.05, 0.9, (0, 0, 12.46), verts=6)
+    k.sphere("#ffffff", 0.13, (0, 0, 13.4), "neon")
+    k.box(C["black"], (0.34, 0.5, 3.4), (-2.0, -2.7, 2.2))  # blade sign
+    k.box("#ffffff", (0.2, 0.4, 3.0), (-2.0, -2.78, 2.4), "neon")
+    palm(k, -2.9, -3.0, 3.4)
+    palm(k, 2.9, -3.0, 3.0)
 
 
-def ec2_skyscraper(k):
-    """large / xlarge: art-deco setback skyscraper with a stepped, neon-ribbed crown."""
-    k.box(C["stone_dark"], (5.6, 5.6, 1.8), (0, 0, 0))
-    storefront(k, 5.6, -2.8, C["blue"])
-    tiers = [(4.6, 1.8, 6.4), (3.6, 8.2, 4.2), (2.6, 12.4, 3.0)]
-    for size, z, h in tiers:
-        k.box(C["lime"], (size, size, h), (0, 0, z))
-        k.window_bands(size, size, z, int(h / 0.95), 0.95)
-        for x in (-size / 2, size / 2):
-            for y in (-size / 2, size / 2):
-                k.box(C["stone"], (0.32, 0.32, h + 0.1), (x, y, z))
-        k.box(C["stone"], (size + 0.3, size + 0.3, 0.2), (0, 0, z + h))
-    k.cyl(C["steel"], 1.25, 2.2, (0, 0, 15.6), verts=4, top=0.3, rot=(0, 0, math.pi / 4))
-    for i in range(3):  # neon chevrons on the crown
-        r = 1.15 - i * 0.3
-        k.cyl("#ffffff", r + 0.04, 0.12, (0, 0, 15.9 + i * 0.6), "neon", verts=4, rot=(0, 0, math.pi / 4))
-    k.cyl(C["steel"], 0.06, 2.4, (0, 0, 17.8), verts=6)
-    k.sphere("#ffffff", 0.12, (0, 0, 20.25), "glow")
+def ec2_glass_tower(k):
+    """large / xlarge. The Aon Center and the glass offices around Pershing Square: a parking-garage podium with a palm
+    plaza, a blue curtain-wall shaft with steel mullions and a glowing floor band on every storey, a stepped crown with a
+    heliport, neon corner strips and an antenna."""
+    k.box(C["concrete"], (5.6, 5.6, 0.2), (0, 0, 0))
+    k.box(C["stone_dark"], (5.0, 4.6, 1.8), (0, 0.2, 0.2))
+    for i in range(3):
+        k.box(C["concrete"], (5.06, 4.66, 0.1), (0, 0.2, 0.55 + i * 0.5))
+    k.box("#ffffff", (4.0, 0.05, 0.3), (0, -2.12, 1.1), "glow")
+    k.box(C["glass"], (3.4, 3.4, 11.0), (0, 0.2, 2.0))
+    k.window_bands(3.4, 3.4, 2.1, 10, 1.1, band=0.55)
+    for x in (-1.7, 1.7):
+        for y in (-1.5, 1.9):
+            k.box(C["steel"], (0.18, 0.18, 11.0), (x, y, 2.0))
+    for x in (-0.85, 0.0, 0.85):
+        k.box(C["steel"], (0.07, 0.07, 11.0), (x, -1.52, 2.0))
+    for z in (5.4, 9.0):
+        k.box(C["steel_dark"], (3.5, 3.5, 0.14), (0, 0.2, z))
+    k.box(C["glass_dark"], (2.6, 2.6, 1.4), (0, 0.2, 13.0))
+    k.box("#ffffff", (2.9, 2.9, 0.14), (0, 0.2, 12.95), "neon")
+    k.box(C["steel"], (2.8, 2.8, 0.2), (0, 0.2, 14.4))
+    k.cyl(C["black"], 0.9, 0.08, (0, 0.2, 14.6), verts=18)
+    k.box("#ffffff", (0.8, 0.09, 0.02), (0, 0.2, 14.68), "glow")
+    for x in (-1.72, 1.72):
+        for y in (-1.52, 1.92):
+            k.box("#ffffff", (0.08, 0.08, 11.0), (x, y, 2.0), "neon")
+    k.cyl(C["steel"], 0.06, 3.0, (0, 0.2, 14.6), verts=6)
+    k.sphere("#ffffff", 0.13, (0, 0.2, 17.7), "glow")
+    palm(k, -2.5, -2.55, 3.4)
+    palm(k, 2.5, -2.55, 3.0)
 
 
-def ec2_supertall(k):
-    """2xlarge and up: a glass supertall with chamfered corners, lit crown and a mast."""
-    k.box(C["glass_dark"], (5.6, 5.6, 2.0), (0, 0, 0))
-    k.box("#ffffff", (5.66, 5.66, 1.0), (0, 0, 0.4), "glow")
-    segs = [(2.55, 2.0, 8.0), (2.2, 10.0, 6.5), (1.85, 16.5, 5.0)]
-    for r, z, h in segs:
-        k.cyl(C["glass"], r, h, (0, 0, z), verts=8, rot=(0, 0, math.pi / 8))
-        floors = int(h / 1.1)
-        for f in range(floors):
-            k.cyl("#ffffff", r + 0.03, 0.18, (0, 0, z + 0.45 + f * 1.1), "glow", verts=8, rot=(0, 0, math.pi / 8))
-        k.cyl(C["steel"], r + 0.12, 0.25, (0, 0, z + h), verts=8, rot=(0, 0, math.pi / 8))
-    k.cyl("#ffffff", 1.6, 1.2, (0, 0, 21.75), "neon", verts=8, top=1.1, rot=(0, 0, math.pi / 8))
-    k.cyl(C["steel"], 1.1, 0.6, (0, 0, 22.95), verts=8, top=0.4, rot=(0, 0, math.pi / 8))
-    k.cyl(C["steel"], 0.1, 4.0, (0, 0, 23.5), verts=6)
-    k.sphere("#ffffff", 0.16, (0, 0, 27.6), "glow")
+def ec2_crown_tower(k):
+    """2xlarge and up. The US Bank Tower and the Wilshire Grand: a round glass shaft tapering to a stepped glass crown lit by
+    rings of light, a helipad on top and a tall spire that points at the sky. The tallest thing in the skyline."""
+    k.cyl(C["concrete"], 2.9, 0.2, (0, 0, 0), verts=26)
+    k.cyl(C["glass_dark"], 2.5, 2.2, (0, 0, 0.2), verts=26)
+    k.cyl("#ffffff", 2.52, 0.45, (0, 0, 0.55), "glow", verts=26)
+    k.cyl(C["glass"], 2.2, 11.5, (0, 0, 2.4), verts=14, top=1.95, rot=(0, 0, math.pi / 14))
+    for f in range(11):
+        r = 2.2 - 0.25 * (f * 1.05 / 11.5)
+        k.cyl("#ffffff", r + 0.03, 0.12, (0, 0, 2.9 + f * 1.05), "glow", verts=14, rot=(0, 0, math.pi / 14))
+    for z, r, h in ((13.9, 1.9, 1.2), (15.1, 1.55, 1.0), (16.1, 1.1, 0.9)):
+        k.cyl(C["glass"], r, h, (0, 0, z), verts=14, top=r * 0.85, rot=(0, 0, math.pi / 14))
+    k.cyl("#ffffff", 1.66, 0.14, (0, 0, 14.55), "neon", verts=14)
+    k.cyl("#ffffff", 1.3, 0.14, (0, 0, 15.9), "neon", verts=14)
+    k.cyl("#ffffff", 0.95, 0.12, (0, 0, 16.85), "neon", verts=14)
+    k.cyl(C["black"], 0.85, 0.08, (0, 0, 17.0), verts=18)
+    k.box("#ffffff", (0.6, 0.08, 0.02), (0, 0, 17.08), "glow")
+    k.cyl(C["steel"], 0.09, 4.2, (0, 0, 17.0), verts=6)
+    k.sphere("#ffffff", 0.16, (0, 0, 21.3), "glow")
+    for a in range(4):  # pale plinth lamps
+        ang = a / 4 * math.tau + math.pi / 4
+        k.sphere("#ffffff", 0.14, (math.cos(ang) * 2.7, math.sin(ang) * 2.7, 0.4), "glow", segments=6, rings=4)
 
 
 # ---------------------------------------------------------------- data
 def rds_dome(k):
-    """Data observatory: a colonnaded rotunda under a great copper-green dome."""
-    k.cyl(C["stone_dark"], 2.8, 0.35, (0, 0, 0), verts=24)
+    """Data observatory: the Pantheon and the US Capitol rotunda crossed with Griffith Observatory. A colonnade under a great
+    copper-green dome with gilded ribs, a grand stair on every side, lamps and fountains, and a glowing oculus beacon."""
+    k.cyl(C["stone_dark"], 3.0, 0.2, (0, 0, 0), verts=28)
+    k.cyl(C["stone"], 2.9, 0.18, (0, 0, 0.2), verts=28)
+    k.cyl(C["stone_dark"], 2.8, 0.18, (0, 0, 0.38), verts=28)
     k.box(C["stone"], (1.8, 1.0, 0.35), (0, -2.9, 0))
-    k.cyl(C["lime"], 2.55, 0.6, (0, 0, 0.35), verts=24)
-    for i in range(14):
-        a = i / 14 * math.tau
-        k.cyl(C["white"], 0.14, 1.9, (math.cos(a) * 2.3, math.sin(a) * 2.3, 0.95), verts=8)
-    k.cyl(C["lime"], 2.6, 0.4, (0, 0, 2.85), verts=24)
-    k.cyl(C["lime"], 2.05, 1.0, (0, 0, 3.25), verts=24)
-    k.cyl("#ffffff", 2.08, 0.32, (0, 0, 3.55), "glow", verts=24)
-    k.dome(C["copper"], 2.05, (0, 0, 4.25), height_scale=0.85)
-    for i in range(8):  # dome ribs
-        a = i / 8 * math.tau
-        k.box(C["white"], (0.08, 0.08, 1.7), (math.cos(a) * 1.45, math.sin(a) * 1.45, 4.25), rot=(0, 0, a))
-    k.cyl(C["white"], 0.32, 0.6, (0, 0, 5.9), verts=10)
-    k.sphere("#ffffff", 0.28, (0, 0, 6.65), "neon")
-    k.cyl(C["gold"], 0.05, 0.6, (0, 0, 6.9), verts=6)
+    k.cyl(C["lime"], 2.55, 0.6, (0, 0, 0.56), verts=28)
+    for i in range(16):
+        a = i / 16 * math.tau
+        k.cyl(C["white"], 0.14, 1.9, (math.cos(a) * 2.3, math.sin(a) * 2.3, 1.15), verts=8)
+        k.cyl(C["stone"], 0.2, 0.12, (math.cos(a) * 2.3, math.sin(a) * 2.3, 1.15), verts=8)
+        k.cyl(C["stone"], 0.2, 0.12, (math.cos(a) * 2.3, math.sin(a) * 2.3, 3.0), verts=8)
+    k.cyl(C["lime"], 2.65, 0.4, (0, 0, 3.12), verts=28)
+    k.cyl(C["lime"], 2.1, 1.0, (0, 0, 3.52), verts=24)
+    k.cyl("#ffffff", 2.13, 0.3, (0, 0, 3.82), "glow", verts=24)
+    for i in range(12):  # statues on the balustrade
+        a = i / 12 * math.tau
+        k.box(C["stone"], (0.18, 0.18, 0.34), (math.cos(a) * 2.55, math.sin(a) * 2.55, 3.52))
+    k.dome(C["copper"], 2.1, (0, 0, 4.52), height_scale=0.9, segments=24)
+    for i in range(12):  # gilded ribs
+        a = i / 12 * math.tau
+        k.box(C["gold"], (0.07, 0.07, 1.9), (math.cos(a) * 1.5, math.sin(a) * 1.5, 4.52), rot=(0, 0.0, a))
+    k.cyl(C["gold"], 0.5, 0.14, (0, 0, 6.35), verts=12)
+    k.cyl(C["white"], 0.34, 0.65, (0, 0, 6.4), verts=10)
+    k.sphere("#ffffff", 0.3, (0, 0, 7.2), "neon")
+    k.cyl(C["gold"], 0.05, 0.6, (0, 0, 7.45), verts=6)
+    for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):  # corner lamps and fountains
+        x, y = sx * 2.85, sy * 2.85
+        k.cyl(C["black"], 0.05, 1.3, (x * 0.88, y * 0.88, 0.0), verts=6)
+        k.sphere("#ffffff", 0.14, (x * 0.88, y * 0.88, 1.4), "glow")
+    k.cyl(C["stone"], 0.5, 0.25, (0, -3.6, 0), verts=12)
+    k.cyl("#ffffff", 0.38, 0.05, (0, -3.6, 0.22), "neon", verts=12)
 
 
 def dynamodb_refinery(k):
-    """Data refinery: giant white storage tanks with glowing rings, pipes and a striped smokestack."""
+    """Data refinery: Gotham's Ace Chemicals and the burning towers of Blade Runner's opening shot. Giant white tanks
+    with glowing rings, a catwalk and caged ladders, a pipe bridge, a saw-tooth pump house, a striped smokestack
+    and a flare stack that never stops burning."""
     k.box(C["concrete"], (5.8, 4.8, 0.25), (0, 0, 0))
     for x in (-1.75, 0.0, 1.75):
-        k.cyl(C["white"], 0.82, 3.6, (x, 0.65, 0.25), verts=16)
+        k.cyl(C["white"], 0.82, 3.6, (x, 0.65, 0.25), verts=18)
         k.dome(C["white"], 0.82, (x, 0.65, 3.85), segments=16, height_scale=0.5)
         for z in (1.0, 2.2, 3.3):
-            k.cyl("#ffffff", 0.85, 0.12, (x, 0.65, z), "neon", verts=16)
-        k.cyl(C["red"], 0.84, 0.18, (x, 0.65, 0.4), verts=16)
+            k.cyl("#ffffff", 0.85, 0.12, (x, 0.65, z), "neon", verts=18)
+        k.cyl(C["red"], 0.84, 0.18, (x, 0.65, 0.4), verts=18)
+        k.box(C["black"], (0.06, 0.06, 3.4), (x - 0.88, 0.2, 0.3))  # caged ladder
+        k.box(C["black"], (0.3, 0.06, 0.06), (x - 0.88, 0.2, 3.6))
+        k.cyl(C["steel"], 0.04, 0.7, (x, 0.65, 4.3), verts=6)
+    k.box(C["steel_dark"], (5.0, 0.22, 0.06), (0, -0.2, 3.7))  # catwalk across the tank tops
+    for x in (-2.4, -0.9, 0.9, 2.4):
+        k.box(C["steel_dark"], (0.04, 0.04, 0.4), (x, -0.31, 3.76))
     k.cyl(C["steel"], 0.12, 3.5, (0, -0.35, 2.9), verts=8, rot=(0, math.pi / 2, 0))
+    k.cyl(C["steel"], 0.1, 3.0, (0, -0.55, 2.5), verts=8, rot=(0, math.pi / 2, 0))
     k.box(C["brick"], (3.4, 1.4, 1.6), (-0.9, -1.75, 0.25))
     k.window_grid(3.4, 1.4, 0.25, 1, 1.4, 4, sides="front")
-    for i in range(3):  # saw-tooth roof
+    for i in range(3):
         k.box(C["slate"], (1.1, 1.5, 0.12), (-2.0 + i * 1.12, -1.75, 2.1), rot=(0, math.radians(-28), 0))
     k.cyl(C["brick_dark"], 0.38, 6.0, (2.2, -1.7, 0.25), verts=12, top=0.3)
     for z in (4.6, 5.6):
         k.cyl(C["white"], 0.37, 0.25, (2.2, -1.7, z), verts=12)
     k.sphere("#ffffff", 0.14, (2.2, -1.7, 6.35), "glow")
+    k.cyl(C["steel"], 0.08, 5.2, (-2.5, -1.9, 0.25), verts=6)  # flare stack
+    k.cone("#ffffff", 0.22, 0.7, (-2.5, -1.9, 5.45), "neon", verts=6, rot=(0, 0, 0))
+    k.sphere("#ffffff", 0.14, (-2.5, -1.9, 6.2), "glow")
 
 
 def s3_warehouse(k):
@@ -195,6 +308,7 @@ def s3_warehouse(k):
         k.box(color, (2.2, 0.9, 0.85), (x, -2.4, z))
     for x in (-2.4, 2.4):
         k.box(C["stone"], (0.3, 3.3, 2.8), (x, 0.6, 0))
+    mural(k, 2.64, 0.6, 0.6, 3.0, 1.6, side="right")
 
 
 # ---------------------------------------------------------------- compute neighbours
@@ -238,47 +352,63 @@ def containers_port(k):
         k.sphere("#ffffff", 0.14, (x, 0, 4.7), "neon")
 
 
-def lb_plaza(k):
-    """Load balancer: a Times-Square-style junction. Signal posts send traffic every way, billboards glow."""
-    k.cyl(C["paving"], 2.85, 0.15, (0, 0, 0), verts=28)
-    k.cyl(C["asphalt"], 2.4, 0.05, (0, 0, 0.15), verts=28)
-    k.cyl(C["leaf"], 0.9, 0.3, (0, 0, 0.15), verts=16)
-    k.box(C["steel_dark"], (0.6, 0.6, 4.6), (0, 0, 0.45))
-    for i, h in enumerate((2.0, 3.0, 4.0)):
-        for side in range(4):
-            a = side * math.pi / 2 + i * 0.4
-            k.box("#ffffff" if side % 2 else C["white"], (1.3, 0.08, 0.75), (math.cos(a) * 0.42, math.sin(a) * 0.42, 0.45 + h - 0.3), "neon" if (side + i) % 2 else "glow", rot=(0, 0, a + math.pi / 2))
-    k.cone(C["steel"], 0.5, 0.6, (0, 0, 5.05), verts=4)
-    for a in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4):
-        x, y = math.cos(a) * 2.2, math.sin(a) * 2.2
-        k.cyl(C["black"], 0.06, 2.0, (x, y, 0.15), verts=6)
-        k.box(C["black"], (0.3, 0.3, 0.8), (x, y, 2.15))
-        for j, z in enumerate((2.75, 2.5, 2.25)):
-            k.sphere("#ffffff", 0.08, (x - math.cos(a) * 0.16, y - math.sin(a) * 0.16, z), "glow" if j else "neon")
-    for a in (0, math.pi / 2, math.pi, 1.5 * math.pi):  # painted arrows
-        k.box(C["white"], (0.9, 0.18, 0.02), (math.cos(a) * 1.7, math.sin(a) * 1.7, 0.2), rot=(0, 0, a))
-
-
-def igw_bridge_tower(k):
-    """Internet gateway: a gothic stone suspension-bridge tower where the city meets the outside world."""
-    k.box(C["asphalt"], (5.8, 2.0, 0.25), (0, 0, 0.9))
-    k.box(C["stone_dark"], (5.8, 0.15, 0.35), (0, -1.05, 1.15))
-    k.box(C["stone_dark"], (5.8, 0.15, 0.35), (0, 1.05, 1.15))
+def lb_interchange(k):
+    """Load balancer: the Four Level Interchange. Freeways cross at three heights above a round ramp, traffic streams every
+    way under a green overhead sign gantry with glowing destinations. Inspired by LA's freeway stack seen in Heat and Drive."""
+    k.box(C["concrete"], (5.8, 5.8, 0.2), (0, 0, 0))
+    k.box(C["asphalt"], (5.8, 0.9, 0.22), (0, 0, 0.9))
+    for x in (-2.2, 0.0, 2.2):
+        k.box(C["concrete"], (0.3, 0.5, 0.9), (x, 0, 0.2))
+    k.box(C["asphalt"], (0.9, 5.8, 0.22), (0, 0, 1.6))
+    for y in (-2.2, 2.2):
+        k.box(C["concrete"], (0.5, 0.3, 1.6), (0, y, 0.2))
+    for i in range(8):
+        k.box(C["white"], (0.4, 0.05, 0.02), (-2.5 + i * 0.7, 0, 1.12))
+        k.box(C["white"], (0.05, 0.4, 0.02), (0, -2.5 + i * 0.7, 1.82))
+    k.torus(C["asphalt"], 2.2, 0.3, (0, 0, 2.4), segments=36)
+    k.torus(C["concrete"], 2.5, 0.06, (0, 0, 2.78), segments=36)
+    k.torus(C["concrete"], 1.9, 0.06, (0, 0, 2.78), segments=36)
+    for i in range(8):
+        a = i / 8 * math.tau
+        k.cyl(C["concrete"], 0.15, 2.2, (math.cos(a) * 2.2, math.sin(a) * 2.2, 0.2), verts=8)
     for x in (-1.5, 1.5):
-        k.box(C["stone"], (1.1, 2.8, 6.6), (x, 0, 0))
-        k.box(C["stone_dark"], (1.25, 2.95, 0.35), (x, 0, 6.6))
-        k.cone(C["slate"], 0.9, 0.9, (x, 0, 6.95), verts=4)
+        k.box(C["steel_dark"], (0.12, 0.12, 2.6), (x, -2.55, 0.2))
+    k.box(C["green"], (3.4, 0.14, 0.75), (0, -2.55, 2.1))
+    for x in (-1.0, 0.0, 1.0):
+        k.box("#ffffff", (0.5, 0.06, 0.2), (x, -2.64, 2.38), "neon")
+    cars = [(C["red"], -2.0, 0.0, 1.12, 0), (C["white"], 1.0, 0.0, 1.12, 0), (C["yellow"], 0.0, -1.3, 1.82, 1), (C["blue"], 0.0, 1.5, 1.82, 1)]
+    for col, x, y, z, ax in cars:
+        k.box(col, (0.4, 0.2, 0.16) if ax == 0 else (0.2, 0.4, 0.16), (x, y, z))
+    for i, (col, a) in enumerate(((C["orange"], 0.5), (C["steel"], 2.2), (C["red"], 4.1))):
+        k.box(col, (0.3, 0.3, 0.16), (math.cos(a) * 2.2, math.sin(a) * 2.2, 2.78))
+    for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        k.cyl(C["black"], 0.05, 1.6, (sx * 2.6, sy * 2.6, 0.2), verts=6)
+        k.sphere("#ffffff", 0.13, (sx * 2.6, sy * 2.6, 1.9), "glow")
+
+
+def igw_ribbon_bridge(k):
+    """Internet gateway: the new Sixth Street Viaduct over the LA River. A long white deck carried by pairs of leaning concrete
+    ribbon arches that cross above the road, lamp posts and glowing edge lights. Where the city meets the outside world."""
+    k.box(C["concrete"], (5.8, 2.0, 0.3), (0, 0, 1.3))
+    k.box(C["asphalt"], (5.6, 1.5, 0.06), (0, 0, 1.6))
+    for i in range(8):
+        k.box(C["yellow"], (0.35, 0.04, 0.02), (-2.5 + i * 0.7, 0, 1.66))
+    for y in (-0.95, 0.95):
+        k.box(C["white"], (5.8, 0.1, 0.28), (0, y, 1.6))
+        k.box("#ffffff", (5.4, 0.04, 0.05), (0, y * 1.02, 1.9), "neon")
+    for x in (-2.2, 0.0, 2.2):
         for y in (-0.6, 0.6):
-            k.box(C["black"], (0.06, 0.5, 2.0), (x - 0.57, y, 3.6))
-            k.cone(C["black"], 0.3, 0.5, (x - 0.57, y, 5.6), verts=4, rot=(0, 0, 0))
-    k.box(C["stone"], (4.1, 2.8, 1.0), (0, 0, 5.2))
-    for y in (-1.3, 1.3):
-        for s in (-1, 1):
-            k.box(C["steel_dark"], (0.06, 0.06, 4.4), (s * 2.7, y, 2.6), rot=(0, s * math.radians(-38), 0))
-    for x in (-2.6, 0.0, 2.6):
-        k.cyl(C["black"], 0.04, 0.9, (x, -1.0, 1.15), verts=6)
-        k.sphere("#ffffff", 0.12, (x, -1.0, 2.1), "glow")
-    k.box("#ffffff", (2.6, 0.08, 0.35), (0, -1.45, 5.5), "neon")
+            k.box(C["concrete"], (0.5, 0.5, 1.3), (x, y, 0.0))
+    th = math.atan2(0.9, 3.2)
+    for x in (-1.9, 0.0, 1.9):
+        k.box(C["white"], (0.16, 0.16, 3.4), (x, -0.45, 1.75), rot=(-th, 0, 0))
+        k.box(C["white"], (0.16, 0.16, 3.4), (x, 0.45, 1.75), rot=(th, 0, 0))
+    k.box(C["white"], (5.0, 0.18, 0.18), (0, 0, 3.4))
+    for x in (-2.6, 2.6):
+        k.cyl(C["black"], 0.05, 1.5, (x, -0.95, 1.9), verts=6)
+        k.sphere("#ffffff", 0.12, (x, -0.95, 3.4), "glow")
+    k.box(C["blue"], (5.6, 0.5, 0.06), (0, 1.1, 0.06))  # the LA River channel below
+    k.box("#ffffff", (5.0, 0.06, 0.1), (0, 1.1, 0.1), "neon")
 
 
 def nat_tollbooth(k):
@@ -311,23 +441,32 @@ def sg_checkpoint(k):
 
 
 def iam_city_hall(k):
-    """IAM role: City Hall. A columned portico, a white dome and flags. It decides who may act."""
+    """IAM role: Los Angeles City Hall. A pale Art Deco block with a columned arcade, a tall stepped tower and a gold pyramid
+    cap that glows at night, flags on the steps and palms either side. It decides who may act. As in Dragnet and Chinatown."""
     k.box(C["stone"], (5.6, 4.6, 0.3), (0, 0, 0))
     for i in range(3):
-        k.box(C["stone_dark"], (3.6, 0.45, 0.15), (0, -2.3 - i * 0.22, 0.3 - i * 0.12))
-    k.box(C["white"], (5.0, 3.4, 2.6), (0, 0.4, 0.3))
-    k.window_grid(5.0, 3.4, 0.3, 2, 1.25, 5, sides="front")
+        k.box(C["stone_dark"], (3.6, 0.45, 0.12), (0, -2.3 - i * 0.22, 0.3 - i * 0.1))
+    k.box(C["cream"], (5.0, 3.4, 1.6), (0, 0.3, 0.3))
     for x in (-1.5, -0.9, -0.3, 0.3, 0.9, 1.5):
-        k.cyl(C["white"], 0.16, 2.4, (x, -1.75, 0.3), verts=10)
-    k.box(C["lime"], (3.6, 0.9, 0.3), (0, -1.6, 2.7))
-    gable(k, C["lime"], 3.6, 0.9, 3.0, pitch=24, ridge="x")
-    k.cyl(C["white"], 1.2, 1.0, (0, 0.6, 2.9), verts=18)
-    k.cyl("#ffffff", 1.22, 0.3, (0, 0.6, 3.25), "glow", verts=18)
-    k.dome(C["white"], 1.2, (0, 0.6, 3.9), segments=18)
-    k.cyl(C["gold"], 0.12, 0.7, (0, 0.6, 5.1), verts=8)
+        k.cyl(C["white"], 0.14, 1.5, (x, -1.2, 0.3), verts=8)
+        k.box("#ffffff", (0.3, 0.06, 0.8), (x, -1.42, 0.7), "glow")
+    k.box(C["cream"], (3.4, 2.8, 2.2), (0, 0.3, 1.9))
+    for x in (-1.2, -0.6, 0.0, 0.6, 1.2):
+        k.box("#ffffff", (0.3, 0.06, 0.9), (x, -1.12, 2.4), "glow")
+    k.box(C["cream"], (2.2, 2.2, 3.6), (0, 0.3, 4.1))
+    for x in (-0.9, -0.3, 0.3, 0.9):
+        k.box(C["stone"], (0.14, 0.1, 3.6), (x, -0.82, 4.1))
+    k.window_bands(2.2, 2.2, 4.3, 3, 1.1, band=0.4)
+    k.box(C["cream"], (1.8, 1.8, 1.2), (0, 0.3, 7.7))
+    k.box(C["cream"], (1.3, 1.3, 0.9), (0, 0.3, 8.9))
+    k.box("#ffffff", (1.4, 1.4, 0.1), (0, 0.3, 8.8), "glow")
+    k.cone(C["gold"], 1.0, 1.3, (0, 0.3, 9.8), verts=4)
+    k.sphere("#ffffff", 0.14, (0, 0.3, 11.2), "neon")
     for x in (-2.3, 2.3):
         k.cyl(C["steel"], 0.04, 2.6, (x, -2.4, 0.3), verts=6)
         k.box(C["blue"] if x < 0 else C["red"], (0.7, 0.04, 0.45), (x + 0.35, -2.4, 2.4))
+    palm(k, -2.6, -2.0, 3.4)
+    palm(k, 2.6, -2.0, 3.0)
 
 
 def kms_bank_vault(k):
@@ -374,63 +513,74 @@ def messaging_subway(k):
     for i in range(6):
         k.box(C["concrete"], (2.2, 0.4, 0.1), (-1.0, -1.2 + i * 0.5, 0.0 - i * 0.12))
     for x in (-2.25, 0.25):
-        k.box(C["green"], (0.08, 3.2, 1.0), (x, 0.2, 0.15))
-        k.cyl(C["green"], 0.05, 1.5, (x, -1.45, 0.15), verts=6)
+        k.box(C["metro"], (0.08, 3.2, 1.0), (x, 0.2, 0.15))
+        k.cyl(C["metro"], 0.05, 1.5, (x, -1.45, 0.15), verts=6)
         k.sphere("#ffffff", 0.2, (x, -1.45, 1.8), "neon")
-    k.box(C["green"], (2.6, 0.08, 0.5), (-1.0, -1.45, 1.1))
-    k.box(C["green"], (1.5, 1.4, 1.6), (1.6, 0.6, 0.15))
+    k.box(C["metro"], (2.6, 0.08, 0.5), (-1.0, -1.45, 1.1))
+    k.box(C["metro"], (1.5, 1.4, 1.6), (1.6, 0.6, 0.15))
     k.box("#ffffff", (1.52, 0.9, 0.7), (1.6, 0.4, 0.6), "glow")
     k.box(C["red"], (1.9, 0.6, 0.1), (1.6, -0.25, 1.75), rot=(math.radians(-18), 0, 0))
     for i, color in enumerate((C["yellow"], C["blue"], C["pink"])):
         k.box(color, (0.35, 0.08, 0.5), (1.15 + i * 0.45, -0.15, 0.5))
 
 
-def monitoring_clocktower(k):
-    """CloudWatch: a brick clock tower that watches the time and the metrics of the whole district."""
-    k.box(C["brick"], (2.6, 2.6, 1.0), (0, 0, 0))
-    k.box(C["brick"], (2.0, 2.0, 6.0), (0, 0, 1.0))
-    for z in (2.5, 4.0):
-        k.box(C["stone"], (2.1, 2.1, 0.15), (0, 0, z))
-    k.box(C["stone"], (2.3, 2.3, 1.6), (0, 0, 7.0))
+def monitoring_union_station(k):
+    """CloudWatch: Union Station. A long mission-revival arcade with a red barrel-tile roof and a slim clock tower whose four
+    glowing faces watch the whole district, palms and a neon sign. Inspired by Union Station in Blade Runner and Bugsy."""
+    k.box(C["stone_dark"], (5.6, 2.8, 0.2), (0, 0.2, 0))
+    k.box(C["stucco"], (5.4, 1.8, 1.7), (0, 0.4, 0.2))
+    for x in (-2.0, -1.2, -0.4, 0.4, 1.2, 2.0):
+        arch_win(k, x, -0.52, 0.45, 0.45, 0.9)
+    k.prism(C["terracotta"], 5.6, 2.1, 0.7, (0, 0.4, 1.9))
+    k.box(C["stucco"], (1.3, 1.3, 4.4), (1.8, 0.4, 0.2))
+    k.box(C["stone_dark"], (1.45, 1.45, 0.18), (1.8, 0.4, 3.0))
+    arch_win(k, 1.8, -0.27, 3.3, 0.4, 0.9)
     for ang in (0, math.pi / 2, math.pi, 1.5 * math.pi):
-        x, y = math.sin(ang) * 1.17, -math.cos(ang) * 1.17
-        k.cyl("#ffffff", 0.6, 0.06, (x, y, 7.8), "glow", verts=20, rot=(math.pi / 2, 0, ang))
-        k.box(C["black"], (0.06, 0.04, 0.45), (x * 1.02, y * 1.02, 7.8), rot=(0, 0, ang))
-    k.box(C["stone_dark"], (2.5, 2.5, 0.2), (0, 0, 8.6))
-    k.cone(C["copper"], 1.7, 2.2, (0, 0, 8.8), verts=4)
-    k.cyl(C["gold"], 0.05, 0.9, (0, 0, 11.0), verts=6)
-    k.sphere("#ffffff", 0.14, (0, 0, 12.0), "neon")
+        k.cyl("#ffffff", 0.36, 0.06, (1.8 + math.sin(ang) * 0.67, 0.4 - math.cos(ang) * 0.67, 4.1), "glow", verts=16, rot=(math.pi / 2, 0, ang))
+    k.box(C["stone_dark"], (1.5, 1.5, 0.2), (1.8, 0.4, 4.6))
+    k.cone(C["terracotta"], 1.1, 1.5, (1.8, 0.4, 4.8), verts=4)
+    k.cyl(C["gold"], 0.04, 0.8, (1.8, 0.4, 6.3), verts=6)
+    k.sphere("#ffffff", 0.12, (1.8, 0.4, 7.15), "neon")
+    k.box("#ffffff", (2.2, 0.06, 0.3), (-1.0, -0.52, 1.5), "neon")
+    palm(k, -2.7, -1.0, 3.6)
+    palm(k, 0.5, -1.2, 3.2)
 
 
-def generic_bodega(k):
-    """Any other AWS resource: a corner bodega with a wrap-around yellow awning and an OPEN sign."""
-    k.box(C["brick"], (4.2, 4.2, 3.2), (0, 0, 0))
-    k.box(C["stone"], (4.4, 4.4, 0.2), (0, 0, 3.2))
-    k.window_grid(4.2, 4.2, 1.6, 1, 1.4, 3)
-    k.box("#ffffff", (3.4, 0.06, 0.8), (0, -2.12, 0.3), "glow")
-    k.box("#ffffff", (0.06, 3.4, 0.8), (-2.12, 0, 0.3), "glow")
-    k.box(C["yellow"], (4.6, 0.9, 0.1), (0, -2.5, 1.35), rot=(math.radians(-15), 0, 0))
-    k.box(C["yellow"], (0.9, 4.6, 0.1), (-2.5, 0, 1.35), rot=(0, math.radians(15), 0))
-    k.box("#ffffff", (0.9, 0.06, 0.35), (1.0, -2.14, 1.0), "neon")
-    for i, color in enumerate((C["red"], C["green"], C["orange"])):
-        k.box(color, (0.55, 0.45, 0.35), (-1.3 + i * 0.65, -2.9, 0))
-    hvac(k, 0.8, 0.6, 3.4)
+def generic_taqueria(k):
+    """Any other AWS resource: a corner taqueria. Cream stucco, a terracotta cap, a big mural, a striped turquoise and white
+    awning, a glowing TACOS sign, bright umbrellas on the sidewalk and a palm. Inspired by the taco stands of LA's Boyle Heights."""
+    k.box(C["stucco"], (4.2, 4.0, 3.0), (0, 0, 0))
+    k.box(C["terracotta"], (4.4, 4.2, 0.2), (0, 0, 3.0))
+    mural(k, 0, -2.03, 1.75, 3.6, 1.1)
+    k.box("#ffffff", (3.0, 0.06, 0.9), (0, -2.03, 0.4), "glow")
+    for i in range(8):
+        k.box(C["turq"] if i % 2 else C["white"], (0.5, 0.9, 0.1), (-1.75 + i * 0.5, -2.45, 1.45), rot=(math.radians(-14), 0, 0))
+    k.box("#ffffff", (1.8, 0.06, 0.4), (0, -2.06, 2.55), "neon")
+    for x in (-1.4, 1.4):
+        k.cyl(C["steel"], 0.04, 0.9, (x, -3.0, 0.0), verts=6)
+        k.cone(C["coral"] if x < 0 else C["yellow"], 0.55, 0.3, (x, -3.0, 0.9), verts=8)
+    mural(k, 2.13, 0, 0.5, 3.2, 1.8, side="right")
+    palm(k, -2.5, -2.6, 3.4)
 
 
 # ---------------------------------------------------------------- plumbing and structure
 def subnet_lot(k):
-    """Subnet: a pocket park. Paved square, planter tree, benches and a lamp."""
+    """Subnet: a downtown pocket park in the shade of palms. Paved plaza, a round stone planter, grass beds, two benches and a lamp.
+    Inspired by Pershing Square and the small plazas along Grand Avenue."""
     k.box(C["paving"], (5.2, 5.2, 0.12), (0, 0, 0))
-    k.cyl(C["stone"], 1.0, 0.4, (0, 0, 0.12), verts=16)
-    k.cyl(C["leaf"], 0.95, 0.06, (0, 0, 0.5), verts=16)
-    k.cyl(C["wood"], 0.12, 1.2, (0, 0, 0.5), verts=6)
-    k.sphere(C["leaf"], 0.9, (0, 0, 2.1), segments=10, rings=6)
+    k.box(C["leaf"], (1.6, 1.2, 0.05), (-1.6, 1.5, 0.12))
+    k.box(C["leaf"], (1.6, 1.2, 0.05), (1.6, 1.5, 0.12))
+    k.cyl(C["stone"], 0.9, 0.4, (0, 0, 0.12), verts=16)
+    k.cyl(C["leaf"], 0.85, 0.06, (0, 0, 0.5), verts=16)
+    palm(k, 0, 0, 3.4, 1.0, 0.5)
+    palm(k, -1.6, 1.5, 2.8, 0.9, 0.17)
+    palm(k, 1.6, 1.5, 3.0, 0.9, 0.17)
     for x in (-1.8, 1.8):
         k.box(C["wood"], (1.1, 0.4, 0.1), (x, -1.7, 0.5))
         k.box(C["black"], (0.08, 0.35, 0.5), (x - 0.45, -1.7, 0.12))
         k.box(C["black"], (0.08, 0.35, 0.5), (x + 0.45, -1.7, 0.12))
-    k.cyl(C["black"], 0.05, 2.2, (2.0, 1.8, 0.12), verts=6)
-    k.sphere("#ffffff", 0.16, (2.0, 1.8, 2.4), "glow")
+    k.cyl(C["black"], 0.05, 2.2, (2.0, -0.4, 0.12), verts=6)
+    k.sphere("#ffffff", 0.16, (2.0, -0.4, 2.4), "glow")
 
 
 def street_sign(k):
@@ -465,7 +615,7 @@ def payphone(k):
 def vpc_boundary(k):
     """VPC: the district gateway arch. Two brick pylons with lamps and a glowing welcome sign."""
     for x in (-2.1, 2.1):
-        k.box(C["brick"], (0.9, 0.9, 3.4), (x, 0, 0))
+        k.box(C["terracotta"], (0.9, 0.9, 3.4), (x, 0, 0))
         k.box(C["stone"], (1.1, 1.1, 0.25), (x, 0, 3.4))
         k.cyl(C["black"], 0.05, 0.4, (x, 0, 3.65), verts=6)
         k.sphere("#ffffff", 0.2, (x, 0, 4.2), "glow")
@@ -474,8 +624,8 @@ def vpc_boundary(k):
 
 
 def taxi_stand(k):
-    """Target group: a taxi stand. The load balancer sends riders to whichever cab is waiting."""
-    yellow_cab(k)
+    """Target group: a rideshare pickup spot. The load balancer sends riders to whichever car is waiting."""
+    convertible(k)
     k.cyl(C["black"], 0.05, 2.2, (-1.6, -1.0, 0), verts=6)
     k.box(C["cab"], (0.7, 0.05, 0.5), (-1.6, -1.0, 2.0))
 
@@ -500,13 +650,16 @@ def az_marker(k):
 
 
 # ---------------------------------------------------------------- street props (decoration only)
-def yellow_cab(k):
-    k.box(C["cab"], (2.2, 1.0, 0.55), (0, 0, 0.25))
-    k.box(C["cab"], (1.2, 0.95, 0.45), (-0.1, 0, 0.8))
-    k.box(C["glass_dark"], (1.22, 0.97, 0.3), (-0.1, 0, 0.85))
-    k.box(C["black"], (2.22, 1.02, 0.08), (0, 0, 0.55))
-    k.box("#ffffff", (0.4, 0.2, 0.14), (-0.1, 0, 1.25), "glow")
-    wheels(k, (-0.7, 0.7), 0.5, r=0.18)
+def convertible(k):
+    """A teal convertible cruising the boulevard with a yellow surfboard standing in the back, the way every LA film has it."""
+    k.box(C["turq"], (2.3, 1.0, 0.5), (0, 0, 0.25))
+    k.box(C["turq_dark"], (0.9, 0.92, 0.2), (-0.35, 0, 0.75))
+    k.box(C["black"], (0.6, 0.7, 0.1), (-0.55, 0, 0.78))
+    k.box(C["glass_dark"], (0.1, 0.95, 0.4), (0.35, 0, 0.75), rot=(0, 0.6, 0))
+    for y in (-0.3, 0.3):
+        k.box("#ffffff", (0.2, 0.1, 0.1), (1.12, y, 0.4), "glow")
+    k.box(C["yellow"], (0.08, 0.28, 1.2), (-0.95, 0, 0.5), rot=(0, 0.25, 0))
+    wheels(k, (-0.75, 0.75), 0.5, r=0.2)
 
 
 def food_cart(k):
@@ -514,26 +667,26 @@ def food_cart(k):
     k.box("#ffffff", (1.0, 0.04, 0.3), (0, -0.42, 0.65), "glow")
     wheels(k, (-0.45,), 0.4, r=0.22)
     k.cyl(C["steel"], 0.03, 1.4, (0, 0, 1.05), verts=6)
-    k.cone(C["red"], 1.0, 0.45, (0, 0, 2.3), verts=8, rot=(0, 0, math.pi / 8))
-    k.cone(C["yellow"], 0.7, 0.33, (0, 0, 2.38), verts=8, rot=(0, 0, math.pi / 8))
+    k.cone(C["coral"], 1.0, 0.45, (0, 0, 2.3), verts=8, rot=(0, 0, math.pi / 8))
+    k.cone(C["turq"], 0.7, 0.33, (0, 0, 2.38), verts=8, rot=(0, 0, math.pi / 8))
     k.cyl(C["steel"], 0.04, 0.75, (0.75, 0, 0), verts=6)
 
 
 def cafe(k):
-    k.box(C["brick"], (4.6, 2.2, 2.4), (0, 1.0, 0))
+    k.box(C["stucco"], (4.6, 2.2, 2.4), (0, 1.0, 0))
     k.box("#ffffff", (3.4, 0.06, 1.0), (0, -0.12, 0.3), "glow")
-    k.box(C["red"], (4.6, 1.0, 0.1), (0, -0.6, 1.6), rot=(math.radians(-15), 0, 0))
+    k.box(C["coral"], (4.6, 1.0, 0.1), (0, -0.6, 1.6), rot=(math.radians(-15), 0, 0))
     k.box("#ffffff", (1.6, 0.06, 0.32), (0, -0.14, 2.0), "neon")
-    gable(k, C["slate"], 4.6, 2.2, 2.4, pitch=22)
+    gable(k, C["terracotta"], 4.6, 2.2, 2.4, pitch=22)
     for i, x in enumerate((-1.6, 0.0, 1.6)):
         k.cyl(C["white"], 0.4, 0.05, (x, -1.9, 0.7), verts=10)
         k.cyl(C["steel"], 0.04, 0.7, (x, -1.9, 0), verts=6)
-        k.cone((C["green"], C["white"], C["green"])[i], 0.75, 0.35, (x, -1.9, 1.55), verts=8)
+        k.cone((C["turq"], C["white"], C["turq"])[i], 0.75, 0.35, (x, -1.9, 1.55), verts=8)
         k.cyl(C["steel"], 0.03, 0.85, (x, -1.9, 0.7), verts=6)
 
 
 def shop_row(k):
-    facades = [(C["brick"], C["red"]), (C["lime"], C["green"]), (C["blue"], C["yellow"])]
+    facades = [(C["stucco"], C["coral"]), (C["turq"], C["gold"]), (C["cream"], C["magenta"])]
     for i, (wall, awn) in enumerate(facades):
         x = -1.7 + i * 1.7
         h = 2.4 + (i % 2) * 0.8
@@ -545,25 +698,25 @@ def shop_row(k):
 
 
 FACTORIES = {
-    "ec2-walkup.glb": ec2_walkup,
-    "ec2-midrise.glb": ec2_midrise,
-    "ec2-skyscraper.glb": ec2_skyscraper,
-    "ec2-supertall.glb": ec2_supertall,
+    "ec2-stucco-lowrise.glb": ec2_stucco,
+    "ec2-deco-loft.glb": ec2_deco_loft,
+    "ec2-glass-tower.glb": ec2_glass_tower,
+    "ec2-crown-tower.glb": ec2_crown_tower,
     "rds-dome.glb": rds_dome,
     "dynamodb-refinery.glb": dynamodb_refinery,
     "s3-warehouse.glb": s3_warehouse,
     "lambda-food-truck.glb": lambda_food_truck,
     "containers-port.glb": containers_port,
-    "lb-plaza.glb": lb_plaza,
-    "igw-bridge-tower.glb": igw_bridge_tower,
+    "lb-interchange.glb": lb_interchange,
+    "igw-ribbon-bridge.glb": igw_ribbon_bridge,
     "nat-tollbooth.glb": nat_tollbooth,
     "sg-checkpoint.glb": sg_checkpoint,
     "iam-city-hall.glb": iam_city_hall,
     "kms-bank-vault.glb": kms_bank_vault,
     "edge-broadcast-tower.glb": edge_broadcast_tower,
     "messaging-subway.glb": messaging_subway,
-    "monitoring-clocktower.glb": monitoring_clocktower,
-    "generic-bodega.glb": generic_bodega,
+    "monitoring-union-station.glb": monitoring_union_station,
+    "generic-taqueria.glb": generic_taqueria,
     "subnet-lot.glb": subnet_lot,
     "street-sign.glb": street_sign,
     "fire-hydrant.glb": fire_hydrant,
@@ -572,7 +725,7 @@ FACTORIES = {
     "taxi-stand.glb": taxi_stand,
     "region-island.glb": region_marker,
     "az-district.glb": az_marker,
-    "prop-yellow-cab.glb": yellow_cab,
+    "prop-convertible.glb": convertible,
     "prop-food-cart.glb": food_cart,
     "prop-cafe.glb": cafe,
     "prop-shop-row.glb": shop_row,
@@ -586,30 +739,30 @@ MODELS = {
     "structure:az": ("az-district.glb", LANDMARK),
     "structure:vpc": ("vpc-boundary.glb", LANDMARK),
     "structure:subnet": ("subnet-lot.glb", LANDMARK),
-    "family:compute": ("ec2-midrise.glb", LANDMARK),
+    "family:compute": ("ec2-deco-loft.glb", LANDMARK),
     "family:containers": ("containers-port.glb", LANDMARK),
     "family:serverless": ("lambda-food-truck.glb", LANDMARK),
     "family:database": ("rds-dome.glb", LANDMARK),
     "family:storage": ("s3-warehouse.glb", LANDMARK),
-    "family:gateway": ("igw-bridge-tower.glb", LANDMARK),
-    "family:loadbalancer": ("lb-plaza.glb", LANDMARK),
+    "family:gateway": ("igw-ribbon-bridge.glb", LANDMARK),
+    "family:loadbalancer": ("lb-interchange.glb", LANDMARK),
     "family:edge": ("edge-broadcast-tower.glb", LANDMARK),
     "family:messaging": ("messaging-subway.glb", LANDMARK),
     "family:security": ("kms-bank-vault.glb", LANDMARK),
-    "family:monitoring": ("monitoring-clocktower.glb", LANDMARK),
-    "family:generic": ("generic-bodega.glb", LANDMARK),
-    "aws_instance": ("ec2-midrise.glb", LANDMARK),
-    "aws_instance.tiny": ("ec2-walkup.glb", LANDMARK),
-    "aws_instance.small": ("ec2-midrise.glb", LANDMARK),
-    "aws_instance.large": ("ec2-skyscraper.glb", LANDMARK),
-    "aws_instance.huge": ("ec2-supertall.glb", LANDMARK),
+    "family:monitoring": ("monitoring-union-station.glb", LANDMARK),
+    "family:generic": ("generic-taqueria.glb", LANDMARK),
+    "aws_instance": ("ec2-deco-loft.glb", LANDMARK),
+    "aws_instance.tiny": ("ec2-stucco-lowrise.glb", LANDMARK),
+    "aws_instance.small": ("ec2-deco-loft.glb", LANDMARK),
+    "aws_instance.large": ("ec2-glass-tower.glb", LANDMARK),
+    "aws_instance.huge": ("ec2-crown-tower.glb", LANDMARK),
     "aws_s3_bucket": ("s3-warehouse.glb", LANDMARK),
     "aws_db_instance": ("rds-dome.glb", LANDMARK),
     "aws_dynamodb_table": ("dynamodb-refinery.glb", LANDMARK),
     "aws_lambda_function": ("lambda-food-truck.glb", LANDMARK),
-    "aws_lb": ("lb-plaza.glb", LANDMARK),
+    "aws_lb": ("lb-interchange.glb", LANDMARK),
     "aws_nat_gateway": ("nat-tollbooth.glb", LANDMARK),
-    "aws_internet_gateway": ("igw-bridge-tower.glb", LANDMARK),
+    "aws_internet_gateway": ("igw-ribbon-bridge.glb", LANDMARK),
     "aws_security_group": ("sg-checkpoint.glb", LANDMARK),
     "aws_iam_role": ("iam-city-hall.glb", LANDMARK),
     "aws_kms_key": ("kms-bank-vault.glb", LANDMARK),
@@ -625,34 +778,37 @@ MODELS = {
     "aws_lb_target_group": ("taxi-stand.glb", SMALL),
 }
 PROPS = [
-    {"key": "prop:yellow-cab", "file": "prop-yellow-cab.glb", "placement": "road", "perDistrict": 3, "scale": 0.34},
-    {"key": "prop:food-cart", "file": "prop-food-cart.glb", "placement": "sidewalk", "perDistrict": 2, "scale": 0.3},
-    {"key": "prop:cafe", "file": "prop-cafe.glb", "placement": "lot", "perDistrict": 1, "scale": 0.44},
+    {"key": "prop:convertible", "file": "prop-convertible.glb", "placement": "road", "perDistrict": 3, "scale": 0.34},
+    {"key": "prop:taco-cart", "file": "prop-food-cart.glb", "placement": "sidewalk", "perDistrict": 2, "scale": 0.3},
+    {"key": "prop:juice-shack", "file": "prop-cafe.glb", "placement": "lot", "perDistrict": 1, "scale": 0.44},
     {"key": "prop:shop-row", "file": "prop-shop-row.glb", "placement": "lot", "perDistrict": 1, "scale": 0.44},
 ]
 
 kit = Kit(OUT, glow="#ffd479", neon="#5ff0e6")
 info = {i["file"]: i for i in kit.build_all(FACTORIES)}
 
+scene = {
+    "background": "#a6d8f5", "ground": "#b7b074", "earth": "#c47a52", "base": "#e9dcc3", "roof": "#cfd3dc",
+    "accent": "#ff7f6e", "glow": "#ffd479", "skyLight": "#d6ecff", "groundLight": "#9a8452", "keyLight": "#ffe2b0",
+    "keyIntensity": 2.5, "fillIntensity": 0.9, "decor": "blossom", "fog": 1.0,
+}
+night_scene = {
+    "background": "#0a1230", "ground": "#2c3b3a", "earth": "#2a2f4a", "base": "#3a4660", "roof": "#2a5470",
+    "accent": "#ff6fa3", "glow": "#ffd479", "skyLight": "#2a3f7a", "groundLight": "#0b1224", "keyLight": "#8aa0ff",
+    "keyIntensity": 1.0, "fillIntensity": 0.45, "decor": "blossom", "fog": 1.0,
+}
 library = {
     "version": 1,
     "id": WORLD,
     "name": "Modern City",
     "referenceImages": ["docs/images/City-Theme.jpeg"],
-    "palette": {"sky": "#bfe6fb", "ground": "#7bc043", "earth": "#c8794a", "base": "#d8c3a5", "roof": "#4f5d73", "accent": "#f3a6c8", "glow": "#ffd479"},
-    "scene": {
-        "background": "#bfe6fb", "ground": "#7bc043", "earth": "#c8794a", "base": "#d8c3a5", "roof": "#cfd3dc",
-        "accent": "#f3a6c8", "glow": "#ffd479", "skyLight": "#d9f1ff", "groundLight": "#8a7a5a", "keyLight": "#fff1d6",
-        "keyIntensity": 2.4, "fillIntensity": 0.9, "decor": "blossom", "fog": 1.0,
-    },
-    "nightScene": {
-        "background": "#07142d", "ground": "#1d3b36", "earth": "#26304f", "base": "#33445d", "roof": "#254d65",
-        "accent": "#5eead4", "glow": "#7df9ff", "skyLight": "#263d78", "groundLight": "#0b1224", "keyLight": "#819cff",
-        "keyIntensity": 1.0, "fillIntensity": 0.45, "decor": "blossom", "fog": 1.0,
-    },
+    "palette": {"sky": "#a6d8f5", "ground": "#b7b074", "earth": "#c47a52", "base": "#e9dcc3", "roof": "#cfd3dc", "accent": "#ff7f6e", "glow": "#ffd479"},
+    "scene": scene,
+    "nightScene": night_scene,
     "streets": {
-        "road": "#3a3d4a", "sidewalk": "#dcd5c6", "marking": "#f2c94c", "crosswalk": "#f3efe6",
+        "road": "#34363f", "sidewalk": "#d6cfbf", "marking": "#f2c94c", "crosswalk": "#f3efe6",
         "lampPost": "#4a5563", "lampGlow": "#ffd479", "lightPools": False,
+        "tree": "#4c9a52", "trunk": "#8a6a4a", "treeStyle": "palm",
     },
     "lighting": {"preset": "day"},
     "camera": {"elevation": 36, "yaw": 45, "minDistance": 7, "maxDistance": 140},
@@ -672,4 +828,4 @@ with open(os.path.join(REPO, "public/worlds", WORLD, "library.json"), "w") as fh
 
 print("EXPORTED", len(info))
 for f, i in sorted(info.items()):
-    print(f"{f:28s} {i['bytes']:>7d} B  tris {i['triangles']:>5d}  h {i['height']:>5.1f}  fp {i['footprint']:>4.1f}")
+    print(f"{f:30s} {i['bytes']:>7d} B  tris {i['triangles']:>5d}  h {i['height']:>5.1f}  fp {i['footprint']:>4.1f}")

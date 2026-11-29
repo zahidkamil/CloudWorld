@@ -17,6 +17,9 @@ Entry format (one line per entry, exactly this shape):
   metaphor for what the AWS resource does ("a food truck that opens only when invoked"). Big, important
   services get big, unmistakable landmarks; small plumbing resources get small street furniture.
 
+  End most looks with **`Inspired by <film, game or place>.`** (the validator needs it on 60% of entries once the
+  world is built). Name something specific: "the Chrysler Building and Tim Burton's Gotham", not "old skyscrapers".
+
   Too thin: `Office building for EC2.`
   Good: `A four-storey red-brick walk-up with lit sash windows, a black iron fire escape zig-zagging down the
 front, a green-awning deli and a wooden water tower on stilts.`

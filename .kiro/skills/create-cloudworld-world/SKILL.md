@@ -68,6 +68,12 @@ run the full test suite. You can also follow the same steps by hand with `/creat
      (domes, rotundas, tank farms, cauldrons). Plumbing (route tables, associations, EIPs) is small street
      furniture. `worlds/modern-city/resources.md` and `worlds/haunted-world/resources.md` are the examples to
      match.
+   - **Draw on movies, games and real places.** Before writing, pick 4 to 6 inspirations that fit the brief (for example a
+     horror film for a haunted world, a sci-fi film for a neon city, a travel photo series for a lagoon village).
+     Add a `## Cinematic and visual inspiration` section to `world.md` (3+ bullets: what to borrow, such as shapes,
+     materials, light, mood), then end most looks with `Inspired by <specific film, game or place>.` Name concrete things
+     (a building, a scene, a set), not genres. Models stay original; inspirations are references, never copied artwork.
+     The validator needs the section and an `Inspired by` on 60% of entries once the world is `built`.
    - Keep each look consistent with the reference and distinct from every other world: new silhouettes, never a
      recolour of another world's model.
    - Let the user adjust the list before building models. This list is where users say how each AWS
@@ -105,6 +111,7 @@ run the full test suite. You can also follow the same steps by hand with `/creat
      worlds, optional street-tree colours. Every district gets a ring road with these colours.
    - `props`: `[{ file, placement: road|sidewalk|lot, perDistrict, scale }]`, placed deterministically.
    - camera and lighting settings from `world.md`. Keep values in sync with the doc.
+     Run `npx prettier --write public/worlds/<id>/library.json` after every rebuild so `npm run format:check` passes.
 8. **Register the world** in `src/themes/worlds.ts` (`ALL_WORLDS`: name, tagline, blurb, accent colour, `available: true`). Its card shows
    `public/worlds/<id>/preview.webp`.
 9. **Verify in the app.** Run `npm run build`, serve it, and use Playwright (MCP or `scripts/capture.mjs`)
@@ -128,6 +135,7 @@ run the full test suite. You can also follow the same steps by hand with `/creat
 - [ ] `reference_images` lists real files in `docs/images/`, or `brief:` describes the look
 - [ ] 4 `structure:*` and 12 `family:*` entries present
 - [ ] Key services, the four EC2 size tiers and 3 to 5 props described with vivid imagery
+- [ ] `world.md` has a Cinematic and visual inspiration section; most looks say `Inspired by ...`
 - [ ] No model file shared with another world
 - [ ] `npm run validate:worlds` passes
 - [ ] GLBs exported, statuses `built`

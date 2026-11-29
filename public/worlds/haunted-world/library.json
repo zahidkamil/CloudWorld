@@ -73,7 +73,7 @@
       "file": "models/ec2-victorian-house.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 3.94
+      "height": 4.04
     },
     "family:containers": {
       "file": "models/containers-mausoleum-row.glb",
@@ -145,19 +145,19 @@
       "file": "models/ec2-victorian-house.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 3.94
+      "height": 4.04
     },
     "aws_instance.tiny": {
       "file": "models/ec2-crooked-cottage.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 2.28
+      "height": 3.01
     },
     "aws_instance.small": {
       "file": "models/ec2-victorian-house.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 3.94
+      "height": 4.04
     },
     "aws_instance.large": {
       "file": "models/ec2-gated-manor.glb",

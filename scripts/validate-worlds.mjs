@@ -120,6 +120,20 @@ export function validateWorld(id, dir, root, publicDir) {
     if (!keys.has(required)) errors.push(`${id}: missing required entry "${required}"`);
   }
   if (fm.status === 'built') {
+    // Built worlds must say which films, games or places inspired them, and tie most looks to that inspiration.
+    const worldText = readFileSync(worldFile, 'utf8');
+    const section = /## Cinematic and visual inspiration\r?\n([\s\S]*?)(?=\r?\n## |$)/.exec(worldText);
+    if (!section || (section[1].match(/^\s*- /gm) ?? []).length < 3) {
+      errors.push(
+        `${id}: world.md needs a "## Cinematic and visual inspiration" section with 3+ bullet points`,
+      );
+    }
+    const inspired = entries.filter((e) => /Inspired by/.test(e.look)).length;
+    if (entries.length > 0 && inspired / entries.length < 0.6) {
+      errors.push(
+        `${id}: only ${inspired} of ${entries.length} looks say "Inspired by ..."; name the film, game or place behind at least 60% of them`,
+      );
+    }
     if (entries.some((e) => e.status !== 'built'))
       errors.push(`${id}: world is "built" but entries are still planned`);
     const libraryPath = join(publicDir, id, 'library.json');

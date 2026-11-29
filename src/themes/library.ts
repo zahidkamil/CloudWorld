@@ -45,6 +45,8 @@ const streetsSchema = z.object({
   /** Street tree crowns. Omit for no trees. */
   tree: hex.optional(),
   trunk: hex.optional(),
+  /** Street tree shape: round leafy crowns (default) or tall palms with a flat frond crown. */
+  treeStyle: z.enum(['round', 'palm']).optional(),
 });
 
 /** A decorative model repeated across districts. Props never represent resources and are not selectable. */

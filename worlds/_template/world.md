@@ -28,6 +28,16 @@ and comparable places or games.
 
 - `Your-Theme.jpeg`: ...
 
+## Cinematic and visual inspiration
+
+Name the films, games, paintings or real places that inspire this world. Models stay original: these are mood and
+silhouette references only. Add 3 or more bullets, each saying what to borrow (shapes, materials, light, mood).
+`npm run validate:worlds` requires this section once a world is `built`.
+
+- **Setting:** ... (for example "Blade Runner 2049: towering glass, orange haze, neon rain")
+- **Landmarks:** ...
+- **Mood and light:** ...
+
 ## Palette
 
 | Role                  | Hex       | Notes                               |

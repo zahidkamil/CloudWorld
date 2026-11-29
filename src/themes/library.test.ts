@@ -97,10 +97,18 @@ describe('world library', () => {
       ...library,
       scene,
       nightScene: { ...scene, fog: 1.6 },
-      streets: { road: '#3a3d4a', sidewalk: '#dcd5c6', lampPost: '#4a5563', lampGlow: '#ffd479' },
+      streets: {
+        road: '#3a3d4a',
+        sidewalk: '#dcd5c6',
+        lampPost: '#4a5563',
+        lampGlow: '#ffd479',
+        tree: '#4c9a52',
+        treeStyle: 'palm',
+      },
       props: [{ file: 'models/prop-cab.glb', placement: 'road', perDistrict: 2, scale: 0.3 }],
     });
     expect(parsed.props).toHaveLength(1);
+    expect(parsed.streets?.treeStyle).toBe('palm');
     expect(() =>
       worldLibrarySchema.parse({
         ...library,

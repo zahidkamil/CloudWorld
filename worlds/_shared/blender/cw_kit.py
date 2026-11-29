@@ -13,6 +13,8 @@ Conventions (checked by scripts/validate-glb.mjs and the blender-model-review ho
 - 1 unit = 1 metre. Pivot at the base centre (0, 0, 0). Footprint at most about 5.8 x 5.8.
 - At most three materials per model: `paint` (vertex coloured, so one material carries every painted colour),
   `glow` (warm emissive: windows, lanterns) and `neon` (accent emissive: signs, ghost light).
+  `paint` colours are shaded when baked: darker at the base and on undersides, a little lighter at the top, and
+  a small tint change per part (turn off with `baked_shading=False`). This costs no extra draw calls.
   Meshes are joined per material, so each model costs at most three draw calls.
 - Draco compression (the app self-hosts the decoder in public/draco/), no UVs, cameras, lights, animations,
   or external textures.
@@ -35,8 +37,10 @@ def _srgb_to_linear(c):
 
 
 class Kit:
-    def __init__(self, out_dir, glow="#ffd479", neon="#5eead4", glow_strength=2.2, neon_strength=2.6):
+    def __init__(self, out_dir, glow="#ffd479", neon="#5eead4", glow_strength=2.2, neon_strength=2.6, baked_shading=True):
         self.out_dir = out_dir
+        self.baked_shading = baked_shading
+        self._count = 0
         os.makedirs(out_dir, exist_ok=True)
         self.collection = self._fresh_collection("CloudWorld_Build")
         self.materials = {
@@ -98,9 +102,22 @@ class Kit:
         hex_color = color if role == "paint" else self.glow_hex[role]
         r, g, b, a = _rgba(hex_color)
         attr = mesh.color_attributes.new(name="Col", type="BYTE_COLOR", domain="CORNER")
-        lin = (_srgb_to_linear(r), _srgb_to_linear(g), _srgb_to_linear(b), a)
-        for d in attr.data:
-            d.color = lin
+        lr, lg, lb = _srgb_to_linear(r), _srgb_to_linear(g), _srgb_to_linear(b)
+        if role == "paint" and self.baked_shading:
+            # Baked "ambient occlusion" in vertex colours: dirt and shadow at the base, a lighter top, darker
+            # undersides, and a small tint change per part so flat walls never look like one plastic block.
+            self._count += 1
+            jitter = 1.0 + (((self._count * 2654435761) % 1000) / 1000.0 - 0.5) * 0.12
+            base_z = obj.location.z
+            for poly in mesh.polygons:
+                under = 0.68 if poly.normal.z < -0.5 else 1.0
+                for li in poly.loop_indices:
+                    z = base_z + mesh.vertices[mesh.loops[li].vertex_index].co.z
+                    k = (0.72 + 0.28 * min(1.0, max(0.0, z / 2.4))) * (1.0 + 0.08 * min(1.0, z / 14.0)) * jitter * under
+                    attr.data[li].color = (min(1.0, lr * k), min(1.0, lg * k), min(1.0, lb * k), a)
+        else:
+            for d in attr.data:
+                d.color = (lr, lg, lb, a)
         mesh.materials.clear()
         mesh.materials.append(self.materials[role])
         obj["cw_role"] = role

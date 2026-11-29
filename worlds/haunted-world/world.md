@@ -34,6 +34,17 @@ Dracula's castle. Databases are round crypt towers and bubbling cauldron breweri
   - Teal ghost wisps rising from graves. Cool blue and violet shadows with warm orange accents.
 - `Game.png`: UI target only (card layout, dark panel). Not a 3D reference.
 
+## Cinematic and visual inspiration
+
+Models are original. These films and games are mood and silhouette references only, never copied artwork.
+
+- **Dracula's castle:** Bram Stoker's Dracula (1992), Nosferatu, Castlevania. Rocky crag, drawbridge, witch-hat turrets, flying buttresses, bats, blood-red banners.
+- **Gothic manors:** Crimson Peak's Allerdale Hall, Rebecca's Manderley. Wrought-iron gates, griffins, rose windows, a glass conservatory, dark cypress avenues.
+- **Haunted houses:** the Addams Family house, Disney's Haunted Mansion. Clapboard, widow's walks, round attic eyes, lightning rods.
+- **Crooked folk gothic:** Tim Burton's Corpse Bride, Sleepy Hollow, The Nightmare Before Christmas. Leaning walls, sagging roofs, bent chimneys, pumpkins, twisted trees.
+- **Witchcraft and the macabre:** Macbeth's witches, Hocus Pocus (cauldrons), Hammer horror crypts, Doctor Who's Weeping Angels, Bloodborne's Yharnam.
+- **Mood:** a moonlit blue world lit from within by orange, with teal ghost-light. Contrast comes from warm lantern pools against cold stone, as in the reference image.
+
 ## Palette
 
 | Role                 | Hex                  | Notes                                                           |

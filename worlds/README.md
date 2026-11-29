@@ -30,6 +30,8 @@ Rules:
   but expected for a polished world.
 - Every look in `resources.md` is vivid imagery (40+ characters): silhouette, materials, colours, signature
   details, what glows, and what it means for the AWS resource. See `worlds/_template/resources.md`.
+- Every built world has a `## Cinematic and visual inspiration` section in `world.md` and most looks end with
+  `Inspired by <specific film, game or place>.` Models stay original; inspirations are references only.
 - Worlds never share models. `npm run validate:glb` fails if two worlds ship identical GLB bytes.
 - Models use the shared kit conventions: Blender Z up exported as glTF +Y up (no rotation in the app), at
   most three materials (`paint` vertex colours, `glow`, `neon`), Draco compression (decoder self-hosted in
@@ -43,8 +45,8 @@ the world in one or many sentences; the name and id are deduced from it. Or foll
 
 ## Existing worlds
 
-| World           | Status  | Look                                                               | Reference image                  |
-| --------------- | ------- | ------------------------------------------------------------------ | -------------------------------- |
-| `modern-city`   | built   | Manhattan-style downtown: walk-ups to supertalls, cabs, food carts | `docs/images/City-Theme.jpeg`    |
-| `haunted-world` | built   | Vampire estate: cottages to Dracula's castle, crypts, cauldrons    | `docs/images/Haunted-Theme.jpeg` |
-| `aqua-world`    | planned | Undersea research domes (built via the workflow in Task 11)        | `docs/images/Aqua-Theme.png`     |
+| World           | Status  | Look                                                                    | Reference image                  |
+| --------------- | ------- | ----------------------------------------------------------------------- | -------------------------------- |
+| `modern-city`   | built   | Los Angeles downtown: stucco low-rises to supertalls, palms, taco carts | `docs/images/City-Theme.jpeg`    |
+| `haunted-world` | built   | Vampire estate: cottages to Dracula's castle, crypts, cauldrons         | `docs/images/Haunted-Theme.jpeg` |
+| `aqua-world`    | planned | Undersea research domes (built via the workflow in Task 11)             | `docs/images/Aqua-Theme.png`     |

@@ -16,8 +16,8 @@ export const ALL_WORLDS: readonly WorldCardInfo[] = [
   {
     id: 'modern-city',
     name: 'Modern City',
-    tagline: 'Skyscrapers, yellow cabs, and food carts downtown',
-    blurb: 'Walk-ups to supertalls, sized by instance type',
+    tagline: 'Palm-lined boulevards, glass towers, and taco trucks downtown',
+    blurb: 'Stucco low-rises to crowned supertalls, sized by instance type',
     accent: '#5eead4',
     available: true,
   },

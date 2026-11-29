@@ -167,7 +167,23 @@ export function StreetField({ districts, streets }: StreetFieldProps): ReactElem
           ]}
         </InstancedSpots>
       )}
-      {streets.tree && (
+      {streets.tree && streets.treeStyle === 'palm' && (
+        <>
+          <InstancedSpots spots={plan.trees} base={base} lift={0.95} castShadow scale={treeScale}>
+            {[
+              <cylinderGeometry key="g" args={[0.045, 0.08, 1.9, 6]} />,
+              <meshStandardMaterial key="m" color={streets.trunk ?? '#8a6a4a'} roughness={0.9} />,
+            ]}
+          </InstancedSpots>
+          <InstancedSpots spots={plan.trees} base={base} lift={1.95} castShadow scale={treeScale}>
+            {[
+              <coneGeometry key="g" args={[0.62, 0.34, 8]} />,
+              <meshStandardMaterial key="m" color={streets.tree} roughness={0.8} flatShading />,
+            ]}
+          </InstancedSpots>
+        </>
+      )}
+      {streets.tree && streets.treeStyle !== 'palm' && (
         <>
           <InstancedSpots spots={plan.trees} base={base} lift={0.4} castShadow scale={treeScale}>
             {[

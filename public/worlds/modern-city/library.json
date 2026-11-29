@@ -4,54 +4,57 @@
   "name": "Modern City",
   "referenceImages": ["docs/images/City-Theme.jpeg"],
   "palette": {
-    "sky": "#bfe6fb",
-    "ground": "#7bc043",
-    "earth": "#c8794a",
-    "base": "#d8c3a5",
-    "roof": "#4f5d73",
-    "accent": "#f3a6c8",
+    "sky": "#a6d8f5",
+    "ground": "#b7b074",
+    "earth": "#c47a52",
+    "base": "#e9dcc3",
+    "roof": "#cfd3dc",
+    "accent": "#ff7f6e",
     "glow": "#ffd479"
   },
   "scene": {
-    "background": "#bfe6fb",
-    "ground": "#7bc043",
-    "earth": "#c8794a",
-    "base": "#d8c3a5",
+    "background": "#a6d8f5",
+    "ground": "#b7b074",
+    "earth": "#c47a52",
+    "base": "#e9dcc3",
     "roof": "#cfd3dc",
-    "accent": "#f3a6c8",
+    "accent": "#ff7f6e",
     "glow": "#ffd479",
-    "skyLight": "#d9f1ff",
-    "groundLight": "#8a7a5a",
-    "keyLight": "#fff1d6",
-    "keyIntensity": 2.4,
+    "skyLight": "#d6ecff",
+    "groundLight": "#9a8452",
+    "keyLight": "#ffe2b0",
+    "keyIntensity": 2.5,
     "fillIntensity": 0.9,
     "decor": "blossom",
     "fog": 1.0
   },
   "nightScene": {
-    "background": "#07142d",
-    "ground": "#1d3b36",
-    "earth": "#26304f",
-    "base": "#33445d",
-    "roof": "#254d65",
-    "accent": "#5eead4",
-    "glow": "#7df9ff",
-    "skyLight": "#263d78",
+    "background": "#0a1230",
+    "ground": "#2c3b3a",
+    "earth": "#2a2f4a",
+    "base": "#3a4660",
+    "roof": "#2a5470",
+    "accent": "#ff6fa3",
+    "glow": "#ffd479",
+    "skyLight": "#2a3f7a",
     "groundLight": "#0b1224",
-    "keyLight": "#819cff",
+    "keyLight": "#8aa0ff",
     "keyIntensity": 1.0,
     "fillIntensity": 0.45,
     "decor": "blossom",
     "fog": 1.0
   },
   "streets": {
-    "road": "#3a3d4a",
-    "sidewalk": "#dcd5c6",
+    "road": "#34363f",
+    "sidewalk": "#d6cfbf",
     "marking": "#f2c94c",
     "crosswalk": "#f3efe6",
     "lampPost": "#4a5563",
     "lampGlow": "#ffd479",
-    "lightPools": false
+    "lightPools": false,
+    "tree": "#4c9a52",
+    "trunk": "#8a6a4a",
+    "treeStyle": "palm"
   },
   "lighting": {
     "preset": "day"
@@ -85,13 +88,13 @@
       "file": "models/subnet-lot.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 1.26
+      "height": 1.72
     },
     "family:compute": {
-      "file": "models/ec2-midrise.glb",
+      "file": "models/ec2-deco-loft.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 4.96
+      "height": 5.68
     },
     "family:containers": {
       "file": "models/containers-port.glb",
@@ -109,7 +112,7 @@
       "file": "models/rds-dome.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 3.15
+      "height": 3.38
     },
     "family:storage": {
       "file": "models/s3-warehouse.glb",
@@ -118,16 +121,16 @@
       "height": 1.44
     },
     "family:gateway": {
-      "file": "models/igw-bridge-tower.glb",
+      "file": "models/igw-ribbon-bridge.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 3.3
+      "height": 2.15
     },
     "family:loadbalancer": {
-      "file": "models/lb-plaza.glb",
+      "file": "models/lb-interchange.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 2.37
+      "height": 1.23
     },
     "family:edge": {
       "file": "models/edge-broadcast-tower.glb",
@@ -148,46 +151,46 @@
       "height": 1.57
     },
     "family:monitoring": {
-      "file": "models/monitoring-clocktower.glb",
+      "file": "models/monitoring-union-station.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 5.1
+      "height": 3.05
     },
     "family:generic": {
-      "file": "models/generic-bodega.glb",
+      "file": "models/generic-taqueria.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 1.61
+      "height": 1.51
     },
     "aws_instance": {
-      "file": "models/ec2-midrise.glb",
+      "file": "models/ec2-deco-loft.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 4.96
+      "height": 5.68
     },
     "aws_instance.tiny": {
-      "file": "models/ec2-walkup.glb",
+      "file": "models/ec2-stucco-lowrise.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 2.76
+      "height": 2.17
     },
     "aws_instance.small": {
-      "file": "models/ec2-midrise.glb",
+      "file": "models/ec2-deco-loft.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 4.96
+      "height": 5.68
     },
     "aws_instance.large": {
-      "file": "models/ec2-skyscraper.glb",
+      "file": "models/ec2-glass-tower.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 8.56
+      "height": 7.49
     },
     "aws_instance.huge": {
-      "file": "models/ec2-supertall.glb",
+      "file": "models/ec2-crown-tower.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 11.66
+      "height": 9.01
     },
     "aws_s3_bucket": {
       "file": "models/s3-warehouse.glb",
@@ -199,7 +202,7 @@
       "file": "models/rds-dome.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 3.15
+      "height": 3.38
     },
     "aws_dynamodb_table": {
       "file": "models/dynamodb-refinery.glb",
@@ -214,10 +217,10 @@
       "height": 1.56
     },
     "aws_lb": {
-      "file": "models/lb-plaza.glb",
+      "file": "models/lb-interchange.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 2.37
+      "height": 1.23
     },
     "aws_nat_gateway": {
       "file": "models/nat-tollbooth.glb",
@@ -226,10 +229,10 @@
       "height": 1.2
     },
     "aws_internet_gateway": {
-      "file": "models/igw-bridge-tower.glb",
+      "file": "models/igw-ribbon-bridge.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 3.3
+      "height": 2.15
     },
     "aws_security_group": {
       "file": "models/sg-checkpoint.glb",
@@ -241,7 +244,7 @@
       "file": "models/iam-city-hall.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 2.44
+      "height": 4.76
     },
     "aws_kms_key": {
       "file": "models/kms-bank-vault.glb",
@@ -271,7 +274,7 @@
       "file": "models/subnet-lot.glb",
       "scale": 0.42,
       "yOffset": 0,
-      "height": 1.26
+      "height": 1.72
     },
     "aws_route_table": {
       "file": "models/street-sign.glb",
@@ -312,7 +315,7 @@
   },
   "props": [
     {
-      "file": "models/prop-yellow-cab.glb",
+      "file": "models/prop-convertible.glb",
       "placement": "road",
       "perDistrict": 3,
       "scale": 0.34

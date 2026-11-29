@@ -9,18 +9,17 @@ ui_reference: docs/images/Game.png
 
 # Modern City
 
-A bright, vivid US downtown in the spirit of Manhattan, on floating grass-and-earth slabs. Red-brick
-walk-ups with fire escapes and water towers, limestone mid-rises, art-deco skyscrapers and glass
-supertalls share avenues with yellow cabs, food carts, cafés and shop rows. Calm and friendly by day,
-neon and lit windows at night. Easy to read from above.
+A bright, vivid Los Angeles downtown on floating grass-and-earth slabs. Palm-lined boulevards run between
+glass towers, Art Deco and mission-revival landmarks, painted murals and taco trucks, with freeways looping overhead.
+Warm golden light, a clear blue sky and a coral-pink accent. Easy to read from above.
 
 ## Concept
 
-Infrastructure as a living downtown. Regions are floating city slabs, AZs are blocks ringed by avenues and
-sidewalks, resources are buildings and street furniture. Building size tells you the machine size: an EC2
-`t3.micro` is a walk-up, an `m5.large` is an art-deco skyscraper, a `2xlarge` is a supertall. Databases
-are big round landmarks (a copper-domed rotunda for RDS, a tank refinery for DynamoDB). Serverless is a
-food truck that only opens when invoked.
+Infrastructure as a living downtown. Regions are floating city slabs, AZs are blocks ringed by palm-lined avenues,
+resources are buildings and street furniture. Building size tells you the machine size: an EC2 `t3.micro` is a
+stucco low-rise with a mural, a `t3.small` an Art Deco loft, an `m5.large` a glass tower, a `2xlarge` the crowned
+supertall of the skyline. Databases are big round landmarks (the Griffith-style dome for RDS, a tank refinery for
+DynamoDB). Serverless is a food truck that only opens when invoked.
 
 ## Reference image notes
 
@@ -35,17 +34,28 @@ food truck that only opens when invoked.
   - Clean low-poly look with soft ambient occlusion and gentle shading. No harsh outlines.
 - `Game.png`: UI target only (card layout, dark panel). Not a 3D reference.
 
+## Cinematic and visual inspiration
+
+Models are original. These films and places are mood and silhouette references only, never copied artwork.
+
+- **Downtown LA skyline:** the US Bank Tower and Wilshire Grand (Independence Day, Blade Runner 2049), the Aon Center and Pershing Square glass offices. Round and rectangular glass shafts with crowns, heliports and spires.
+- **Art Deco and mission revival:** the Eastern Columbia Building, Los Angeles City Hall (Dragnet, Chinatown), Union Station (Blade Runner, Bugsy), Olvera Street. Turquoise terra-cotta, gold piers, clock towers, red barrel tile.
+- **Freeways and bridges:** the Four Level Interchange (Heat, Drive) and the Sixth Street Viaduct over the LA River (Grease, Terminator 2). Ribbon arches and stacked ramps.
+- **Civic landmarks:** Griffith Observatory and the Pantheon (databases), the Federal Reserve vault (KMS), the Port of Los Angeles (containers).
+- **Street life:** the Kogi taco trucks and Chef (2014), the convertibles of La La Land, the pastel storefronts of The Grand Budapest Hotel, the murals of the Arts District, palms along every street.
+- **Mood:** sunlit, optimistic and theatrical by day. The night preset borrows the neon of Blade Runner 2049 and the magic hour of La La Land.
+
 ## Palette
 
-| Role             | Hex                             | Notes                                              |
-| ---------------- | ------------------------------- | -------------------------------------------------- |
-| sky / background | `#bfe6fb`                       | pale sky blue, soft vertical gradient to `#d9f1ff` |
-| ground (grass)   | `#7bc043`                       | slab top                                           |
-| earth edge       | `#c8794a`                       | slab side layers, alternate with `#b9683f`         |
-| road             | `#3d4150`                       | with `#f2c94c` centre line                         |
-| base (towers)    | `#d8c3a5`, `#cfd3dc`, `#e9e4da` | mix per tower                                      |
-| accent           | `#f3a6c8`                       | blossom pink; region accents rotate hue from this  |
-| glow             | `#ffd479`                       | window and lamp light, used at dusk and night      |
+| Role              | Hex                             | Notes                                          |
+| ----------------- | ------------------------------- | ---------------------------------------------- |
+| sky / background  | `#a6d8f5`                       | clear blue with a warm horizon haze            |
+| ground (dry lawn) | `#b7b074`                       | slab top, sun-baked sage                       |
+| earth edge        | `#c8794a`                       | slab side layers, alternate with `#b9683f`     |
+| road              | `#34363f`                       | with `#f2c94c` centre line                     |
+| base (towers)     | `#e9dcc3`, `#cfd3dc`, `#f1dfc2` | stucco and concrete, mix per tower             |
+| accent            | `#ff7f6e`                       | coral bougainvillea; region accents rotate hue |
+| glow              | `#ffd479`                       | window and lamp light, used at dusk and night  |
 
 ## Lighting and atmosphere
 
@@ -63,8 +73,8 @@ Orbit limited to keep the slab visible. Zoom between whole-slab and street-level
 ## Ground and props
 
 - Every district gets a ring avenue (asphalt, yellow lane dashes, white crosswalks), a pale sidewalk,
-  globe street lamps and round street trees. Colours live in `library.json` `streets`.
-- Props from `library.json` `props`: yellow cabs on the avenues, hot-dog carts on the sidewalks, and a café
+  globe street lamps and tall street palms. Colours live in `library.json` `streets`.
+- Props from `library.json` `props`: convertibles on the avenues, taco carts on the sidewalks, and a juice shack
   or shop row on every empty lot. Placement is deterministic from the layout.
 - Props are decoration. They never represent AWS resources and are not selectable.
 

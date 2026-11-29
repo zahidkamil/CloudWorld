@@ -133,73 +133,157 @@ def stone_door(k, x, y, w=0.7, h=1.2, glow=False):
         k.box(W, (w * 0.5, 0.12, 0.12), (x, y, h * 0.55), "glow")
 
 
+BAT = "#33284d"
+
+
+def rose_window(k, x, y, z, r=0.45):
+    """A round glowing rose window with stone tracery, facing front (-Y)."""
+    k.cyl(W, r, 0.06, (x, y, z - 0.03), "glow", verts=18, rot=(math.pi / 2, 0, 0))
+    for i in range(4):
+        k.box(C["stone_dark"], (r * 2.1, 0.09, 0.05), (x, y - 0.015, z - 0.025), rot=(0, i * math.pi / 4, 0))
+    k.torus(C["stone_light"], r, 0.045, (x, y - 0.02, z), rot=(math.pi / 2, 0, 0), segments=18)
+
+
+def bat(k, x, y, z, s=1.0, yaw=0.0):
+    """A small bat silhouette: body, ears and two raised wings."""
+    k.box(BAT, (0.12 * s, 0.1 * s, 0.1 * s), (x, y, z), rot=(0, 0, yaw))
+    for sd in (-1, 1):
+        k.box(BAT, (0.36 * s, 0.02, 0.12 * s), (x + sd * 0.22 * s * math.cos(yaw), y + sd * 0.22 * s * math.sin(yaw), z + 0.03 * s), rot=(0, -sd * 0.5, yaw))
+
+
+def griffin(k, x, y, z, s=1.0):
+    """A stone griffin crouched on a gate pillar: body, folded wings, beaked head."""
+    k.box(C["stone_light"], (0.34 * s, 0.5 * s, 0.26 * s), (x, y, z))
+    k.sphere(C["stone_light"], 0.14 * s, (x, y - 0.3 * s, z + 0.3 * s), segments=8, rings=5)
+    k.cone(C["gold"], 0.07 * s, 0.2 * s, (x, y - 0.46 * s, z + 0.28 * s), verts=4, rot=(math.pi / 2, 0, 0))
+    for sd in (-1, 1):
+        k.box(C["stone_light"], (0.06 * s, 0.46 * s, 0.34 * s), (x + sd * 0.2 * s, y + 0.05 * s, z + 0.12 * s), rot=(0.25, 0, 0))
+    k.sphere(W, 0.03 * s, (x - 0.05 * s, y - 0.4 * s, z + 0.36 * s), "glow", segments=4, rings=3)
+    k.sphere(W, 0.03 * s, (x + 0.05 * s, y - 0.4 * s, z + 0.36 * s), "glow", segments=4, rings=3)
+
+
+def weathervane(k, x, y, z, s=1.0):
+    """Iron rod with a crescent moon and an arrow, the kind that creaks in every gothic film."""
+    k.cyl(C["iron"], 0.025 * s, 0.9 * s, (x, y, z), verts=5)
+    k.torus(C["iron"], 0.16 * s, 0.025 * s, (x, y, z + 0.9 * s), rot=(math.pi / 2, 0, 0), segments=10)
+    k.box(C["iron"], (0.6 * s, 0.03, 0.03), (x, y, z + 0.6 * s))
+    k.cone(C["iron"], 0.06 * s, 0.14 * s, (x + 0.32 * s, y, z + 0.6 * s), verts=3, rot=(0, math.pi / 2, 0))
+
+
+def smoke(k, x, y, z, n=4, s=0.2):
+    """Teal ghost smoke: little glowing puffs that grow and drift as they rise."""
+    for i in range(n):
+        k.sphere(W, s * (1 + i * 0.28), (x + 0.1 * i * (1 if i % 2 else -1), y, z + i * s * 1.8), "neon", segments=6, rings=4)
+
+
+def yew(k, x, y, s=1.0):
+    """A dark clipped cypress, like the avenue leading to a gothic manor."""
+    k.cyl(C["wood_dark"], 0.07 * s, 0.3 * s, (x, y, 0), verts=5)
+    k.cone("#1f3a33", 0.34 * s, 1.3 * s, (x, y, 0.25 * s), verts=8, rot=(0, 0, 0))
+    k.cone("#2a4a40", 0.26 * s, 0.9 * s, (x, y, 0.95 * s), verts=8, rot=(0, 0, 0))
+
+
 # ---------------------------------------------------------------- EC2, sized by instance type
 def ec2_cottage(k):
-    """nano / micro: a crooked stone cottage with a steep slate roof, one glowing window, a leaning chimney."""
+    """nano / micro. The crooked cottage of Tim Burton's Corpse Bride and Sleepy Hollow: leaning stone walls, a sagging
+    blue-slate roof with a creaking weather vane, a bent chimney breathing teal ghost-smoke, shuttered windows glowing
+    orange, a hanging rune sign and a lopsided pumpkin on the step."""
     k.box(C["stone_dark"], (3.8, 3.2, 0.3), (0, 0, 0))
-    k.box(C["stone"], (3.2, 2.6, 2.3), (0, 0.1, 0.3))
+    k.box(C["stone"], (3.2, 2.6, 2.3), (0, 0.1, 0.3), rot=(0, math.radians(1.8), 0))
     for x in (-1.6, 1.6):
         for y in (-1.2, 1.4):
-            k.box(C["stone_light"], (0.22, 0.22, 2.3), (x, y, 0.3))
-    k.prism(C["slate"], 3.7, 3.2, 2.2, (0, 0.1, 2.6))
-    k.box(C["slate_dark"], (3.8, 0.12, 0.12), (0, 0.1, 4.78))
+            k.box(C["stone_light"], (0.22, 0.22, 2.3), (x, y, 0.3), rot=(0, math.radians(1.8), 0))
+    k.prism(C["slate"], 3.7, 3.2, 2.2, (0.05, 0.1, 2.6))
+    k.prism(C["slate_dark"], 1.3, 1.1, 0.9, (-0.9, -1.05, 3.2), ridge="y")  # dormer
+    arch_window(k, -0.9, -1.62, 3.35, 0.3, 0.5)
+    k.box(C["slate_dark"], (3.8, 0.12, 0.12), (0.05, 0.1, 4.78))
     arch_window(k, -0.8, -1.23, 1.1, 0.5, 0.8)
+    for x in (-1.25, -0.35):  # shutters
+        k.box(C["wood"], (0.16, 0.08, 0.85), (x, -1.26, 1.05))
     arch_window(k, 1.63, 0.2, 1.1, 0.45, 0.7, "right")
     stone_door(k, 0.55, -1.22, 0.62, 1.4)
+    k.box(C["iron"], (0.5, 0.05, 0.05), (1.3, -1.45, 2.0))  # hanging sign
+    k.box(C["wood_dark"], (0.4, 0.05, 0.45), (1.55, -1.45, 1.4))
+    k.box(W, (0.16, 0.06, 0.16), (1.55, -1.49, 1.55), "glow", rot=(0, math.pi / 4, 0))
     k.box(C["stone_dark"], (0.55, 0.55, 2.0), (-1.0, 0.7, 3.4), rot=(0, math.radians(-8), 0))
-    k.box(W, (0.4, 0.4, 0.08), (-1.15, 0.7, 5.35), "glow")
+    k.box(C["stone_dark"], (0.45, 0.45, 0.7), (-1.28, 0.7, 5.3), rot=(0, math.radians(-16), 0))
+    smoke(k, -1.35, 0.7, 6.0, n=4, s=0.16)
+    weathervane(k, 1.4, 0.1, 4.8, 0.8)
     jack_o_lantern(k, 1.3, -1.9, 0.3, 0.3)
     jack_o_lantern(k, -1.6, -1.95, 0.3, 0.22, lit=False)
+    tombstone(k, -1.9, -1.2, 0.0, 0.34, 0.5, 0.15)
     iron_spikes(k, -1.9, 1.9, -2.5, 0.0, 9, 0.7)
 
 
 def ec2_victorian(k):
-    """small / medium: a tall Victorian house with a witch-hat turret, wrap-around porch and lit gables."""
+    """small / medium. The Addams Family house and Disney's Haunted Mansion: tall purple siding, a witch-hat turret with
+    lit slits, a widow's walk with iron rails, a glowing bay window, a wrap-around porch, a round attic eye and a lightning rod."""
     k.box(C["stone_dark"], (4.8, 4.2, 0.35), (0, 0, 0))
     k.box(C["siding"], (3.6, 3.0, 4.4), (-0.3, 0.4, 0.35))
     for z in (0.35, 2.55):
         k.box(C["siding_dark"], (3.7, 3.1, 0.15), (-0.3, 0.4, z + 2.1))
+    for i in range(10):  # clapboard lines
+        k.box(C["siding_dark"], (3.62, 3.02, 0.03), (-0.3, 0.4, 0.55 + i * 0.4))
     window_rows(k, 3.6, 3.0, 0.35, 2, 2.2, 2, sides=("front", "left"), win=0.42, skip=((0, 1),))
     k.prism(C["slate"], 4.0, 3.4, 2.4, (-0.3, 0.4, 4.75))
     k.prism(C["slate_dark"], 1.6, 1.8, 1.6, (-1.1, -0.85, 4.0), ridge="y")
     arch_window(k, -1.1, -1.8, 4.2, 0.4, 0.6)
+    k.cyl(W, 0.28, 0.06, (-0.3, -1.3, 5.6), "glow", verts=14, rot=(math.pi / 2, 0, 0))  # round attic eye
+    k.torus(C["stone_light"], 0.28, 0.04, (-0.3, -1.33, 5.63), rot=(math.pi / 2, 0, 0), segments=14)
     turret(k, 1.75, -1.15, 0.35, 0.85, 5.8, 2.6, roof=C["slate_dark"], slits=False, verts=8)
     arch_window(k, 1.75, -2.02, 2.0, 0.36, 0.9)
     arch_window(k, 1.75, -2.02, 4.1, 0.36, 0.9)
+    k.box(W, (1.1, 0.7, 1.0), (-1.4, -1.55, 0.8), "glow")  # bay window
+    k.box(C["wood"], (1.3, 0.8, 0.12), (-1.4, -1.55, 1.8))
     k.box(C["wood"], (3.8, 1.0, 0.2), (-0.5, -1.6, 0.35))
     for x in (-2.2, -1.1, 0.0):
         k.box(C["bone"], (0.12, 0.12, 1.5), (x, -2.0, 0.55))
     k.box(C["slate_dark"], (2.8, 1.2, 0.12), (-1.0, -1.65, 2.05), rot=(math.radians(-14), 0, 0))
-    stone_door(k, -0.6, -1.13, 0.6, 1.3, glow=True)
-    k.box(C["stone_dark"], (0.5, 0.5, 2.6), (-1.4, 1.2, 5.2))
-    jack_o_lantern(k, 0.6, -2.3, 0.35, 0.28)
+    stone_door(k, 0.0, -1.13, 0.6, 1.3, glow=True)
+    k.box(C["stone_dark"], (0.5, 0.5, 2.6), (-1.7, 1.3, 5.2))
+    k.box(C["iron"], (1.2, 0.8, 0.06), (0.4, 0.4, 7.15))  # widow's walk
+    for x in (-0.55, 0.0, 0.55, 1.15):
+        k.box(C["iron"], (0.04, 0.04, 0.4), (x - 0.15, 0.0, 7.2))
+        k.box(C["iron"], (0.04, 0.04, 0.4), (x - 0.15, 0.8, 7.2))
+    k.box(C["iron"], (1.2, 0.04, 0.04), (0.4, 0.0, 7.58))
+    k.box(C["iron"], (1.2, 0.04, 0.04), (0.4, 0.8, 7.58))
+    k.cyl(C["iron"], 0.025, 1.0, (1.75, -1.15, 8.55), verts=5)  # lightning rod above the turret
+    k.sphere(W, 0.07, (1.75, -1.15, 9.55), "neon", segments=6, rings=4)
+    jack_o_lantern(k, 0.6, -2.4, 0.35, 0.28)
+    yew(k, -2.3, -2.0, 0.9)
+    yew(k, 2.35, -2.35, 0.8)
 
 
 def ec2_gated_manor(k):
-    """large / xlarge: a three-storey gated manor with two wings, a central tower and a great iron gate."""
+    """large / xlarge. Crimson Peak's Allerdale Hall and Rebecca's Manderley behind a great wrought-iron gate: two slate wings,
+    a central spire tower with a glowing rose window, a lit conservatory, clustered chimneys, griffins on the gate pillars
+    and an avenue of dark cypress."""
     k.box(C["cobble"], (5.8, 5.8, 0.2), (0, 0, 0))
-    # wings and hall
     for x in (-2.0, 2.0):
         k.box(C["stone"], (1.6, 3.0, 4.6), (x, 1.0, 0.2))
         k.prism(C["slate"], 1.9, 3.2, 1.8, (x, 1.0, 4.8), ridge="y")
         window_rows(k, 1.6, 3.0, 0.2, 2, 2.1, 1, sides=("front",), win=0.45)
+        k.box(C["stone_dark"], (0.3, 0.3, 4.6), (x + (0.85 if x > 0 else -0.85), -0.45, 0.2))  # buttresses
     k.box(C["stone"], (2.4, 3.2, 6.4), (0, 1.1, 0.2))
     window_rows(k, 2.4, 3.2, 0.2, 3, 2.1, 2, sides=("front",), win=0.42, skip=((0, 0), (0, 1)))
     k.prism(C["slate"], 2.7, 3.5, 2.0, (0, 1.1, 6.6))
     k.box(C["stone_dark"], (1.3, 1.3, 2.6), (0, -0.25, 6.6))
-    arch_window(k, 0, -0.92, 7.3, 0.4, 1.0)
+    rose_window(k, 0, -0.93, 7.7, 0.38)
     k.cyl(C["slate_dark"], 0.95, 3.0, (0, -0.25, 9.2), verts=4, top=0.0, rot=(0, 0, math.pi / 4))
     k.cyl(C["iron"], 0.04, 0.8, (0, -0.25, 12.1), verts=5)
     stone_door(k, 0, -0.52, 0.9, 1.6, glow=True)
-    # chimneys
-    for x in (-2.3, 2.3):
-        k.box(C["stone_dark"], (0.45, 0.45, 1.6), (x, 1.8, 5.6))
-    # the great gate: two pillars with lanterns and an arched iron gate between
-    for x in (-1.25, 1.25):
+    for x in (-2.3, -2.0, 2.0, 2.3):  # clustered chimneys
+        k.box(C["stone_dark"], (0.4, 0.4, 1.6), (x, 1.8, 5.6))
+        k.box(C["stone"], (0.5, 0.5, 0.12), (x, 1.8, 7.2))
+    k.box(W, (1.4, 1.1, 1.1), (-2.7, -0.9, 0.2), "glow")  # conservatory
+    k.prism(C["iron"], 1.5, 1.2, 0.5, (-2.7, -0.9, 1.3))
+    for x in (-3.3, -2.7, -2.1):
+        k.box(C["iron"], (0.05, 1.2, 1.2), (x, -0.9, 0.2))
+    for x in (-1.25, 1.25):  # the great gate
         k.box(C["stone_dark"], (0.7, 0.7, 2.6), (x, -2.5, 0.2))
         k.box(C["stone_light"], (0.85, 0.85, 0.2), (x, -2.5, 2.8))
-        k.box(W, (0.32, 0.32, 0.42), (x, -2.5, 3.0), "glow")
-        k.cone(C["iron"], 0.3, 0.35, (x, -2.5, 3.42), verts=4)
+        griffin(k, x, -2.5, 3.0, 1.0)
+        k.box(W, (0.2, 0.2, 0.3), (x, -2.1, 2.2), "glow")
     for i in range(9):
         x = -0.85 + i * 0.2125
         h = 1.9 + 0.5 * math.cos((x / 0.85) * math.pi / 2)
@@ -207,46 +291,61 @@ def ec2_gated_manor(k):
         k.cone(C["iron"], 0.06, 0.16, (x, -2.5, 0.2 + h), verts=4)
     k.box(C["iron"], (1.8, 0.05, 0.07), (0, -2.5, 0.6))
     k.torus(C["iron"], 0.3, 0.035, (0, -2.5, 1.5), rot=(math.pi / 2, 0, 0), segments=12)
+    k.torus(C["iron"], 0.18, 0.03, (-0.5, -2.5, 1.0), rot=(math.pi / 2, 0, 0), segments=10)
+    k.torus(C["iron"], 0.18, 0.03, (0.5, -2.5, 1.0), rot=(math.pi / 2, 0, 0), segments=10)
     iron_spikes(k, -2.85, -1.7, -2.5, 0.2, 4, 1.1)
     iron_spikes(k, 1.7, 2.85, -2.5, 0.2, 4, 1.1)
+    for x in (-0.55, 0.55):  # avenue of cypress and path lamps
+        yew(k, x * 2.2, -1.5, 0.75)
+        k.box(C["iron"], (0.05, 0.05, 0.9), (x, -1.7, 0.2))
+        k.sphere(W, 0.09, (x, -1.7, 1.15), "glow", segments=6, rings=4)
 
 
 def ec2_dracula_castle(k):
-    """2xlarge and up: Dracula's castle. Curtain walls, four witch-hat turrets, a towering keep and a spire."""
+    """2xlarge and up. Bram Stoker's Dracula (1992), Nosferatu and Castlevania: a castle on a rocky crag with a lowered drawbridge,
+    crenellated curtain walls, four witch-hat turrets joined to the keep by flying buttresses, a rose window, parapet gargoyles,
+    blood-red banners, a teal-lit spire and a swarm of bats circling the top."""
     k.cyl(C["earth"], 2.95, 0.6, (0, 0, 0), verts=9)
     k.cyl(C["stone_dark"], 2.7, 0.3, (0, 0, 0.6), verts=9)
-    # curtain walls
     for (x, y, w, d) in ((0, -2.0, 4.0, 0.5), (0, 2.0, 4.0, 0.5), (-2.0, 0, 0.5, 4.0), (2.0, 0, 0.5, 4.0)):
         k.box(C["stone"], (w, d, 2.4), (x, y, 0.9))
         crenellate(k, C["stone"], w, d, 3.3, size=0.26, gap=0.3, cx=x, cy=y)
-    # gatehouse
     k.box(C["stone_dark"], (1.6, 0.9, 3.4), (0, -2.1, 0.9))
     crenellate(k, C["stone_dark"], 1.6, 0.9, 4.3, size=0.26, gap=0.26, cx=0, cy=-2.1)
     k.box(W, (0.7, 0.1, 1.2), (0, -2.58, 0.9), "glow")
     k.box(W, (0.495, 0.1, 0.495), (0, -2.58, 1.85), "glow", rot=(0, math.pi / 4, 0))
+    k.box(C["wood_dark"], (0.9, 1.1, 0.1), (0, -3.15, 0.2), rot=(math.radians(-18), 0, 0))  # lowered drawbridge
+    for x in (-0.38, 0.38):
+        k.box(C["iron"], (0.03, 1.1, 0.03), (x, -3.1, 0.5), rot=(math.radians(-18), 0, 0))
     for x in (-0.55, 0.55):
         k.box(C["velvet"], (0.35, 0.06, 1.3), (x, -2.58, 2.6))
-    # corner turrets
     for x in (-2.1, 2.1):
         for y in (-2.1, 2.1):
             turret(k, x, y, 0.9, 0.62, 4.0, 2.2, verts=10)
-    # keep
+    for sd in (-1, 1):  # flying buttresses from the turrets to the keep
+        k.box(C["stone_dark"], (0.18, 1.7, 0.22), (sd * 1.6, -1.55, 3.3), rot=(math.radians(-32), 0, 0))
+        k.box(C["stone_dark"], (0.18, 1.7, 0.22), (sd * 1.6, 1.7, 3.3), rot=(math.radians(32), 0, 0))
     k.box(C["stone"], (2.6, 2.6, 8.5), (0, 0.3, 0.9))
     for z in (3.5, 6.5):
         k.box(C["stone_dark"], (2.7, 2.7, 0.18), (0, 0.3, z))
-    window_rows(k, 2.6, 2.6, 3.7, 2, 2.4, 2, sides=("front", "left", "right"), win=0.36)
+    window_rows(k, 2.6, 2.6, 3.7, 1, 2.4, 2, sides=("front", "left", "right"), win=0.36)
+    rose_window(k, 0, -1.03, 6.3, 0.42)
     crenellate(k, C["stone_dark"], 2.8, 2.8, 9.4, size=0.3, gap=0.3, cx=0, cy=0.3)
     k.box(C["stone_dark"], (2.8, 2.8, 0.2), (0, 0.3, 9.2))
-    # spire tower and its little sister
+    for x in (-1.3, 1.3):  # gargoyles on the parapet
+        for y in (-1.0, 1.6):
+            k.box(C["stone_light"], (0.3, 0.4, 0.3), (x, y, 9.4))
+            k.cone(C["stone_light"], 0.1, 0.3, (x + (0.2 if x > 0 else -0.2), y, 9.55), verts=3, rot=(0, math.pi / 2 * (1 if x > 0 else -1), 0))
     k.cyl(C["stone"], 0.72, 3.6, (0.2, 0.5, 9.4), verts=10)
     arch_window(k, 0.2, -0.24, 10.6, 0.3, 1.0, role="neon")
     k.cyl(C["slate_dark"], 0.95, 4.6, (0.2, 0.5, 13.0), verts=10, top=0.0)
     k.cyl(C["iron"], 0.04, 1.2, (0.2, 0.5, 17.5), verts=5)
     k.box(C["velvet"], (0.5, 0.03, 0.3), (0.45, 0.5, 18.3))
     turret(k, -1.15, -0.8, 9.4, 0.45, 2.2, 1.9, roof=C["slate"], slits=True, verts=8)
-    # blood-red banners on the keep
     for x in (-0.8, 0.8):
-        k.box(C["velvet"], (0.45, 0.06, 1.8), (x, -1.03, 6.9))
+        k.box(C["velvet"], (0.45, 0.06, 1.8), (x, -1.03, 7.0))
+    for i, (bx, by, bz, bs) in enumerate(((1.8, 0.5, 14.5, 1.0), (-1.2, 0.9, 15.5, 1.0), (1.2, -0.6, 16.8, 0.9), (-0.6, 1.8, 13.5, 1.1), (2.0, 1.4, 17.6, 0.8), (-1.7, -0.2, 17.2, 0.9))):
+        bat(k, bx, by, bz, bs, yaw=i * 0.9)
 
 
 # ---------------------------------------------------------------- data
@@ -274,27 +373,39 @@ def rds_crypt_tower(k):
 
 
 def dynamodb_cauldron_brewery(k):
-    """Key-value database: a witch's brewery. Three giant iron cauldrons bubbling teal over orange fires."""
+    """Key-value database: the witches' kitchen of Macbeth and Hocus Pocus. Three giant iron cauldrons bubble teal over orange fires,
+    herbs and bones hang from a timber gantry, a skull on a pole and an open spell-book watch over a column of steam."""
     k.box(C["cobble"], (5.8, 5.2, 0.25), (0, 0, 0))
     for i, (x, y, r) in enumerate(((-1.6, -0.9, 1.0), (1.4, -1.0, 0.9), (0.0, 1.3, 1.2))):
-        for a in (0, 2.1, 4.2):  # stubby legs
+        for a in (0, 2.1, 4.2):
             k.box(C["iron"], (0.14, 0.14, 0.55), (x + math.cos(a) * r * 0.7, y + math.sin(a) * r * 0.7, 0.25))
         k.cone(W, r * 0.6, 0.6, (x, y, 0.25), "glow", verts=6, rot=(0, 0, 0))
         k.sphere(C["iron"], r, (x, y, 0.8 + r * 0.8), scale=(1, 1, 0.8), segments=14, rings=8)
         k.torus(C["iron"], r * 0.88, 0.09, (x, y, 0.8 + r * 1.32), segments=16)
         k.cyl(W, r * 0.84, 0.06, (x, y, 0.8 + r * 1.28), "neon", verts=14)
-        for j in range(3):  # bubbles
+        for j in range(3):
             a = j * 2.2 + i
             k.sphere(W, 0.1 + 0.04 * j, (x + math.cos(a) * r * 0.4, y + math.sin(a) * r * 0.4, 0.8 + r * 1.42 + j * 0.15), "neon", segments=6, rings=4)
-    # stone chimney hood over the back cauldron
+    smoke(k, 0.0, 1.3, 3.1, n=5, s=0.2)  # steam column over the big cauldron
     k.box(C["stone_dark"], (0.8, 0.8, 5.4), (2.1, 1.9, 0.25))
     k.box(C["stone"], (1.0, 1.0, 0.25), (2.1, 1.9, 5.65))
     k.box(W, (0.5, 0.5, 0.1), (2.1, 1.9, 5.9), "glow")
-    # wooden gantry with a hanging ladle
     for x in (-2.6, 2.6):
         k.box(C["wood"], (0.18, 0.18, 3.6), (x, -2.2, 0.25))
     k.box(C["wood"], (5.4, 0.2, 0.2), (0, -2.2, 3.85))
     hanging_lantern(k, 0.0, -2.2, 3.85)
+    for x in (-1.8, -1.2, 1.1, 1.8):  # herb bundles and bones drying on the gantry
+        k.cyl(C["moss"], 0.09, 0.5, (x, -2.2, 3.3), verts=5, top=0.03)
+        k.box(C["wood_dark"], (0.02, 0.02, 0.2), (x, -2.2, 3.6))
+    for x in (-0.8, 0.7):
+        k.box(C["bone"], (0.06, 0.06, 0.5), (x, -2.2, 3.35), rot=(0, 0.2, 0))
+    k.box(C["wood_dark"], (0.1, 0.1, 1.6), (-2.5, 0.6, 0.25))  # skull on a pole
+    k.sphere(C["bone"], 0.2, (-2.5, 0.6, 1.95), scale=(1, 1, 1.1), segments=8, rings=6)
+    k.sphere(W, 0.05, (-2.56, 0.42, 2.0), "glow", segments=4, rings=3)
+    k.sphere(W, 0.05, (-2.44, 0.42, 2.0), "glow", segments=4, rings=3)
+    k.box(C["wood_dark"], (0.6, 0.5, 0.7), (-2.3, 1.8, 0.25))  # lectern with an open spell-book
+    k.box(C["bone"], (0.55, 0.4, 0.05), (-2.3, 1.8, 0.98), rot=(math.radians(-25), 0, 0))
+    k.box(W, (0.3, 0.2, 0.02), (-2.3, 1.78, 1.02), "neon", rot=(math.radians(-25), 0, 0))
     for i, x in enumerate((-2.4, -1.9)):
         k.cyl(C["wood"], 0.32, 0.75, (x, 2.2, 0.25), verts=10)
         k.cyl(C["iron"], 0.34, 0.06, (x, 2.2, 0.55), verts=10)
