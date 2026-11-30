@@ -26,6 +26,7 @@ export function shouldShowResourceLabel(
 }
 
 /** Whether a label should be on screen now. Priority labels ignore distance; the all-label layer does not. */
-export function isLabelInRange(priority: boolean, distance: number): boolean {
-  return priority || distance <= NEAR_LABEL_DISTANCE;
+export function isLabelInRange(priority: boolean, distance: number, showLayer = false): boolean {
+  // The explicit Labels control always reveals the layer. Ordinary labels remain decluttered by distance.
+  return showLayer || priority || distance <= NEAR_LABEL_DISTANCE;
 }

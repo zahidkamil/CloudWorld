@@ -45,6 +45,13 @@ Models are original. These films and places are mood and silhouette references o
 - **Street life:** the Kogi taco trucks and Chef (2014), the convertibles of La La Land, the pastel storefronts of The Grand Budapest Hotel, the murals of the Arts District, palms along every street.
 - **Mood:** sunlit, optimistic and theatrical by day. The night preset borrows the neon of Blade Runner 2049 and the magic hour of La La Land.
 
+## Globe view
+
+Modern City opens in orbit around a bright blue Earth. The shared Natural Earth continent shape has deep Pacific-blue
+oceans, sunlit sage-green land, pale ice caps and a cyan atmosphere. Pins mark the AWS Regions in the imported plan;
+account-wide resources sit on a small solar-panel satellite. `us-east-1` and `us-west-2` are visible over North America.
+The planet rotates slowly while the pin labels stay readable. Enter diorama to return to the LA downtown view.
+
 ## Palette
 
 | Role              | Hex                             | Notes                                          |

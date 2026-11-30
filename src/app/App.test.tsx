@@ -10,6 +10,7 @@ describe('App navigation', () => {
     window.localStorage.clear();
     useSession.setState({
       screen: 'title',
+      worldView: 'orbit',
       themeId: 'modern-city',
       settings: DEFAULT_SETTINGS,
       graph: null,
@@ -32,8 +33,13 @@ describe('App navigation', () => {
 
     await user.click(screen.getByRole('button', { name: /Haunted World/ }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(useSession.getState()).toMatchObject({ screen: 'world', themeId: 'haunted-world' });
+    expect(useSession.getState()).toMatchObject({
+      screen: 'world',
+      themeId: 'haunted-world',
+      worldView: 'orbit',
+    });
     expect(screen.getByLabelText('Theme')).toHaveValue('haunted-world');
+    expect(screen.getByRole('button', { name: 'Enter diorama' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Attack Path' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Showcase' })).toBeNull();
 

@@ -339,5 +339,15 @@
       "scale": 0.44
     }
   ],
-  "preview": "preview.webp"
+  "preview": "preview.webp",
+  "globe": {
+    "space": "#061a38",
+    "ocean": "#1f78c8",
+    "land": "#82ae55",
+    "coast": "#dff5b2",
+    "ice": "#f4fbff",
+    "atmosphere": "#86d7ff",
+    "stars": "#e3f6ff",
+    "spin": 0.28
+  }
 }

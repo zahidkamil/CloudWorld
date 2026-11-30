@@ -50,6 +50,20 @@ const streetsSchema = z.object({
 });
 
 /** A decorative model repeated across districts. Props never represent resources and are not selectable. */
+const globeSchema = z.object({
+  /** Empty space around the planet. */
+  space: hex,
+  ocean: hex,
+  land: hex,
+  /** Thin illuminated coast, sampled from the shared Natural Earth mask. */
+  coast: hex,
+  ice: hex,
+  atmosphere: hex,
+  stars: hex,
+  /** Slow degrees per second while the player is in orbit. */
+  spin: z.number().min(-5).max(5),
+});
+
 const propSchema = z.object({
   file: modelFile,
   placement: z.enum(['road', 'sidewalk', 'lot']),
@@ -72,6 +86,8 @@ export const worldLibrarySchema = z.object({
     glow: hex,
   }),
   scene: sceneSchema.optional(),
+  /** Per-world planet colours. The continent shape is the shared public-domain Natural Earth mask. */
+  globe: globeSchema.optional(),
   /** Optional alternative lighting (the HUD "Night lights" toggle). */
   nightScene: sceneSchema.optional(),
   streets: streetsSchema.optional(),
@@ -90,6 +106,7 @@ export const worldLibrarySchema = z.object({
 export type WorldLibrary = z.infer<typeof worldLibrarySchema>;
 export type LibraryModel = z.infer<typeof modelSchema>;
 export type LibraryScene = z.infer<typeof sceneSchema>;
+export type LibraryGlobe = z.infer<typeof globeSchema>;
 export type LibraryStreets = z.infer<typeof streetsSchema>;
 export type LibraryProp = z.infer<typeof propSchema>;
 

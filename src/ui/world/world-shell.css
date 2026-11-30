@@ -178,6 +178,20 @@
   line-height: 1.2;
   white-space: nowrap;
 }
+/* The Labels control intentionally shows every resource. Keep this full-map layer compact;
+   hovered and selected labels retain the larger base size above. */
+.resource-label--layer {
+  gap: 3px;
+  max-width: 150px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  opacity: 0.88;
+}
+.resource-label--layer .resource-label__name {
+  max-width: 100px;
+}
+
 .resource-label__type {
   color: #c4b5fd;
   font-weight: 800;
@@ -197,4 +211,20 @@
 }
 .resource-label--hover {
   border-color: #fff;
+}
+
+/* Compact orbit labels: Region codes remain readable without breaking at hyphens or covering the globe. */
+.globe-pin-label {
+  min-width: max-content;
+  padding: 3px 7px;
+  border: 1px solid rgba(216, 250, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(5, 10, 28, 0.82);
+  color: #f7fcff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
 }

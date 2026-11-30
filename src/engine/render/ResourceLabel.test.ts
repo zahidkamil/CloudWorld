@@ -34,5 +34,7 @@ describe('shouldShowResourceLabel', () => {
     expect(isLabelInRange(true, 500)).toBe(true);
     expect(isLabelInRange(false, NEAR_LABEL_DISTANCE)).toBe(true);
     expect(isLabelInRange(false, NEAR_LABEL_DISTANCE + 1)).toBe(false);
+    // The Labels HUD control intentionally reveals every resource, even from orbit.
+    expect(isLabelInRange(false, 500, true)).toBe(true);
   });
 });

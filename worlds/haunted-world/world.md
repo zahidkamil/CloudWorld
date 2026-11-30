@@ -45,6 +45,12 @@ Models are original. These films and games are mood and silhouette references on
 - **Witchcraft and the macabre:** Macbeth's witches, Hocus Pocus (cauldrons), Hammer horror crypts, Doctor Who's Weeping Angels, Bloodborne's Yharnam.
 - **Mood:** a moonlit blue world lit from within by orange, with teal ghost-light. Contrast comes from warm lantern pools against cold stone, as in the reference image.
 
+## Globe view
+
+Haunted World opens in orbit around the same continent shape as Modern City, but recoloured as a midnight estate:
+black-violet ocean, lavender-black land, burning orange coasts, pale moonlit ice and an indigo atmosphere. The region
+pins shine teal-white, while Global is a small solar-panel satellite. Enter diorama to descend into the vampire estate.
+
 ## Palette
 
 | Role                 | Hex                  | Notes                                                           |

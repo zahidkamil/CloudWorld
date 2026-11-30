@@ -30,6 +30,28 @@ async function focusFromPanel(page: Page, name: string) {
   await panel.getByRole('button', { name, exact: true }).first().click();
 }
 
+test.describe('G4 planet orbit', () => {
+  test('opens on a per-world globe with a pin per Region, then enters the existing diorama', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await page
+      .getByRole('navigation', { name: 'Main menu' })
+      .getByRole('button', { name: /^World/ })
+      .click();
+    await page.getByRole('button', { name: /^Modern City\./ }).click();
+    const canvas = page.getByTestId('world-canvas');
+    await expect(canvas).toHaveAttribute('data-library', 'loaded', { timeout: 30_000 });
+    await expect(canvas).toHaveAttribute('data-view', 'orbit');
+    await expect(canvas).toHaveAttribute('data-region-pins', '2');
+    await expect(page.getByText('us-east-1', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('us-west-2', { exact: true }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Enter diorama' }).click();
+    await expect(canvas).toHaveAttribute('data-view', 'diorama');
+    await expect(canvas).toHaveAttribute('data-landmarks', '60', { timeout: 30_000 });
+  });
+});
+
 test.describe('3D world from the graph', () => {
   test('draws a landmark for every resource on one island per region plus the global hub', async ({
     page,
@@ -166,9 +188,9 @@ test.describe('legend highlighting and nameplates', () => {
 
     await page.getByRole('button', { name: 'Labels' }).click();
     await expect(page.getByRole('button', { name: 'Labels' })).toHaveAttribute('aria-pressed', 'true');
-    // Labels keep one size on screen, so the layer names only the resources near the camera.
-    await expect.poll(async () => page.locator('.resource-label').count()).toBeGreaterThan(3);
-    expect(await page.locator('.resource-label').count()).toBeLessThan(60);
+    // The explicit Labels control reveals every resource as a compact layer.
+    await expect(page.locator('.resource-label')).toHaveCount(60);
+    await expect(page.locator('.resource-label--layer')).toHaveCount(59);
     await page.getByRole('button', { name: 'Labels' }).click();
     await expect(page.getByRole('button', { name: 'Labels' })).toHaveAttribute('aria-pressed', 'false');
     // Selection label remains after the all-label layer closes.

@@ -15,18 +15,30 @@ interface ResourceLabelProps {
   visible: boolean;
   /** Hovered, selected or type-highlighted: shown from any distance and drawn above the other labels. */
   priority: boolean;
+  /** The explicit Labels HUD control. It reveals every resource as a compact label layer. */
+  showLayer: boolean;
 }
 
 /**
  * DOM nameplate. It keeps the same size on screen from any camera distance (no `distanceFactor`), so a hovered
  * resource is just as readable from far away as up close. No costly 3D text geometry.
  */
-export function ResourceLabel({ x, y, z, type, name, state, visible, priority }: ResourceLabelProps) {
+export function ResourceLabel({
+  x,
+  y,
+  z,
+  type,
+  name,
+  state,
+  visible,
+  priority,
+  showLayer,
+}: ResourceLabelProps) {
   const camera = useThree((s) => s.camera);
   const position = useMemo(() => new Vector3(x, y, z), [x, y, z]);
   const [inRange, setInRange] = useState(true);
   useFrame(() => {
-    const next = isLabelInRange(priority, camera.position.distanceTo(position));
+    const next = isLabelInRange(priority, camera.position.distanceTo(position), showLayer);
     if (next !== inRange) setInRange(next);
   });
   if (!visible || !inRange) return null;
@@ -35,7 +47,7 @@ export function ResourceLabel({ x, y, z, type, name, state, visible, priority }:
       position={[x, y, z]}
       center
       zIndexRange={priority ? [8, 4] : [3, 0]}
-      className={`resource-label resource-label--${state}`}
+      className={`resource-label resource-label--${state}${showLayer && !priority ? ' resource-label--layer' : ''}`}
       pointerEvents="none"
     >
       <span className="resource-label__type">{type}</span>

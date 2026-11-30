@@ -10,6 +10,8 @@ export async function enterWorld(page: Page, world: WorldName = 'Modern City') {
     .getByRole('button', { name: /^World/ })
     .click();
   await page.getByRole('button', { name: new RegExp(`^${world}\\.`) }).click();
+  await expect(page.getByRole('button', { name: 'Enter diorama' })).toBeVisible();
+  await page.getByRole('button', { name: 'Enter diorama' }).click();
   await expect(page.getByRole('button', { name: /Menu/ })).toBeVisible();
 }
 

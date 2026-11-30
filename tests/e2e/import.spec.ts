@@ -13,6 +13,7 @@ test.describe('Terraform import @smoke', () => {
     await expect(page.getByLabel('Plan preview')).toContainText('us-west-2');
     await page.getByRole('button', { name: 'Load world' }).click();
     await page.getByRole('button', { name: /^Modern City\./ }).click();
+    await page.getByRole('button', { name: 'Enter diorama' }).click();
 
     const inspector = page.getByLabel('Infrastructure');
     await expect(inspector).toContainText('60 resources');

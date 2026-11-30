@@ -7,6 +7,7 @@ import { layoutGraph } from '@/engine/layout/layout';
 import type { ScenePalette } from '@/engine/render/palette';
 import { WorldCanvas } from '@/engine/render/WorldCanvas';
 import { WorldScene } from '@/engine/render/WorldScene';
+import { GlobeScene } from '@/themes/kits/globe/GlobeScene';
 import { fitDistance } from '@/engine/render/cameraView';
 import { insetsFor, usePanelLayout } from './panelLayout';
 
@@ -52,7 +53,7 @@ function prefersReducedMotion(): boolean {
 }
 
 /** Lazily loaded so three.js stays out of the menu bundle. Connects the stores to the shared scene. */
-export default function WorldStage({ themeId }: { themeId: string }) {
+export default function WorldStage({ themeId, view }: { themeId: string; view: 'orbit' | 'diorama' }) {
   const graph = useSession((s) => s.graph);
   const lightingPreset = useSession((s) => s.lightingPreset);
   const selectedId = useSelection((s) => s.selectedId);
@@ -108,11 +109,13 @@ export default function WorldStage({ themeId }: { themeId: string }) {
   return (
     <WorldCanvas
       themeId={themeId}
-      background={palette.background}
-      maxDistance={fitDistance(layout.bounds.radius) * 1.8}
+      background={view === 'orbit' ? (activeLibrary?.globe?.space ?? palette.background) : palette.background}
+      maxDistance={view === 'orbit' ? 50 : fitDistance(layout.bounds.radius) * 1.8}
       onMissed={() => select(null)}
       dataAttrs={{
         'data-library': libraryStatus,
+        'data-view': view,
+        'data-region-pins': view === 'orbit' ? String(graph?.regions.length ?? 0) : '0',
         'data-selected': selectedKnown ? (selectedId ?? '') : '',
         'data-hovered': hoveredId ?? '',
         'data-highlights': highlightCounts,
@@ -120,23 +123,27 @@ export default function WorldStage({ themeId }: { themeId: string }) {
         'data-islands': String(layout.islands.length),
       }}
     >
-      <WorldScene
-        graph={graph}
-        library={activeLibrary}
-        layout={layout}
-        palette={palette}
-        highlights={highlights}
-        selectedId={selectedKnown ? selectedId : null}
-        hoveredId={hoveredId}
-        showLabels={showLabels}
-        focusId={focus?.id ?? null}
-        focusNonce={focus?.nonce ?? 0}
-        fitNonce={fitNonce}
-        reducedMotion={reducedMotion}
-        insets={insets}
-        onSelect={select}
-        onHover={hover}
-      />
+      {view === 'orbit' && graph && activeLibrary?.globe ? (
+        <GlobeScene graph={graph} library={activeLibrary} />
+      ) : (
+        <WorldScene
+          graph={graph}
+          library={activeLibrary}
+          layout={layout}
+          palette={palette}
+          highlights={highlights}
+          selectedId={selectedKnown ? selectedId : null}
+          hoveredId={hoveredId}
+          showLabels={showLabels}
+          focusId={focus?.id ?? null}
+          focusNonce={focus?.nonce ?? 0}
+          fitNonce={fitNonce}
+          reducedMotion={reducedMotion}
+          insets={insets}
+          onSelect={select}
+          onHover={hover}
+        />
+      )}
     </WorldCanvas>
   );
 }

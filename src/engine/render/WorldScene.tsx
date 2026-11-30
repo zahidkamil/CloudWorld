@@ -221,6 +221,7 @@ export function WorldScene({
               state={state}
               visible={labelVisible}
               priority={isPriorityLabel(state, p.id, hoveredId)}
+              showLayer={showLabels}
             />
           </group>
         );

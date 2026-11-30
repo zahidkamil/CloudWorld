@@ -15,7 +15,17 @@ const WorldStage = lazy(() => import('./WorldStage'));
  * In-world HUD frame. The 3D renderer, legend, and inspector are mounted here in later tasks.
  */
 export function WorldShell() {
-  const { themeId, lightingPreset, graph, setGraph, setTheme, toggleLighting, returnToMenu } = useSession();
+  const {
+    themeId,
+    worldView,
+    graph,
+    setGraph,
+    setTheme,
+    setWorldView,
+    lightingPreset,
+    toggleLighting,
+    returnToMenu,
+  } = useSession();
   const fit = useSelection((s) => s.fit);
   const showLabels = useSelection((s) => s.showLabels);
   const toggleLabels = useSelection((s) => s.toggleLabels);
@@ -53,9 +63,20 @@ export function WorldShell() {
           <span className="hud-title__brand">CloudWorld</span>
           <span className="hud-title__world">{world?.name ?? 'Custom world'}</span>
         </div>
-        <button type="button" className="hud-button" onClick={fit} title="Frame the whole world">
-          Fit view
-        </button>
+        {worldView === 'orbit' ? (
+          <button type="button" className="hud-button is-active" onClick={() => setWorldView('diorama')}>
+            Enter diorama
+          </button>
+        ) : (
+          <button type="button" className="hud-button" onClick={() => setWorldView('orbit')}>
+            World map
+          </button>
+        )}
+        {worldView === 'diorama' && (
+          <button type="button" className="hud-button" onClick={fit} title="Frame the whole world">
+            Fit view
+          </button>
+        )}
         {themeId === 'modern-city' && (
           <button
             type="button"
@@ -89,7 +110,7 @@ export function WorldShell() {
       <main className="world-stage" aria-label="World view">
         {webgl.supported ? (
           <Suspense fallback={<p className="world-stage__message">Building your world…</p>}>
-            <WorldStage themeId={themeId} />
+            <WorldStage themeId={themeId} view={worldView} />
           </Suspense>
         ) : (
           <div className="world-stage__message" role="alert">

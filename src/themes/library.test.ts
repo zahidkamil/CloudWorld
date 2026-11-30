@@ -97,6 +97,16 @@ describe('world library', () => {
       ...library,
       scene,
       nightScene: { ...scene, fog: 1.6 },
+      globe: {
+        space: '#000011',
+        ocean: '#1133aa',
+        land: '#44aa55',
+        coast: '#ccffff',
+        ice: '#ffffff',
+        atmosphere: '#88ccff',
+        stars: '#ffffff',
+        spin: 0.02,
+      },
       streets: {
         road: '#3a3d4a',
         sidewalk: '#dcd5c6',
@@ -109,6 +119,7 @@ describe('world library', () => {
     });
     expect(parsed.props).toHaveLength(1);
     expect(parsed.streets?.treeStyle).toBe('palm');
+    expect(parsed.globe).toMatchObject({ ocean: '#1133aa', spin: 0.02 });
     expect(() =>
       worldLibrarySchema.parse({
         ...library,

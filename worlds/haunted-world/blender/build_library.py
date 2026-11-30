@@ -887,6 +887,7 @@ library = {
     "id": WORLD,
     "name": "Haunted World",
     "referenceImages": ["docs/images/Haunted-Theme.jpeg"],
+    "globe": {"space": "#0a0b24", "ocean": "#302852", "land": "#7b6595", "coast": "#ff7a3d", "ice": "#a9b7db", "atmosphere": "#6753aa", "stars": "#e3e8ff", "spin": 0.16},
     "palette": {"sky": "#141a3a", "ground": "#7a7596", "earth": "#463e60", "base": "#5b5f78", "roof": "#2f3d7d", "accent": "#ff8a2b", "glow": "#ffb454"},
     "scene": scene,
     "streets": {

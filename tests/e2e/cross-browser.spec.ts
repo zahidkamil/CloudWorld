@@ -95,6 +95,8 @@ test.describe('cross-browser rendering', () => {
       .click();
     await page.getByRole('button', { name: /^Modern City\./ }).click();
     await expect(page.getByLabel('Theme')).toHaveValue('modern-city');
+    await expect(page.getByTestId('world-canvas')).toHaveAttribute('data-view', 'orbit');
+    await page.getByRole('button', { name: 'Enter diorama' }).click();
     await waitForFrames(page, 10);
   });
 });

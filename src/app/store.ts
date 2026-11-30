@@ -5,10 +5,13 @@ import { loadSettings, saveSettings, type Settings } from './settings';
 
 /** title = start menu, worlds = world select, settings = defaults, world = playing. */
 export type Screen = 'title' | 'worlds' | 'settings' | 'world';
+/** Space-level globe or the existing flat infrastructure diorama. G5 replaces this simple toggle with Places. */
+export type WorldView = 'orbit' | 'diorama';
 
 export interface SessionState {
   screen: Screen;
   themeId: string;
+  worldView: WorldView;
   /** Lighting preset for Modern City; worlds reuse their models when the light changes. */
   lightingPreset: 'day' | 'night';
   settings: Settings;
@@ -20,6 +23,7 @@ export interface SessionState {
   closeImport: () => void;
   goTo: (screen: Exclude<Screen, 'world'>) => void;
   enterWorld: (themeId: string) => void;
+  setWorldView: (view: WorldView) => void;
   updateSettings: (patch: Partial<Omit<Settings, 'version'>>) => void;
   setTheme: (themeId: string) => void;
   toggleLighting: () => void;
@@ -34,6 +38,7 @@ const initialSettings = loadSettings();
 export const useSession = create<SessionState>((set, get) => ({
   screen: 'title',
   themeId: initialSettings.defaultWorld,
+  worldView: 'orbit',
   lightingPreset: 'day',
   settings: initialSettings,
   graph: null,
@@ -45,13 +50,14 @@ export const useSession = create<SessionState>((set, get) => ({
   openImport: () => set({ importOpen: true }),
   closeImport: () => set({ importOpen: false }),
   goTo: (screen) => set({ screen }),
-  enterWorld: (themeId) => set({ screen: 'world', themeId }),
+  enterWorld: (themeId) => set({ screen: 'world', themeId, worldView: 'orbit' }),
+  setWorldView: (worldView) => set({ worldView }),
   updateSettings: (patch) => {
     const settings = { ...get().settings, ...patch };
     saveSettings(settings);
     set({ settings });
   },
-  setTheme: (themeId) => set({ themeId, lightingPreset: 'day' }),
+  setTheme: (themeId) => set({ themeId, lightingPreset: 'day', worldView: 'orbit' }),
   toggleLighting: () => set((s) => ({ lightingPreset: s.lightingPreset === 'day' ? 'night' : 'day' })),
   returnToMenu: () => set({ screen: 'title' }),
 }));

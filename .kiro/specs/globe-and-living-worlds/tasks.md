@@ -15,9 +15,9 @@ Order matters: each task ends in something you can see. After each task: validat
   - [x] G3.1 `engine/geo`: AWS region latitude and longitude table, AZ ring offsets, unknown-region fallback, great-circle and camera-pose maths (tests)
   - [x] G3.2 `npm run bake:land-mask` bakes Natural Earth 110m land into `public/globe/land-mask.png` (2048x1024 grayscale, 39 KB, anti-aliased)
   - _Requirements: R3_
-- [ ] G4. Planet scene and per-world `globe` palette
-  - [ ] G4.1 `globe` schema block and land-mask planet shader, atmosphere, stars, region pins, Global satellite
-  - [ ] G4.2 City bright blue Earth and Haunted dark indigo planet with orange coasts; orbit view E2E
+- [x] G4. Planet scene and per-world `globe` palette
+  - [x] G4.1 `globe` schema block and land-mask planet shader, atmosphere, stars, region pins, Global satellite
+  - [x] G4.2 City bright blue Earth and Haunted dark indigo planet with orange coasts; orbit view E2E
   - _Requirements: R1.1, R3_
 - [ ] G5. Places and navigation state
   - [ ] G5.1 Pure `places(layout)` and `placeOf` (tests); `place` state in the selection store

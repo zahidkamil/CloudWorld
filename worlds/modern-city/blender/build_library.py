@@ -802,6 +802,7 @@ library = {
     "id": WORLD,
     "name": "Modern City",
     "referenceImages": ["docs/images/City-Theme.jpeg"],
+    "globe": {"space": "#061a38", "ocean": "#1f78c8", "land": "#82ae55", "coast": "#dff5b2", "ice": "#f4fbff", "atmosphere": "#86d7ff", "stars": "#e3f6ff", "spin": 0.28},
     "palette": {"sky": "#a6d8f5", "ground": "#b7b074", "earth": "#c47a52", "base": "#e9dcc3", "roof": "#cfd3dc", "accent": "#ff7f6e", "glow": "#ffd479"},
     "scene": scene,
     "nightScene": night_scene,
