@@ -4,27 +4,28 @@ Approved November 14, 2026. Extends the theme-composer and game-interface specs.
 
 ## Introduction
 
-CloudWorld shows infrastructure on one flat slab. This spec replaces that with a planet seen from space.
-Each region is a pin, you dive into one availability zone at a time, and you can zoom out to see how AZs and
-regions connect. Every world gets its own planet colours, sky and animated ambient life. Attack Path leaves the UI.
+CloudWorld shows every Region and Availability Zone together in one flat world, as it always has. This spec adds a
+**World map**: a planet seen from space that shows where those Regions and AZs are on Earth. Every world also gets its own planet
+colours, sky and animated ambient life. Attack Path leaves the UI.
+
+**Revised November 29, 2026:** the earlier "one AZ at a time, fly between places" navigation was dropped. All Regions and AZs
+stay in one view, and the globe is a location map you open and close.
 
 ## Requirements
 
-### R1 Place navigation
+### R1 One world, one view
 
-1. The world opens in orbit: a planet with one pin per region, a Global satellite and, when needed, an Unresolved marker.
-2. A place is one AZ, one region's "Regional services", Global, or Unresolved. Entering a place shows only that
-   place's district.
-3. Previous, Next and "Back to orbit" move between places in a stable order (region by region, AZs in order).
-4. Selecting a resource anywhere (panel, legend, link, search) flies the camera to its place.
-5. Reduced motion replaces flights with jump cuts.
+1. The world opens as the flat diorama with every Region, every AZ and the Global hub together, exactly as before.
+2. The HUD has a **World map** button. It switches to the globe, and **Back to world** returns to the diorama. Selection,
+   highlights and the loaded plan are unchanged by switching.
+3. Selecting a resource anywhere (panel, legend, search) focuses it in the diorama, as before.
 
 ### R2 Connections
 
-1. Zooming out from a place shows its region: AZ markers with links between AZs.
-2. Zooming out again shows orbit: region pins with links between regions.
-3. A link aggregates every graph edge between two places (count and kinds). Hover lists them, click flies to the far end.
-4. Selecting a resource lights up its own links at every level.
+1. In the diorama, links between resources in different AZs or Regions are visible when you select a resource (dependency lines).
+2. The World map shows arcs between Regions, and between AZs inside a Region, for every relationship that crosses them.
+3. A link aggregates every graph edge between two places (count and kinds). Hover lists them.
+4. Selecting a resource lights up its own links on both views.
 
 ### R3 Planet
 
@@ -36,7 +37,7 @@ regions connect. Every world gets its own planet colours, sky and animated ambie
 
 1. Each world has one fixed sky that suits its mood (`sky` in `library.json`): City bright blue with a sun and clouds,
    Haunted a dark night with a moon and stars, Aqua a colour that suits it.
-2. The sky fades in when descending into a place and out when returning to orbit.
+2. The sky is part of the diorama and fades out when the World map is open.
 3. Light and dark modes are not required. `nightScene` stays optional, and the HUD toggle shows only for worlds that define it.
 
 ### R5 Ambient life

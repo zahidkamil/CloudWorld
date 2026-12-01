@@ -30,23 +30,24 @@ async function focusFromPanel(page: Page, name: string) {
   await panel.getByRole('button', { name, exact: true }).first().click();
 }
 
-test.describe('G4 planet orbit', () => {
-  test('opens on a per-world globe with a pin per Region, then enters the existing diorama', async ({
+test.describe('World map (globe)', () => {
+  test('the world shows every Region and AZ together; the World map shows where they are on Earth', async ({
     page,
   }) => {
-    await page.goto('./');
-    await page
-      .getByRole('navigation', { name: 'Main menu' })
-      .getByRole('button', { name: /^World/ })
-      .click();
-    await page.getByRole('button', { name: /^Modern City\./ }).click();
-    const canvas = page.getByTestId('world-canvas');
-    await expect(canvas).toHaveAttribute('data-library', 'loaded', { timeout: 30_000 });
+    await enterWorld(page, 'Modern City');
+    const canvas = await ready(page, true);
+    await expect(canvas).toHaveAttribute('data-view', 'diorama');
+    await expect(canvas).toHaveAttribute('data-landmarks', '60');
+    await expect(canvas).toHaveAttribute('data-islands', '3');
+
+    await page.getByRole('button', { name: 'World map' }).click();
     await expect(canvas).toHaveAttribute('data-view', 'orbit');
     await expect(canvas).toHaveAttribute('data-region-pins', '2');
+    await expect(canvas).toHaveAttribute('data-az-pins', '6');
     await expect(page.getByText('us-east-1', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('us-west-2', { exact: true }).first()).toBeVisible();
-    await page.getByRole('button', { name: 'Enter diorama' }).click();
+
+    await page.getByRole('button', { name: 'Back to world' }).click();
     await expect(canvas).toHaveAttribute('data-view', 'diorama');
     await expect(canvas).toHaveAttribute('data-landmarks', '60', { timeout: 30_000 });
   });

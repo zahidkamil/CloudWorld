@@ -15,27 +15,17 @@ Order matters: each task ends in something you can see. After each task: validat
   - [x] G3.1 `engine/geo`: AWS region latitude and longitude table, AZ ring offsets, unknown-region fallback, great-circle and camera-pose maths (tests)
   - [x] G3.2 `npm run bake:land-mask` bakes Natural Earth 110m land into `public/globe/land-mask.png` (2048x1024 grayscale, 39 KB, anti-aliased)
   - _Requirements: R3_
-- [x] G4. Planet scene and per-world `globe` palette
+- [x] G4. World map: planet scene and per-world `globe` palette
   - [x] G4.1 `globe` schema block and land-mask planet shader, atmosphere, stars, region pins, Global satellite
-  - [x] G4.2 City bright blue Earth and Haunted dark indigo planet with orange coasts; orbit view E2E
-  - _Requirements: R1.1, R3_
-- [ ] G5. Places and navigation state
-  - [ ] G5.1 Pure `places(layout)` and `placeOf` (tests); `place` state in the selection store
-  - [ ] G5.2 Place bar: Previous, Next, Back to orbit
-  - _Requirements: R1.3_
-- [ ] G6. Camera flights and the one-AZ local view
-  - [ ] G6.1 State machine (orbit, region, local) with eased slerp and distance; reduced-motion jump cuts
-  - [ ] G6.2 Local view renders only the selected district
-  - _Requirements: R1_
-- [ ] G7. Connections between AZs and regions
-  - [ ] G7.1 Pure `placeLinks(graph, layout)` aggregation (tests)
-  - [ ] G7.2 Arcs at Orbit (regions) and Region (AZs) levels, hover list, click to fly, selection highlight, legend
+  - [x] G4.2 City bright blue Earth and Haunted dark indigo planet with orange coasts
+  - [x] G4.3 Revision: the diorama (every Region and AZ together) is the default view; the globe is the **World map** toggle (`Back to world` returns); AZ markers on a ring around each Region pin
+  - _Requirements: R1, R3_
+- [ ] G5. Connections between AZs and Regions
+  - [ ] G5.1 Pure `placeLinks(graph, layout)` aggregation of cross-AZ and cross-Region edges (tests)
+  - [ ] G5.2 Arcs on the World map (Region to Region, AZ to AZ), hover list, selection highlight; cross-AZ lines in the diorama stay visible for the selected resource
   - _Requirements: R2_
-- [ ] G8. Selection across places
-  - [ ] G8.1 Panel, legend and links fly to the resource's place; labels and highlight counts stay correct
-  - _Requirements: R1.4_
 - [ ] G9. Sky for every world
-  - [ ] G9.1 `sky` schema block and sky dome that fades with the descent; City bright blue with sun and clouds, Haunted dark night with moon and stars
+  - [ ] G9.1 `sky` schema block and sky dome that fades out when the World map opens; City bright blue with sun and clouds, Haunted dark night with moon and stars
   - [ ] G9.2 HUD toggle shows only when `nightScene` exists
   - _Requirements: R4_
 - [ ] G10. Ambient life engine and City actors
@@ -52,4 +42,4 @@ Order matters: each task ends in something you can see. After each task: validat
   - _Requirements: R8_
 - [ ] G13. Previews, docs and full verification
   - [ ] G13.1 New card previews, progress doc and specs, performance tuning
-  - [ ] G13.2 Format, validate, build, audit, visual review, full Playwright; 1440x900 screenshots of orbit, region, local and sky in both worlds
+  - [ ] G13.2 Format, validate, build, audit, visual review, full Playwright; 1440x900 screenshots of the world, the World map and the sky in both worlds

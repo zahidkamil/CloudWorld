@@ -1,27 +1,24 @@
 # Design: Globe and Living Worlds
 
-## Views and camera
+## Views
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Orbit
-    Orbit --> Region: zoom in / pick pin
-    Region --> Local: pick AZ / Next
-    Local --> Region: zoom out / Back
-    Region --> Orbit: zoom out / Back to orbit
+    [*] --> World
+    World --> WorldMap: World map button
+    WorldMap --> World: Back to world
 ```
 
-- **Orbit:** planet, region pins, Global satellite, region-to-region links.
-- **Region:** the camera near a region pin, AZ markers around it, AZ-to-AZ links.
-- **Local:** one district diorama (flat layout from `layoutGraph`), sky dome, ambient life.
-- Flights use eased great-circle slerp plus distance. Reduced motion jump-cuts.
+- **World (default):** the flat diorama with every Region island, every AZ district and the Global hub together, the sky and ambient life.
+- **World map:** the planet, one pin per Region, an AZ ring around each pin, the Global satellite, and Region and AZ link arcs.
+- Switching changes nothing about the graph, layout or selection.
 
 ## Modules
 
 | Module                        | Role                                                                                                                                                                                                                             |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `engine/geo`                  | Pure: the 34 commercial AWS Regions (AWS Regions docs) plus GovCloud and China with city coordinates, prefix fallback for unknown Regions, AZ ring, `latLonToVector` (matches three.js UVs), slerp, arcs, `poseOver`, `flightAt` |
-| `engine/places`               | Pure: `places(layout)` ordering, `placeOf(resourceId)`, `placeLinks(graph, layout)` aggregation                                                                                                                                  |
+| `engine/places`               | Pure: `placeLinks(graph, layout)` aggregation of cross-AZ and cross-Region edges                                                                                                                                                 |
 | `engine/render/ResourceLabel` | Constant screen size labels                                                                                                                                                                                                      |
 | `themes/kits/globe`           | Land-mask planet shader, atmosphere, stars, pins, satellite, link arcs                                                                                                                                                           |
 | `themes/kits/sky`             | Per-world sky dome from `library.sky`                                                                                                                                                                                            |
@@ -89,11 +86,11 @@ fades out as the sky fades in.
 ## Connections
 
 `placeLinks` groups every edge whose endpoints lie in different places into one link per pair, with a count and
-relationship kinds (network, dependency, data). Orbit draws region-to-region arcs, Region draws AZ-to-AZ arcs. Thickness
-follows the count. Selection lights up the arcs of the selected resource at every level.
+relationship kinds (network, dependency, data). The World map draws Region-to-Region arcs and AZ-to-AZ arcs inside a Region.
+Thickness follows the count. Selecting a resource lights up its own arcs.
 
 ## Risks
 
-- The camera rig is the riskiest piece (three states plus selection flights). Build it behind pure pose maths with tests.
+- The globe is a separate canvas scene, so toggling must not reset selection or reload models. Keep the diorama mounted state in the stores.
 - All-labels at constant size can pile up. Show them only near the camera; hover and selected always show.
 - Draw calls: instance every actor part and every arc batch. Keep the 600 cap in `world3d.spec.ts`.

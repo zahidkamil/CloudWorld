@@ -116,6 +116,8 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
         'data-library': libraryStatus,
         'data-view': view,
         'data-region-pins': view === 'orbit' ? String(graph?.regions.length ?? 0) : '0',
+        'data-az-pins':
+          view === 'orbit' ? String(graph?.regions.reduce((n, r) => n + r.azs.length, 0) ?? 0) : '0',
         'data-selected': selectedKnown ? (selectedId ?? '') : '',
         'data-hovered': hoveredId ?? '',
         'data-highlights': highlightCounts,

@@ -65,17 +65,22 @@ export function WorldShell() {
         </div>
         {worldView === 'orbit' ? (
           <button type="button" className="hud-button is-active" onClick={() => setWorldView('diorama')}>
-            Enter diorama
+            Back to world
           </button>
         ) : (
-          <button type="button" className="hud-button" onClick={() => setWorldView('orbit')}>
-            World map
-          </button>
-        )}
-        {worldView === 'diorama' && (
-          <button type="button" className="hud-button" onClick={fit} title="Frame the whole world">
-            Fit view
-          </button>
+          <>
+            <button
+              type="button"
+              className="hud-button"
+              onClick={() => setWorldView('orbit')}
+              title="See where these Regions and AZs are on Earth"
+            >
+              World map
+            </button>
+            <button type="button" className="hud-button" onClick={fit} title="Frame the whole world">
+              Fit view
+            </button>
+          </>
         )}
         {themeId === 'modern-city' && (
           <button

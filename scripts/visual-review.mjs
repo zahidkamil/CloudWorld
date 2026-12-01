@@ -85,7 +85,6 @@ async function reviewWorld(browser, baseUrl, world) {
     .getByRole('button', { name: /^World/ })
     .click();
   await page.getByRole('button', { name: new RegExp(`^${world.name}\\.`) }).click();
-  await page.getByRole('button', { name: 'Enter diorama' }).click();
 
   const canvas = page.getByTestId('world-canvas');
   await canvas.waitFor({ state: 'visible', timeout: 30_000 });

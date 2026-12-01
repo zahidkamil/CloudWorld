@@ -5,7 +5,7 @@ import { loadSettings, saveSettings, type Settings } from './settings';
 
 /** title = start menu, worlds = world select, settings = defaults, world = playing. */
 export type Screen = 'title' | 'worlds' | 'settings' | 'world';
-/** Space-level globe or the existing flat infrastructure diorama. G5 replaces this simple toggle with Places. */
+/** The flat diorama shows every Region and AZ together. The World map is a globe that shows where they are on Earth. */
 export type WorldView = 'orbit' | 'diorama';
 
 export interface SessionState {
@@ -38,7 +38,7 @@ const initialSettings = loadSettings();
 export const useSession = create<SessionState>((set, get) => ({
   screen: 'title',
   themeId: initialSettings.defaultWorld,
-  worldView: 'orbit',
+  worldView: 'diorama',
   lightingPreset: 'day',
   settings: initialSettings,
   graph: null,
@@ -50,14 +50,14 @@ export const useSession = create<SessionState>((set, get) => ({
   openImport: () => set({ importOpen: true }),
   closeImport: () => set({ importOpen: false }),
   goTo: (screen) => set({ screen }),
-  enterWorld: (themeId) => set({ screen: 'world', themeId, worldView: 'orbit' }),
+  enterWorld: (themeId) => set({ screen: 'world', themeId, worldView: 'diorama' }),
   setWorldView: (worldView) => set({ worldView }),
   updateSettings: (patch) => {
     const settings = { ...get().settings, ...patch };
     saveSettings(settings);
     set({ settings });
   },
-  setTheme: (themeId) => set({ themeId, lightingPreset: 'day', worldView: 'orbit' }),
+  setTheme: (themeId) => set({ themeId, lightingPreset: 'day', worldView: 'diorama' }),
   toggleLighting: () => set((s) => ({ lightingPreset: s.lightingPreset === 'day' ? 'night' : 'day' })),
   returnToMenu: () => set({ screen: 'title' }),
 }));

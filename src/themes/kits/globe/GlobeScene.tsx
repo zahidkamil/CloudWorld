@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, type ReactElement } from 'react';
 import { AdditiveBlending, Color, MathUtils } from 'three';
 import type { Group, Vector3 } from 'three';
 import type { InfrastructureGraph } from '@/engine/graph/types';
-import { latLonToVector, regionLatLon } from '@/engine/geo';
+import { azRing, latLonToVector, regionLatLon } from '@/engine/geo';
 import type { WorldLibrary } from '@/themes/library';
 
 const PLANET_RADIUS = 6;
@@ -116,6 +116,29 @@ function RegionPins({ graph }: { graph: InfrastructureGraph }): ReactElement {
           </group>
         );
       })}
+      {/* Every Availability Zone sits on a small ring around its Region pin. */}
+      {graph.regions.flatMap((region) =>
+        [...azRing(region.name, region.azs).entries()].map(([az, point]) => {
+          const pos = latLonToVector(point, PLANET_RADIUS + 0.1);
+          return (
+            <group key={az} position={[pos.x, pos.y, pos.z]}>
+              <mesh>
+                <sphereGeometry args={[0.065, 10, 8]} />
+                <meshBasicMaterial color="#ffd479" toneMapped={false} />
+              </mesh>
+              <Html
+                position={[0, 0.2, 0]}
+                center
+                distanceFactor={10}
+                zIndexRange={[6, 0]}
+                className="globe-az-label"
+              >
+                {az.slice(region.name.length)}
+              </Html>
+            </group>
+          );
+        }),
+      )}
       {/* Account-wide IAM, Route 53 and other Global resources live on a tiny satellite, not on a continent. */}
       <group position={[-3.8, 4.7, 3.2]} rotation={[0.2, 0.55, -0.16]}>
         <mesh>
