@@ -39,9 +39,9 @@ Order matters: each task ends in something you can see. After each task: validat
   - [x] G7.3 Blender renders transparent WebP thumbnails for every unique resource model; left Model legend groups exact thumbnails by Terraform type, shows EC2 size variants and highlights a type on click
   - [x] G7.4 Validator, skill, template, workflow, world README and real-scene card previews updated
   - _Requirements: R10_
-- [ ] G8. Sky for every world
-  - [ ] G8.1 `sky` schema block and sky dome that fades out when the World map opens; City bright blue with sun and clouds, Haunted dark night with moon and stars
-  - [ ] G8.2 HUD toggle shows only when `nightScene` exists
+- [x] G8. Sky for every world
+  - [x] G8.1 `sky` schema block and sky dome that fades out when the World map opens; City bright blue with sun and clouds, Haunted dark night with moon and stars
+  - [x] G8.2 HUD toggle shows only when `nightScene` exists
   - _Requirements: R4_
 - [ ] G9. Ambient life engine and City actors
   - [ ] G9.1 `ambient` schema, actor path planner (sidewalk, lane, sky), instanced part animation, reduced-motion static poses (tests)

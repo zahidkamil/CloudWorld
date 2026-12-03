@@ -40,3 +40,6 @@ npm-debug.log*
 *.tfstate
 *.tfstate.*
 tfplan
+
+__pycache__/
+*.py[cod]

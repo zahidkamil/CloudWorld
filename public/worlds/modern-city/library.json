@@ -46,11 +46,11 @@
     "roof": "#2a5470",
     "accent": "#ff6fa3",
     "glow": "#ffd479",
-    "skyLight": "#2a3f7a",
-    "groundLight": "#0b1224",
-    "keyLight": "#8aa0ff",
-    "keyIntensity": 1.0,
-    "fillIntensity": 0.45,
+    "skyLight": "#637cd2",
+    "groundLight": "#28355d",
+    "keyLight": "#b2c5ff",
+    "keyIntensity": 2.0,
+    "fillIntensity": 1.0,
     "decor": "blossom",
     "fog": 1.0
   },
@@ -409,5 +409,45 @@
       }
     ]
   },
-  "preview": "preview.webp"
+  "preview": "preview.webp",
+  "sky": {
+    "top": "#3b9bdd",
+    "horizon": "#c8edff",
+    "bottom": "#cceaf6",
+    "sun": {
+      "color": "#fff4c7",
+      "halo": "#ffd479",
+      "size": 10,
+      "direction": [-0.55, 0.25, -0.65]
+    },
+    "clouds": {
+      "color": "#f7fbff",
+      "count": 10,
+      "opacity": 0.38,
+      "speed": 0.22
+    }
+  },
+  "nightSky": {
+    "top": "#03091f",
+    "horizon": "#172b58",
+    "bottom": "#090d25",
+    "moon": {
+      "color": "#dbe8ff",
+      "halo": "#6aa7ff",
+      "size": 8,
+      "direction": [-0.55, 0.26, -0.65]
+    },
+    "stars": {
+      "color": "#e8f3ff",
+      "count": 520,
+      "size": 0.2,
+      "opacity": 0.9
+    },
+    "clouds": {
+      "color": "#6680a7",
+      "count": 5,
+      "opacity": 0.11,
+      "speed": 0.1
+    }
+  }
 }

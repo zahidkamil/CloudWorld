@@ -394,5 +394,32 @@
       }
     ]
   },
-  "preview": "preview.webp"
+  "preview": "preview.webp",
+  "sky": {
+    "top": "#04071c",
+    "horizon": "#31264f",
+    "bottom": "#100d25",
+    "moon": {
+      "color": "#e3eaff",
+      "halo": "#7aa7ff",
+      "size": 11,
+      "direction": [-0.55, 0.28, -0.65]
+    },
+    "stars": {
+      "color": "#d8e5ff",
+      "count": 620,
+      "size": 0.2,
+      "opacity": 0.88
+    },
+    "clouds": {
+      "color": "#4f527d",
+      "count": 8,
+      "opacity": 0.12,
+      "speed": 0.08
+    },
+    "mist": {
+      "color": "#4fd8cf",
+      "opacity": 0.18
+    }
+  }
 }

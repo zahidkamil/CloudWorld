@@ -903,15 +903,15 @@ FILL_CFG = {
 kit = Kit(OUT, glow="#ff8a1f", neon="#3fe0cc", glow_strength=1.15, neon_strength=1.1)
 info = {i["file"]: i for i in kit.build_all(FACTORIES)}
 
-scene = {
-    "background": "#141a3a", "ground": "#7a7596", "earth": "#463e60", "base": "#5b5f78", "roof": "#2f3d7d", "accent": "#ff8a2b", "glow": "#ffb454", "skyLight": "#7686e0", "groundLight": "#3e3466", "keyLight": "#a9b9ff",
-    "keyIntensity": 2.3, "fillIntensity": 1.05, "decor": "pine", "fog": 0.9,
-}
+scene = {'background': '#141a3a', 'ground': '#7a7596', 'earth': '#463e60', 'base': '#5b5f78', 'roof': '#2f3d7d', 'accent': '#ff8a2b', 'glow': '#ffb454', 'skyLight': '#7686e0', 'groundLight': '#3e3466', 'keyLight': '#a9b9ff', 'keyIntensity': 2.3, 'fillIntensity': 1.05, 'decor': 'pine', 'fog': 0.9}
+SKY_CFG = {'top': '#04071c', 'horizon': '#31264f', 'bottom': '#100d25', 'moon': {'color': '#e3eaff', 'halo': '#7aa7ff', 'size': 11, 'direction': [-0.55, 0.28, -0.65]}, 'stars': {'color': '#d8e5ff', 'count': 620, 'size': 0.2, 'opacity': 0.88}, 'clouds': {'color': '#4f527d', 'count': 8, 'opacity': 0.12, 'speed': 0.08}, 'mist': {'color': '#4fd8cf', 'opacity': 0.18}}
+
 library = {
     "version": 1,
     "id": WORLD,
     "name": "Haunted World",
     "referenceImages": ["docs/images/Haunted-Theme.jpeg"],
+    "sky": SKY_CFG,
     "globe": {"space": "#0a0b24", "ocean": "#302852", "land": "#7b6595", "coast": "#ff7a3d", "ice": "#a9b7db", "atmosphere": "#6753aa", "stars": "#e3e8ff", "spin": 0.16},
     "palette": {"sky": "#141a3a", "ground": "#7a7596", "earth": "#463e60", "base": "#5b5f78", "roof": "#2f3d7d", "accent": "#ff8a2b", "glow": "#ffb454"},
     "scene": scene,

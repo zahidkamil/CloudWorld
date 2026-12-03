@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useMemo, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useSelection } from '@/app/selection';
 import { useSession } from '@/app/store';
 import { importPlan } from '@/engine/graph/importPlan';
 import { detectWebGL } from '@/engine/render/webgl';
 import { BUNDLED_SAMPLES } from '@/samples';
+import { loadWorldLibrary } from '@/themes/library';
 import { BUILT_IN_WORLDS } from '@/themes/worlds';
 import { GraphInspector } from './GraphInspector';
 import { ModelLegend } from './ModelLegend';
@@ -32,6 +33,16 @@ export function WorldShell() {
   const toggleLabels = useSelection((s) => s.toggleLabels);
   const inspectorWidth = usePanelLayout((s) => s.inspectorWidth);
   const world = BUILT_IN_WORLDS.find((w) => w.id === themeId);
+  const [hasNightScene, setHasNightScene] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void loadWorldLibrary(themeId).then(
+      (library) => !cancelled && setHasNightScene(Boolean(library?.nightScene)),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [themeId]);
   const webgl = useMemo(() => detectWebGL(), []);
 
   // The game is playable straight away: with no plan loaded, the bundled sample opens.
@@ -83,12 +94,12 @@ export function WorldShell() {
             </button>
           </>
         )}
-        {themeId === 'modern-city' && (
+        {hasNightScene && (
           <button
             type="button"
             className="hud-button"
             onClick={toggleLighting}
-            title="Switch Modern City lighting"
+            title="Switch this world's optional lighting preset"
           >
             {lightingPreset === 'day' ? 'Night lights' : 'Daylight'}
           </button>

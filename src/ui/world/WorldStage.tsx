@@ -10,6 +10,7 @@ import type { ScenePalette } from '@/engine/render/palette';
 import { WorldCanvas } from '@/engine/render/WorldCanvas';
 import { WorldScene } from '@/engine/render/WorldScene';
 import { GlobeScene } from '@/themes/kits/globe/GlobeScene';
+import { SkyDome } from '@/themes/kits/sky/SkyDome';
 import { fitDistance } from '@/engine/render/cameraView';
 import { insetsFor, usePanelLayout } from './panelLayout';
 
@@ -90,6 +91,9 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
     PALETTES[themeId] ??
     PALETTES['modern-city']!;
 
+  const sky =
+    lightingPreset === 'night' ? (activeLibrary?.nightSky ?? activeLibrary?.sky) : activeLibrary?.sky;
+
   // The layout depends on the graph only, never on the theme (themes must not change the infrastructure).
   const layout = useMemo(() => layoutGraph(graph ?? { resources: [], regions: [] }), [graph]);
   const mapLinkCount = useMemo(() => (graph ? mapConnections(graph).length : 0), [graph]);
@@ -123,6 +127,7 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
       onMissed={() => select(null)}
       dataAttrs={{
         'data-library': libraryStatus,
+        'data-sky': view === 'diorama' && sky ? (lightingPreset === 'night' ? 'night' : 'world') : 'none',
         'data-view': view,
         'data-region-pins': view === 'orbit' ? String(graph?.regions.length ?? 0) : '0',
         'data-map-links': view === 'orbit' ? String(mapLinkCount) : '0',
@@ -142,23 +147,26 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
       {view === 'orbit' && graph && activeLibrary?.globe ? (
         <GlobeScene graph={graph} library={activeLibrary} selectedId={selectedKnown ? selectedId : null} />
       ) : (
-        <WorldScene
-          graph={graph}
-          library={activeLibrary}
-          layout={layout}
-          palette={palette}
-          highlights={highlights}
-          selectedId={selectedKnown ? selectedId : null}
-          hoveredId={hoveredId}
-          showLabels={showLabels}
-          focusId={focus?.id ?? null}
-          focusNonce={focus?.nonce ?? 0}
-          fitNonce={fitNonce}
-          reducedMotion={reducedMotion}
-          insets={insets}
-          onSelect={select}
-          onHover={hover}
-        />
+        <>
+          {sky && <SkyDome sky={sky} worldRadius={layout.bounds.radius} reducedMotion={reducedMotion} />}
+          <WorldScene
+            graph={graph}
+            library={activeLibrary}
+            layout={layout}
+            palette={palette}
+            highlights={highlights}
+            selectedId={selectedKnown ? selectedId : null}
+            hoveredId={hoveredId}
+            showLabels={showLabels}
+            focusId={focus?.id ?? null}
+            focusNonce={focus?.nonce ?? 0}
+            fitNonce={fitNonce}
+            reducedMotion={reducedMotion}
+            insets={insets}
+            onSelect={select}
+            onHover={hover}
+          />
+        </>
       )}
     </WorldCanvas>
   );

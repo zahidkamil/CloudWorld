@@ -64,6 +64,44 @@ const globeSchema = z.object({
   spin: z.number().min(-5).max(5),
 });
 
+const skyDirection = z.tuple([
+  z.number().min(-1).max(1),
+  z.number().min(-1).max(1),
+  z.number().min(-1).max(1),
+]);
+const celestialSchema = z.object({
+  color: hex,
+  halo: hex,
+  size: z.number().min(0.5).max(12),
+  direction: skyDirection,
+});
+
+/** Fixed atmosphere for a world diorama. `nightSky` is optional and only accompanies an optional nightScene. */
+const skySchema = z.object({
+  top: hex,
+  horizon: hex,
+  bottom: hex,
+  sun: celestialSchema.optional(),
+  moon: celestialSchema.optional(),
+  clouds: z
+    .object({
+      color: hex,
+      count: z.number().int().min(0).max(24),
+      opacity: z.number().min(0).max(1),
+      speed: z.number().min(0).max(2),
+    })
+    .optional(),
+  stars: z
+    .object({
+      color: hex,
+      count: z.number().int().min(0).max(1200),
+      size: z.number().min(0.02).max(0.5),
+      opacity: z.number().min(0).max(1),
+    })
+    .optional(),
+  mist: z.object({ color: hex, opacity: z.number().min(0).max(0.5) }).optional(),
+});
+
 const propSchema = z.object({
   file: modelFile,
   placement: z.enum(['road', 'sidewalk', 'lot']),
@@ -109,8 +147,11 @@ export const worldLibrarySchema = z.object({
   scene: sceneSchema.optional(),
   /** Per-world planet colours. The continent shape is the shared public-domain Natural Earth mask. */
   globe: globeSchema.optional(),
-  /** Optional alternative lighting (the HUD "Night lights" toggle). */
+  /** Fixed diorama sky. Built worlds must provide one; validation enforces it. */
+  sky: skySchema.optional(),
+  /** Optional alternative lighting and matching sky (the HUD toggle only appears when nightScene exists). */
   nightScene: sceneSchema.optional(),
+  nightSky: skySchema.optional(),
   streets: streetsSchema.optional(),
   lighting: z.object({ preset: z.string() }).passthrough(),
   camera: z.object({
@@ -129,6 +170,7 @@ export type WorldLibrary = z.infer<typeof worldLibrarySchema>;
 export type LibraryModel = z.infer<typeof modelSchema>;
 export type LibraryScene = z.infer<typeof sceneSchema>;
 export type LibraryGlobe = z.infer<typeof globeSchema>;
+export type LibrarySky = z.infer<typeof skySchema>;
 export type LibraryStreets = z.infer<typeof streetsSchema>;
 export type LibraryProp = z.infer<typeof propSchema>;
 export type LibraryFill = z.infer<typeof fillSchema>;

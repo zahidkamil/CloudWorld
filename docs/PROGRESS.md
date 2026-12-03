@@ -32,7 +32,7 @@ ambient life per world, constant-size labels, Attack Path removed from the UI. E
 | G5  | Ambient terrain and world fabric (fill the empty ground) | ✅ Done (awaiting approval) |
 | G6  | Cinematic connection focus and World-map arcs            | ✅ Done (awaiting approval) |
 | G7  | Selectable-resource identity and visual model legend     | ✅ Done (awaiting approval) |
-| G8  | Sky for every world                                      | —                           |
+| G8  | Sky for every world                                      | ✅ Done                     |
 | G9  | Ambient life engine and City actors                      | —                           |
 | G10 | Haunted actors and distinctness                          | —                           |
 | G11 | Skill, template, validator and workflow                  | —                           |
