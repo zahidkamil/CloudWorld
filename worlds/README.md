@@ -32,6 +32,7 @@ Rules:
   details, what glows, and what it means for the AWS resource. See `worlds/_template/resources.md`.
 - Every built world has a `## Cinematic and visual inspiration` section in `world.md` and most looks end with
   `Inspired by <specific film, game or place>.` Models stay original; inspirations are references only.
+- Every world fills its empty ground with `fill:*` ambient terrain (3+ models, at least one `edge` and one `open`). The validator checks it.
 - Worlds never share models. `npm run validate:glb` fails if two worlds ship identical GLB bytes.
 - Models use the shared kit conventions: Blender Z up exported as glTF +Y up (no rotation in the app), at
   most three materials (`paint` vertex colours, `glow`, `neon`), Draco compression (decoder self-hosted in

@@ -697,6 +697,8 @@ def shop_row(k):
         k.box("#ffffff", (0.9, 0.05, 0.22), (x, -1.23, 1.6), "neon" if i % 2 else "glow")
 
 
+exec(open(os.path.join(REPO, "worlds/modern-city/blender/fill_models.py")).read())
+
 FACTORIES = {
     "ec2-stucco-lowrise.glb": ec2_stucco,
     "ec2-deco-loft.glb": ec2_deco_loft,
@@ -729,6 +731,14 @@ FACTORIES = {
     "prop-food-cart.glb": food_cart,
     "prop-cafe.glb": cafe,
     "prop-shop-row.glb": shop_row,
+    "fill-dingbat.glb": fill_dingbat,
+    "fill-office.glb": fill_office,
+    "fill-warehouse.glb": fill_warehouse,
+    "fill-palm-grove.glb": fill_palm_grove,
+    "fill-parking.glb": fill_parking,
+    "fill-billboard.glb": fill_billboard,
+    "fill-skyline-glass.glb": fill_skyline_glass,
+    "fill-skyline-deco.glb": fill_skyline_deco,
 }
 
 # Resource key -> (file, scale). Keys match worlds/modern-city/resources.md.
@@ -784,11 +794,26 @@ PROPS = [
     {"key": "prop:shop-row", "file": "prop-shop-row.glb", "placement": "lot", "perDistrict": 1, "scale": 0.44},
 ]
 
+FILL_CFG = {
+    "path": {"color": "#3b3e48", "width": 1.2},
+    "density": {"edge": 0.95, "open": 0.72},
+    "items": [
+        {"file": "models/fill-dingbat.glb", "zone": "open", "weight": 3, "scale": 0.34},
+        {"file": "models/fill-office.glb", "zone": "open", "weight": 2, "scale": 0.36},
+        {"file": "models/fill-warehouse.glb", "zone": "open", "weight": 2, "scale": 0.38},
+        {"file": "models/fill-parking.glb", "zone": "open", "weight": 2, "scale": 0.36},
+        {"file": "models/fill-billboard.glb", "zone": "open", "weight": 1, "scale": 0.38},
+        {"file": "models/fill-palm-grove.glb", "zone": "any", "weight": 3, "scale": 0.4},
+        {"file": "models/fill-skyline-glass.glb", "zone": "edge", "weight": 2, "scale": 0.42},
+        {"file": "models/fill-skyline-deco.glb", "zone": "edge", "weight": 2, "scale": 0.42},
+    ],
+}
+
 kit = Kit(OUT, glow="#ffd479", neon="#5ff0e6")
 info = {i["file"]: i for i in kit.build_all(FACTORIES)}
 
 scene = {
-    "background": "#a6d8f5", "ground": "#b7b074", "earth": "#c47a52", "base": "#e9dcc3", "roof": "#cfd3dc",
+    "background": "#a6d8f5", "ground": "#8fa874", "earth": "#c47a52", "base": "#e9dcc3", "roof": "#cfd3dc",
     "accent": "#ff7f6e", "glow": "#ffd479", "skyLight": "#d6ecff", "groundLight": "#9a8452", "keyLight": "#ffe2b0",
     "keyIntensity": 2.5, "fillIntensity": 0.9, "decor": "blossom", "fog": 1.0,
 }
@@ -803,7 +828,7 @@ library = {
     "name": "Modern City",
     "referenceImages": ["docs/images/City-Theme.jpeg"],
     "globe": {"space": "#061a38", "ocean": "#1f78c8", "land": "#82ae55", "coast": "#dff5b2", "ice": "#f4fbff", "atmosphere": "#86d7ff", "stars": "#e3f6ff", "spin": 0.28},
-    "palette": {"sky": "#a6d8f5", "ground": "#b7b074", "earth": "#c47a52", "base": "#e9dcc3", "roof": "#cfd3dc", "accent": "#ff7f6e", "glow": "#ffd479"},
+    "palette": {"sky": "#a6d8f5", "ground": "#8fa874", "earth": "#c47a52", "base": "#e9dcc3", "roof": "#cfd3dc", "accent": "#ff7f6e", "glow": "#ffd479"},
     "scene": scene,
     "nightScene": night_scene,
     "streets": {
@@ -821,6 +846,7 @@ library = {
         {"file": "models/" + p["file"], "placement": p["placement"], "perDistrict": p["perDistrict"], "scale": p["scale"]}
         for p in PROPS
     ],
+    "fill": FILL_CFG,
     "preview": "preview.webp",
 }
 with open(os.path.join(REPO, "public/worlds", WORLD, "library.json"), "w") as fh:

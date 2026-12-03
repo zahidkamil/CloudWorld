@@ -3,9 +3,19 @@
   "id": "modern-city",
   "name": "Modern City",
   "referenceImages": ["docs/images/City-Theme.jpeg"],
+  "globe": {
+    "space": "#061a38",
+    "ocean": "#1f78c8",
+    "land": "#82ae55",
+    "coast": "#dff5b2",
+    "ice": "#f4fbff",
+    "atmosphere": "#86d7ff",
+    "stars": "#e3f6ff",
+    "spin": 0.28
+  },
   "palette": {
     "sky": "#a6d8f5",
-    "ground": "#b7b074",
+    "ground": "#8fa874",
     "earth": "#c47a52",
     "base": "#e9dcc3",
     "roof": "#cfd3dc",
@@ -14,7 +24,7 @@
   },
   "scene": {
     "background": "#a6d8f5",
-    "ground": "#b7b074",
+    "ground": "#8fa874",
     "earth": "#c47a52",
     "base": "#e9dcc3",
     "roof": "#cfd3dc",
@@ -339,15 +349,65 @@
       "scale": 0.44
     }
   ],
-  "preview": "preview.webp",
-  "globe": {
-    "space": "#061a38",
-    "ocean": "#1f78c8",
-    "land": "#82ae55",
-    "coast": "#dff5b2",
-    "ice": "#f4fbff",
-    "atmosphere": "#86d7ff",
-    "stars": "#e3f6ff",
-    "spin": 0.28
-  }
+  "fill": {
+    "path": {
+      "color": "#3b3e48",
+      "width": 1.2
+    },
+    "density": {
+      "edge": 0.95,
+      "open": 0.72
+    },
+    "items": [
+      {
+        "file": "models/fill-dingbat.glb",
+        "zone": "open",
+        "weight": 3,
+        "scale": 0.34
+      },
+      {
+        "file": "models/fill-office.glb",
+        "zone": "open",
+        "weight": 2,
+        "scale": 0.36
+      },
+      {
+        "file": "models/fill-warehouse.glb",
+        "zone": "open",
+        "weight": 2,
+        "scale": 0.38
+      },
+      {
+        "file": "models/fill-parking.glb",
+        "zone": "open",
+        "weight": 2,
+        "scale": 0.36
+      },
+      {
+        "file": "models/fill-billboard.glb",
+        "zone": "open",
+        "weight": 1,
+        "scale": 0.38
+      },
+      {
+        "file": "models/fill-palm-grove.glb",
+        "zone": "any",
+        "weight": 3,
+        "scale": 0.4
+      },
+      {
+        "file": "models/fill-skyline-glass.glb",
+        "zone": "edge",
+        "weight": 2,
+        "scale": 0.42
+      },
+      {
+        "file": "models/fill-skyline-deco.glb",
+        "zone": "edge",
+        "weight": 2,
+        "scale": 0.42
+      }
+    ]
+  },
+  "preview": "preview.webp"
 }

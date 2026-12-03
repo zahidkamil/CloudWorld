@@ -1,5 +1,6 @@
 import { QuadraticBezierLine } from '@react-three/drei';
 import { Suspense } from 'react';
+import { FillField } from '@/themes/kits/fill/FillField';
 import { PropField } from '@/themes/kits/streets/PropField';
 import { StreetField } from '@/themes/kits/streets/StreetField';
 import { resolveLibraryModel, type WorldLibrary } from '@/themes/library';
@@ -159,6 +160,7 @@ export function WorldScene({
       ))}
 
       {/* Street dressing and decorative props come from the world library, so every world brings its own. */}
+      {library?.fill && <FillField library={library} layout={layout} />}
       {library?.streets && <StreetField districts={layout.districts} streets={library.streets} />}
       {library?.props && library.props.length > 0 && (
         <PropField library={library} props={library.props} districts={layout.districts} lots={layout.lots} />

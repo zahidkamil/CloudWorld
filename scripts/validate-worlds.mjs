@@ -23,8 +23,9 @@ export const REQUIRED_FAMILIES = [
 const ENTRY = /^- `([^`]+)` \| model: `([^`]+)` \| (planned|built) \| (.+)$/;
 const KEBAB_GLB = /^[a-z0-9]+(?:-[a-z0-9]+)*\.glb$/;
 // `aws_instance.large`: a size tier picked from instance_type. `prop:food-cart`: decorative street life.
+// `fill:palm-grove`: ambient terrain that fills the open ground between districts.
 const KEY =
-  /^(structure:(region|az|vpc|subnet)|family:[a-z]+|aws_[a-z0-9_]+(\.(tiny|small|large|huge))?|prop:[a-z0-9]+(?:-[a-z0-9]+)*)$/;
+  /^(structure:(region|az|vpc|subnet)|family:[a-z]+|aws_[a-z0-9_]+(\.(tiny|small|large|huge))?|(?:prop|fill):[a-z0-9]+(?:-[a-z0-9]+)*)$/;
 /** Looks must paint a picture: silhouette, materials, colours, and what it means for the AWS resource. */
 const MIN_LOOK = 40;
 
@@ -134,6 +135,11 @@ export function validateWorld(id, dir, root, publicDir) {
         `${id}: only ${inspired} of ${entries.length} looks say "Inspired by ..."; name the film, game or place behind at least 60% of them`,
       );
     }
+    // Built worlds fill their empty ground (ambient terrain): at least three `fill:*` models, both zones covered.
+    const fillEntries = entries.filter((e) => e.key.startsWith('fill:'));
+    if (fillEntries.length < 3) {
+      errors.push(`${id}: built world needs 3+ fill:* entries (ambient terrain that fills the empty ground)`);
+    }
     if (entries.some((e) => e.status !== 'built'))
       errors.push(`${id}: world is "built" but entries are still planned`);
     const libraryPath = join(publicDir, id, 'library.json');
@@ -147,11 +153,19 @@ export function validateWorld(id, dir, root, publicDir) {
         if (!library.models || typeof library.models !== 'object') {
           errors.push(`${id}: library.json needs a models object`);
         } else {
+          const fillFiles = new Set((library.fill?.items ?? []).map((i) => i.file));
           const propFiles = new Set((Array.isArray(library.props) ? library.props : []).map((p) => p.file));
           for (const entry of entries) {
             if (entry.key.startsWith('prop:')) {
               if (!propFiles.has(`models/${entry.model}`))
                 errors.push(`${id}: library.json props must include models/${entry.model} for ${entry.key}`);
+              continue;
+            }
+            if (entry.key.startsWith('fill:')) {
+              if (!fillFiles.has(`models/${entry.model}`))
+                errors.push(
+                  `${id}: library.json fill.items must include models/${entry.model} for ${entry.key}`,
+                );
               continue;
             }
             const mapped = library.models[entry.key];

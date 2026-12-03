@@ -20,26 +20,33 @@ Order matters: each task ends in something you can see. After each task: validat
   - [x] G4.2 City bright blue Earth and Haunted dark indigo planet with orange coasts
   - [x] G4.3 Revision: the diorama (every Region and AZ together) is the default view; the globe is the **World map** toggle (`Back to world` returns); AZ markers on a ring around each Region pin
   - _Requirements: R1, R3_
-- [ ] G5. Connections between AZs and Regions
-  - [ ] G5.1 Pure `placeLinks(graph, layout)` aggregation of cross-AZ and cross-Region edges (tests)
-  - [ ] G5.2 Arcs on the World map (Region to Region, AZ to AZ), hover list, selection highlight; cross-AZ lines in the diorama stay visible for the selected resource
+- [x] G5. Ambient terrain and world fabric (fill the empty ground)
+  - [x] G5.1 Pure `planFill(layout)`: deterministic paths between districts and scatter spots on free island ground, split into `edge` and `open` zones, never overlapping districts or landmarks (tests)
+  - [x] G5.2 `fill` block in `library.json` (path colours and items with file, zone, density, scale); instanced renderer reusing the prop machinery; fits the 600 draw-call cap
+  - [x] G5.3 Modern City fabric: low-rise blocks, palm groves, parking lots, billboards and a distant skyline on the slab edge; ground colour no longer reads as desert
+  - [x] G5.4 Haunted fabric: graveyard patches, cypress and dead-tree stands, a ruined chapel, pumpkin carts, thorn hedges and a distant castle ridge
+  - [x] G5.5 Validator and skill: `fill:*` entries with vivid "Inspired by" looks, 3+ fill models per world, no file shared between worlds
+  - _Requirements: R9_
+- [ ] G6. Connections between AZs and Regions
+  - [ ] G6.1 Pure `placeLinks(graph, layout)` aggregation of cross-AZ and cross-Region edges (tests)
+  - [ ] G6.2 Arcs on the World map (Region to Region, AZ to AZ), hover list, selection highlight; cross-AZ lines in the diorama stay visible for the selected resource
   - _Requirements: R2_
-- [ ] G9. Sky for every world
-  - [ ] G9.1 `sky` schema block and sky dome that fades out when the World map opens; City bright blue with sun and clouds, Haunted dark night with moon and stars
-  - [ ] G9.2 HUD toggle shows only when `nightScene` exists
+- [ ] G7. Sky for every world
+  - [ ] G7.1 `sky` schema block and sky dome that fades out when the World map opens; City bright blue with sun and clouds, Haunted dark night with moon and stars
+  - [ ] G7.2 HUD toggle shows only when `nightScene` exists
   - _Requirements: R4_
-- [ ] G10. Ambient life engine and City actors
-  - [ ] G10.1 `ambient` schema, actor path planner (sidewalk, lane, sky), instanced part animation, reduced-motion static poses (tests)
-  - [ ] G10.2 Blender kit support for part-joined actor GLBs; City pedestrians and birds
+- [ ] G8. Ambient life engine and City actors
+  - [ ] G8.1 `ambient` schema, actor path planner (sidewalk, lane, sky), instanced part animation, reduced-motion static poses (tests)
+  - [ ] G8.2 Blender kit support for part-joined actor GLBs; City pedestrians and birds
   - _Requirements: R5_
-- [ ] G11. Haunted actors and distinctness
-  - [ ] G11.1 Zombies (shamble, lanes and graveyard lots) and bats (erratic flap), each with its own models and behaviours
-  - [ ] G11.2 Distinctness test: no shared actor files or behaviour tables (the planet land mask is exempt)
+- [ ] G9. Haunted actors and distinctness
+  - [ ] G9.1 Zombies (shamble, lanes and graveyard lots) and bats (erratic flap), each with its own models and behaviours
+  - [ ] G9.2 Distinctness test: no shared actor files or behaviour tables (the planet land mask is exempt)
   - _Requirements: R5.2_
-- [ ] G12. Skill, template, validator and workflow
-  - [ ] G12.1 Skill, template and `create-world` workflow require `globe`, `sky`, `ambient` and `actor:*` entries with vivid imagery
-  - [ ] G12.2 `validate-worlds` accepts and checks `actor:` keys and the new blocks; add Aqua's fish and plankton as planned entries
+- [ ] G10. Skill, template, validator and workflow
+  - [ ] G10.1 Skill, template and `create-world` workflow require `globe`, `sky`, `ambient` and `actor:*` entries with vivid imagery
+  - [ ] G10.2 `validate-worlds` accepts and checks `actor:` keys and the new blocks; add Aqua's fish and plankton as planned entries
   - _Requirements: R8_
-- [ ] G13. Previews, docs and full verification
-  - [ ] G13.1 New card previews, progress doc and specs, performance tuning
-  - [ ] G13.2 Format, validate, build, audit, visual review, full Playwright; 1440x900 screenshots of the world, the World map and the sky in both worlds
+- [ ] G11. Previews, docs and full verification
+  - [ ] G11.1 New card previews, progress doc and specs, performance tuning
+  - [ ] G11.2 Format, validate, build, audit, visual review, full Playwright; 1440x900 screenshots of the world, the World map and the sky in both worlds

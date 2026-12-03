@@ -36,7 +36,7 @@ function InstancedPart({ part, matrices }: { part: Part; matrices: Matrix4[] }):
 }
 
 /** Every placement of one prop model, one instanced draw call per mesh of the model (three at most). */
-function PropInstances({
+export function PropInstances({
   url,
   spots,
   ground,

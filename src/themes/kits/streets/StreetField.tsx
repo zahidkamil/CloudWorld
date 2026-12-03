@@ -21,7 +21,7 @@ interface BoxesProps {
 }
 
 /** One draw call for every strip of one kind across the whole world. */
-function InstancedBoxes({
+export function InstancedBoxes({
   items,
   y,
   height,

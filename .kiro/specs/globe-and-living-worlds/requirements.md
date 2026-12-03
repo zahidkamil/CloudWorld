@@ -63,6 +63,14 @@ stay in one view, and the globe is a location map you open and close.
 1. The `create-cloudworld-world` skill, template, workflow and validator require a `globe` palette, a `sky`, an `ambient`
    block with `actor:*` entries (walker, flyer, swimmer) and the existing vivid imagery rules.
 
+### R9 Ambient terrain
+
+1. The ground between districts is never bare. Each world fills it with its own fabric from `library.json` (`fill`): City blocks, palms,
+   parking and a skyline; Haunted graveyards, cypress, a ruined chapel and a distant castle.
+2. Fill is deterministic from the layout, decorative, never selectable, and never overlaps a district or a landmark.
+3. Fill models are original per world (no file shared), instanced, and stay inside the draw-call cap.
+4. The City ground colour reads as an urban slab, not desert.
+
 ## Non-goals
 
 - Bending the diorama onto the sphere. Dioramas stay flat; the camera dives to the place.

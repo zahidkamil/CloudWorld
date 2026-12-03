@@ -71,6 +71,27 @@ const propSchema = z.object({
   scale: z.number().positive().max(4),
 });
 
+/**
+ * Ambient terrain: how a world fills the empty ground between districts so no slab looks bare. Decorative only: fill is
+ * never selectable, never overlaps a district, and is placed deterministically from the layout (see themes/kits/fill).
+ */
+const fillItemSchema = z.object({
+  file: modelFile,
+  /** `edge` hugs the slab border (skylines, forests), `open` is the inner ground, `any` may use both. */
+  zone: z.enum(['edge', 'open', 'any']),
+  /** Relative chance of being picked among the items of the same zone. */
+  weight: z.number().positive().max(20),
+  scale: z.number().positive().max(4),
+});
+
+const fillSchema = z.object({
+  /** Boulevards, lanes or cobbled paths that link the districts of an island. */
+  path: z.object({ color: hex, width: z.number().min(0.3).max(2.5) }).optional(),
+  /** Share of free ground cells that receive an item, 0 to 1. */
+  density: z.object({ edge: z.number().min(0).max(1), open: z.number().min(0).max(1) }),
+  items: z.array(fillItemSchema).min(1).max(16),
+});
+
 export const worldLibrarySchema = z.object({
   version: z.literal(1),
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -100,6 +121,7 @@ export const worldLibrarySchema = z.object({
   }),
   models: z.record(z.string(), modelSchema),
   props: z.array(propSchema).max(12).optional(),
+  fill: fillSchema.optional(),
   preview: z.string().optional(),
 });
 
@@ -109,6 +131,8 @@ export type LibraryScene = z.infer<typeof sceneSchema>;
 export type LibraryGlobe = z.infer<typeof globeSchema>;
 export type LibraryStreets = z.infer<typeof streetsSchema>;
 export type LibraryProp = z.infer<typeof propSchema>;
+export type LibraryFill = z.infer<typeof fillSchema>;
+export type LibraryFillItem = z.infer<typeof fillItemSchema>;
 
 export type SizeTier = 'tiny' | 'small' | 'large' | 'huge';
 

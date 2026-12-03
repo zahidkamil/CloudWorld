@@ -3,6 +3,16 @@
   "id": "haunted-world",
   "name": "Haunted World",
   "referenceImages": ["docs/images/Haunted-Theme.jpeg"],
+  "globe": {
+    "space": "#0a0b24",
+    "ocean": "#302852",
+    "land": "#7b6595",
+    "coast": "#ff7a3d",
+    "ice": "#a9b7db",
+    "atmosphere": "#6753aa",
+    "stars": "#e3e8ff",
+    "spin": 0.16
+  },
   "palette": {
     "sky": "#141a3a",
     "ground": "#7a7596",
@@ -324,15 +334,65 @@
       "scale": 0.55
     }
   ],
-  "preview": "preview.webp",
-  "globe": {
-    "space": "#0a0b24",
-    "ocean": "#302852",
-    "land": "#7b6595",
-    "coast": "#ff7a3d",
-    "ice": "#a9b7db",
-    "atmosphere": "#6753aa",
-    "stars": "#e3e8ff",
-    "spin": 0.16
-  }
+  "fill": {
+    "path": {
+      "color": "#4a4560",
+      "width": 1.0
+    },
+    "density": {
+      "edge": 0.95,
+      "open": 0.66
+    },
+    "items": [
+      {
+        "file": "models/fill-graveyard.glb",
+        "zone": "open",
+        "weight": 3,
+        "scale": 0.4
+      },
+      {
+        "file": "models/fill-mausoleum.glb",
+        "zone": "open",
+        "weight": 2,
+        "scale": 0.38
+      },
+      {
+        "file": "models/fill-dead-grove.glb",
+        "zone": "open",
+        "weight": 2,
+        "scale": 0.4
+      },
+      {
+        "file": "models/fill-chapel.glb",
+        "zone": "open",
+        "weight": 1,
+        "scale": 0.38
+      },
+      {
+        "file": "models/fill-pumpkin-cart.glb",
+        "zone": "open",
+        "weight": 1,
+        "scale": 0.4
+      },
+      {
+        "file": "models/fill-cypress.glb",
+        "zone": "any",
+        "weight": 3,
+        "scale": 0.4
+      },
+      {
+        "file": "models/fill-thorn-hedge.glb",
+        "zone": "edge",
+        "weight": 2,
+        "scale": 0.4
+      },
+      {
+        "file": "models/fill-castle-ridge.glb",
+        "zone": "edge",
+        "weight": 1,
+        "scale": 0.45
+      }
+    ]
+  },
+  "preview": "preview.webp"
 }

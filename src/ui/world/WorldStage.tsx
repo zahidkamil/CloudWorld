@@ -4,6 +4,7 @@ import { useSelection } from '@/app/selection';
 import { useSession } from '@/app/store';
 import { computeHighlights, NO_HIGHLIGHTS } from '@/engine/graph/highlight';
 import { layoutGraph } from '@/engine/layout/layout';
+import { assignFill, planFill } from '@/themes/kits/fill/fillPlan';
 import type { ScenePalette } from '@/engine/render/palette';
 import { WorldCanvas } from '@/engine/render/WorldCanvas';
 import { WorldScene } from '@/engine/render/WorldScene';
@@ -90,6 +91,12 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
 
   // The layout depends on the graph only, never on the theme (themes must not change the infrastructure).
   const layout = useMemo(() => layoutGraph(graph ?? { resources: [], regions: [] }), [graph]);
+  const fillCount = useMemo(() => {
+    const fill = activeLibrary?.fill;
+    return fill
+      ? assignFill(planFill(layout, fill.path?.width).spots, fill).reduce((n, a) => n + a.spots.length, 0)
+      : 0;
+  }, [activeLibrary?.fill, layout]);
   const highlights = useMemo(
     () => (graph ? computeHighlights(graph, selectedId, hoveredId, selectedType) : NO_HIGHLIGHTS),
     [graph, selectedId, hoveredId, selectedType],
@@ -123,6 +130,7 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
         'data-highlights': highlightCounts,
         'data-landmarks': String(layout.lots.length),
         'data-islands': String(layout.islands.length),
+        'data-fill-items': String(fillCount),
       }}
     >
       {view === 'orbit' && graph && activeLibrary?.globe ? (

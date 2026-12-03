@@ -787,6 +787,8 @@ def prop_ghost(k):
         k.sphere(C["black"], 0.06, (ex, -0.31, 1.4), segments=6, rings=4)
 
 
+exec(open(os.path.join(REPO, "worlds/haunted-world/blender/fill_models.py")).read())
+
 FACTORIES = {
     "ec2-crooked-cottage.glb": ec2_cottage,
     "ec2-victorian-house.glb": ec2_victorian,
@@ -820,6 +822,14 @@ FACTORIES = {
     "prop-graveyard.glb": prop_graveyard,
     "prop-dead-tree.glb": prop_dead_tree,
     "prop-ghost.glb": prop_ghost,
+    "fill-graveyard.glb": fill_graveyard,
+    "fill-mausoleum.glb": fill_mausoleum,
+    "fill-cypress.glb": fill_cypress,
+    "fill-dead-grove.glb": fill_dead_grove,
+    "fill-chapel.glb": fill_chapel,
+    "fill-pumpkin-cart.glb": fill_pumpkin_cart,
+    "fill-thorn-hedge.glb": fill_thorn_hedge,
+    "fill-castle-ridge.glb": fill_castle_ridge,
 }
 
 LANDMARK = 0.42
@@ -875,6 +885,21 @@ PROPS = [
     {"file": "prop-dead-tree.glb", "placement": "lot", "perDistrict": 1, "scale": 0.55},
 ]
 
+FILL_CFG = {
+    "path": {"color": "#4a4560", "width": 1.0},
+    "density": {"edge": 0.95, "open": 0.66},
+    "items": [
+        {"file": "models/fill-graveyard.glb", "zone": "open", "weight": 3, "scale": 0.4},
+        {"file": "models/fill-mausoleum.glb", "zone": "open", "weight": 2, "scale": 0.38},
+        {"file": "models/fill-dead-grove.glb", "zone": "open", "weight": 2, "scale": 0.4},
+        {"file": "models/fill-chapel.glb", "zone": "open", "weight": 1, "scale": 0.38},
+        {"file": "models/fill-pumpkin-cart.glb", "zone": "open", "weight": 1, "scale": 0.4},
+        {"file": "models/fill-cypress.glb", "zone": "any", "weight": 3, "scale": 0.4},
+        {"file": "models/fill-thorn-hedge.glb", "zone": "edge", "weight": 2, "scale": 0.4},
+        {"file": "models/fill-castle-ridge.glb", "zone": "edge", "weight": 1, "scale": 0.45},
+    ],
+}
+
 kit = Kit(OUT, glow="#ff8a1f", neon="#3fe0cc", glow_strength=1.15, neon_strength=1.1)
 info = {i["file"]: i for i in kit.build_all(FACTORIES)}
 
@@ -903,6 +928,7 @@ library = {
         {"file": "models/" + p["file"], "placement": p["placement"], "perDistrict": p["perDistrict"], "scale": p["scale"]}
         for p in PROPS
     ],
+    "fill": FILL_CFG,
     "preview": "preview.webp",
 }
 with open(os.path.join(REPO, "public/worlds", WORLD, "library.json"), "w") as fh:

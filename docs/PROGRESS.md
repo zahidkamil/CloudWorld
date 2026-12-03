@@ -23,18 +23,19 @@ Source of truth for task status. Detailed subtasks live in `.kiro/specs/*/tasks.
 Spec: `.kiro/specs/globe-and-living-worlds/`. Planet view from space, one AZ at a time, connections between AZs and regions, a sky and
 ambient life per world, constant-size labels, Attack Path removed from the UI. Each task ends in a visible result and waits for approval.
 
-| #   | Task                                               | Status                      |
-| --- | -------------------------------------------------- | --------------------------- |
-| G1  | Larger labels at a constant screen size            | ✅ Done (awaiting approval) |
-| G2  | Remove Attack Path from the UI                     | ✅ Done (awaiting approval) |
-| G3  | Geography, land mask and globe maths (pure)        | ✅ Done (awaiting approval) |
-| G4  | World map: planet scene, per-world `globe` palette | ✅ Done (awaiting approval) |
-| G5  | Connections between AZs and Regions                | —                           |
-| G9  | Sky for every world                                | —                           |
-| G10 | Ambient life engine and City actors                | —                           |
-| G11 | Haunted actors and distinctness                    | —                           |
-| G12 | Skill, template, validator and workflow            | —                           |
-| G13 | Previews, docs and full verification               | —                           |
+| #   | Task                                                     | Status                      |
+| --- | -------------------------------------------------------- | --------------------------- |
+| G1  | Larger labels at a constant screen size                  | ✅ Done (awaiting approval) |
+| G2  | Remove Attack Path from the UI                           | ✅ Done (awaiting approval) |
+| G3  | Geography, land mask and globe maths (pure)              | ✅ Done (awaiting approval) |
+| G4  | World map: planet scene, per-world `globe` palette       | ✅ Done (awaiting approval) |
+| G5  | Ambient terrain and world fabric (fill the empty ground) | ✅ Done (awaiting approval) |
+| G6  | Connections between AZs and Regions                      | —                           |
+| G7  | Sky for every world                                      | —                           |
+| G8  | Ambient life engine and City actors                      | —                           |
+| G9  | Haunted actors and distinctness                          | —                           |
+| G10 | Skill, template, validator and workflow                  | —                           |
+| G11 | Previews, docs and full verification                     | —                           |
 
 Decisions: all Regions and AZs stay in one flat view (no one-AZ-at-a-time navigation); the globe is a World map toggle; one fixed sky per world (no required light/dark modes, `nightScene` stays optional); one shared land-mask planet shape with
 per-world palettes; actors are procedural instanced parts, with the engine shared and models owned by each world; Attack Path is hidden,

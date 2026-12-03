@@ -68,3 +68,17 @@ large and xlarge are large, 2xlarge and up (or metal) are huge.
 - `prop:ghost` | model: `prop-ghost.glb` | built | A small teal ghost with dark eyes and a trailing wispy tail, floating along the sidewalk. Inspired by the ghost wisps of the reference image and Casper.
 - `prop:graveyard` | model: `prop-graveyard.glb` | built | A little family graveyard behind a spiked iron fence: seven leaning tombstones, candles and two teal ghost wisps rising. Fills an empty lot. Inspired by the graveyard of Disney's Haunted Mansion.
 - `prop:dead-tree` | model: `prop-dead-tree.glb` | built | A bare twisted tree with orange fairy lights on its branches and a teal ghost drifting at its roots. Fills an empty lot. Inspired by the Tree of the Dead in Sleepy Hollow.
+
+## Ambient terrain (decoration only, never resources)
+
+These fill the open ground between districts so no slab looks bare. They are chosen by the `fill` block in `library.json`:
+`open` for the inner ground, `edge` for the slab border, and `any` for both.
+
+- `fill:graveyard` | model: `fill-graveyard.glb` | built | A family graveyard: seven leaning headstones of different heights, a pale Celtic cross, a spiked iron fence, melting candles and two teal wisps rising from the grass. Inspired by the graveyard of Disney's Haunted Mansion and the headstones of Corpse Bride.
+- `fill:mausoleum` | model: `fill-mausoleum.glb` | built | A moss-stained mausoleum: four stone columns, a slate gabled roof, a glowing door with teal runes above it, candle urns either side and moss creeping over one corner. Inspired by the crypts of Bram Stoker's Dracula (1992) and Crimson Peak.
+- `fill:cypress` | model: `fill-cypress.glb` | built | A stand of five dark cypress of different heights around a mossy clearing, with a lantern burning among the trunks and one pale wisp drifting above. Inspired by the cypress avenue of Rebecca's Manderley and the moonlit forests of Sleepy Hollow.
+- `fill:dead-grove` | model: `fill-dead-grove.glb` | built | Two twisted dead trees strung with orange fairy lights, with a teal ghost drifting between them on bare earth. Inspired by the Tree of the Dead in Sleepy Hollow and the twisted trees of The Nightmare Before Christmas.
+- `fill:chapel` | model: `fill-chapel.glb` | built | A ruined chapel: a broken back wall with one glowing pointed window, fallen stone, a buttress, two candles and a teal rune circle on the cobbles. Inspired by the ruined abbey of Hammer's Dracula films and the broken cathedrals of Bloodborne.
+- `fill:pumpkin-cart` | model: `fill-pumpkin-cart.glb` | built | A farmer's wagon heaped with pumpkins, two of them carved and glowing, beside a hanging orange lantern on an iron post. Inspired by the pumpkin cart of the reference image and the harvest wagons of The Nightmare Before Christmas.
+- `fill:thorn-hedge` | model: `fill-thorn-hedge.glb` | built | A thorn hedge curving round a stone urn of orange fire: black-green bushes with iron-sharp thorns and tiny glowing teal roses. Inspired by the briar hedge of Sleeping Beauty's Maleficent castle and the garden of Crimson Peak.
+- `fill:castle-ridge` | model: `fill-castle-ridge.glb` | built | A distant castle for the slab edge: a jagged rock crag, a crenellated keep, three witch-hat towers, a slate spire and a few lit windows. Inspired by Castle Dracula on its crag in Bram Stoker's Dracula (1992) and Nosferatu.

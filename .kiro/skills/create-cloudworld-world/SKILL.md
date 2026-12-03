@@ -58,6 +58,9 @@ run the full test suite. You can also follow the same steps by hand with `/creat
    - Add the four EC2 size tiers `aws_instance.tiny|small|large|huge`. The renderer picks one from
      `instance_type`, so a `t3.micro` and an `m5.2xlarge` look clearly different (for example a walk-up versus a
      supertall, or a cottage versus a castle).
+   - Add 6 to 8 `fill:*` entries for **ambient terrain**: the models that fill the empty ground between districts so no slab looks
+     bare (City: dingbats, offices, warehouses, parking, palm groves, a skyline; Haunted: graveyards, mausoleums, cypress, ruins, a
+     castle ridge). Include at least one `edge` silhouette and several `open` items. They are decoration and never resources.
    - Add 3 to 5 `prop:*` entries for street life (vehicles on the lanes, carts or pumpkins on the sidewalks,
      shops or graveyards on empty lots). Props are decoration and never stand for resources.
    - **Every look is vivid, concrete imagery (40+ characters; the validator enforces it).** Imagine the place
@@ -110,6 +113,9 @@ run the full test suite. You can also follow the same steps by hand with `/creat
    - `streets`: road, sidewalk, optional lane marking and crosswalk, lamp post and glow, `lightPools` for dark
      worlds, optional street-tree colours. Every district gets a ring road with these colours.
    - `props`: `[{ file, placement: road|sidewalk|lot, perDistrict, scale }]`, placed deterministically.
+   - `fill`: `{ path: { color, width }, density: { edge, open }, items: [{ file, zone: edge|open|any, weight, scale }] }`. Ambient terrain:
+     paths link the districts of each island and items are scattered on the free ground (never on a district). Keep each item's footprint
+     under about 2.4 world units after scaling (the cell size), and check the draw-call count stays under 600.
    - camera and lighting settings from `world.md`. Keep values in sync with the doc.
      Run `npx prettier --write public/worlds/<id>/library.json` after every rebuild so `npm run format:check` passes.
 8. **Register the world** in `src/themes/worlds.ts` (`ALL_WORLDS`: name, tagline, blurb, accent colour, `available: true`). Its card shows
@@ -134,7 +140,7 @@ run the full test suite. You can also follow the same steps by hand with `/creat
 
 - [ ] `reference_images` lists real files in `docs/images/`, or `brief:` describes the look
 - [ ] 4 `structure:*` and 12 `family:*` entries present
-- [ ] Key services, the four EC2 size tiers and 3 to 5 props described with vivid imagery
+- [ ] Key services, the four EC2 size tiers, 3 to 5 props and 6 to 8 `fill:*` ambient terrain models described with vivid imagery
 - [ ] `world.md` has a Cinematic and visual inspiration section; most looks say `Inspired by ...`
 - [ ] No model file shared with another world
 - [ ] `npm run validate:worlds` passes

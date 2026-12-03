@@ -7,6 +7,7 @@ interface WorldLibrary {
   id: string;
   models: Record<string, { file: string }>;
   props?: { file: string }[];
+  fill?: { path?: { color: string }; items: { file: string; zone: string }[] };
   scene?: { background: string; ground: string };
   streets?: { road: string };
 }
@@ -23,6 +24,7 @@ function files(library: WorldLibrary): string[] {
     ...new Set([
       ...Object.values(library.models).map((m) => m.file),
       ...(library.props ?? []).map((p) => p.file),
+      ...(library.fill?.items ?? []).map((i) => i.file),
     ]),
   ];
 }
@@ -43,6 +45,10 @@ describe('built worlds are distinct', () => {
       expect(library.scene).toBeDefined();
       expect(library.streets).toBeDefined();
       expect(library.props?.length ?? 0).toBeGreaterThanOrEqual(3);
+      const zones = new Set(library.fill?.items.map((i) => i.zone));
+      expect(library.fill?.items.length ?? 0, `${library.id} fill items`).toBeGreaterThanOrEqual(3);
+      expect(zones.has('edge') || zones.has('any'), `${library.id} fills the slab edge`).toBe(true);
+      expect(zones.has('open') || zones.has('any'), `${library.id} fills the open ground`).toBe(true);
     }
   });
 
@@ -60,5 +66,6 @@ describe('built worlds are distinct', () => {
     expect(a.scene?.background).not.toBe(b.scene?.background);
     expect(a.scene?.ground).not.toBe(b.scene?.ground);
     expect(a.streets?.road).not.toBe(b.streets?.road);
+    expect(a.fill?.path?.color).not.toBe(b.fill?.path?.color);
   });
 });

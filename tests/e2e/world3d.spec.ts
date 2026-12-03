@@ -60,6 +60,8 @@ test.describe('3D world from the graph', () => {
     await enterWorld(page, 'Modern City');
     const canvas = await ready(page, true);
     await expect(canvas).toHaveAttribute('data-islands', '3');
+    // The empty ground is filled with ambient terrain, never left bare.
+    expect(Number(await canvas.getAttribute('data-fill-items'))).toBeGreaterThan(50);
     // Shared geometry keeps the number of draw calls modest for the sample.
     expect(Number(await canvas.getAttribute('data-draw-calls'))).toBeLessThan(600);
     await expect(page.getByText('us-east-1', { exact: true }).first()).toBeVisible();
