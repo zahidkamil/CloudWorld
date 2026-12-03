@@ -114,6 +114,8 @@ test.describe('3D world from the graph', () => {
   });
 
   test('a resource label keeps the same on-screen size from near and far', async ({ page }) => {
+    // Software WebGL can make the repeated zoom-and-settle sequence approach the default 60 s CI timeout.
+    test.slow();
     await enterWorld(page, 'Modern City');
     const canvas = await ready(page);
     const cameraDistance = async () => Number((await canvas.getAttribute('data-camera-distance')) ?? 0);
