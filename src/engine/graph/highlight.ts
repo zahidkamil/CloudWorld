@@ -44,7 +44,10 @@ export function computeHighlights(
   for (const r of graph.resources) states.set(r.id, 'dim');
   const links: HighlightLink[] = [];
 
-  for (const peer of rel.peers.flatMap((p) => p.others)) states.set(peer.id, 'peer');
+  for (const peer of rel.peers.flatMap((p) => p.others)) {
+    states.set(peer.id, 'peer');
+    links.push({ from: selected.id, to: peer.id, kind: 'peer' });
+  }
   for (const relation of [...rel.dependsOn, ...rel.usedBy]) {
     states.set(relation.resource.id, 'dependency');
     links.push({ from: selected.id, to: relation.resource.id, kind: 'dependency' });
@@ -53,14 +56,11 @@ export function computeHighlights(
   if (hoveredId && hoveredId !== selected.id && states.has(hoveredId)) {
     if (states.get(hoveredId) === 'dim') states.set(hoveredId, 'hover');
   }
-  const seen = new Set<string>();
-  return {
-    states,
-    links: links.filter((l) => {
-      const key = `${l.from}>${l.to}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    }),
-  };
+  // A direct dependency wins over a shared peer relationship to the same resource.
+  const byTarget = new Map<string, HighlightLink>();
+  for (const link of links) {
+    const previous = byTarget.get(link.to);
+    if (!previous || link.kind === 'dependency') byTarget.set(link.to, link);
+  }
+  return { states, links: [...byTarget.values()] };
 }

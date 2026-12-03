@@ -3,7 +3,7 @@ import type { ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, type ReactElement } from 'react';
 import type { Color, Material, Mesh, Object3D } from 'three';
 import type { HighlightState } from '@/engine/graph/highlight';
-import { DIM_OPACITY, HIGHLIGHT_COLOR } from './materials';
+import { DIM_OPACITY } from './materials';
 
 const MAX_CLICK_DRAG = 4;
 
@@ -62,22 +62,18 @@ function cloneWithMaterials(source: Object3D): { scene: Object3D; materials: Mat
 
 function applyState(materials: MaterialSnapshot[], state: HighlightState) {
   const dim = state === 'dim';
-  const bright =
-    state === 'primary' ||
-    state === 'type' ||
-    state === 'dependency' ||
-    state === 'peer' ||
-    state === 'hover';
   for (const item of materials) {
     const material = item.material;
     material.transparent = dim || item.transparent;
     material.opacity = dim ? item.opacity * DIM_OPACITY : item.opacity;
-    if (item.emissive) {
-      material.emissive?.copy(item.emissive);
-      material.emissiveIntensity = (item.emissiveIntensity ?? 0) + (bright ? 0.2 : 0);
-    } else if (bright && material.emissive) {
-      material.emissive.set(HIGHLIGHT_COLOR[state]);
-      material.emissiveIntensity = state === 'primary' ? 0.32 : 0.16;
+    material.depthWrite = !dim;
+    if (item.emissive && material.emissive) {
+      // Preserve the model's authored colours. Relationship identity comes from rings and lines, not a cyan/gold
+      // body wash that hides the structure of the Blender model.
+      material.emissive.copy(item.emissive);
+      material.emissiveIntensity = dim
+        ? (item.emissiveIntensity ?? 0) * DIM_OPACITY
+        : (item.emissiveIntensity ?? 0);
     }
     material.needsUpdate = true;
   }

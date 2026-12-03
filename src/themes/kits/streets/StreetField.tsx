@@ -18,6 +18,7 @@ interface BoxesProps {
   color: string;
   emissive?: string;
   roughness?: number;
+  opacity?: number;
 }
 
 /** One draw call for every strip of one kind across the whole world. */
@@ -28,6 +29,7 @@ export function InstancedBoxes({
   color,
   emissive,
   roughness = 0.9,
+  opacity = 1,
 }: BoxesProps): ReactElement | null {
   const ref = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -50,6 +52,9 @@ export function InstancedBoxes({
       <meshStandardMaterial
         color={color}
         roughness={roughness}
+        transparent={opacity < 1}
+        opacity={opacity}
+        depthWrite={opacity >= 0.99}
         {...(emissive ? { emissive, emissiveIntensity: 0.6 } : {})}
       />
     </instancedMesh>
@@ -95,13 +100,14 @@ function InstancedSpots({ spots, base, lift, children, castShadow, scale }: Spot
 interface StreetFieldProps {
   districts: LayoutDistrict[];
   streets: LibraryStreets;
+  opacity?: number;
 }
 
 /**
  * Ring roads, sidewalks, lane paint, crosswalks, lamps, light pools and street trees for every district,
  * coloured by the world library. About a dozen draw calls for the whole world.
  */
-export function StreetField({ districts, streets }: StreetFieldProps): ReactElement {
+export function StreetField({ districts, streets, opacity = 1 }: StreetFieldProps): ReactElement {
   const plan = useMemo(() => planStreets(districts), [districts]);
   const treeScale = useMemo(() => {
     const scales = plan.trees.map(
@@ -113,8 +119,14 @@ export function StreetField({ districts, streets }: StreetFieldProps): ReactElem
   const poolGeometry = useMemo(() => new CircleGeometry(0.75, 20).rotateX(-Math.PI / 2), []);
   return (
     <group>
-      <InstancedBoxes items={plan.sidewalks} y={SIDEWALK_TOP} height={0.06} color={streets.sidewalk} />
-      <InstancedBoxes items={plan.roads} y={ROAD_TOP} height={0.04} color={streets.road} />
+      <InstancedBoxes
+        items={plan.sidewalks}
+        y={SIDEWALK_TOP}
+        height={0.06}
+        color={streets.sidewalk}
+        opacity={opacity}
+      />
+      <InstancedBoxes items={plan.roads} y={ROAD_TOP} height={0.04} color={streets.road} opacity={opacity} />
       {streets.marking && (
         <InstancedBoxes
           items={plan.markings}
@@ -122,6 +134,7 @@ export function StreetField({ districts, streets }: StreetFieldProps): ReactElem
           height={0.01}
           color={streets.marking}
           roughness={0.7}
+          opacity={opacity}
         />
       )}
       {streets.crosswalk && (
@@ -131,12 +144,21 @@ export function StreetField({ districts, streets }: StreetFieldProps): ReactElem
           height={0.01}
           color={streets.crosswalk}
           roughness={0.7}
+          opacity={opacity}
         />
       )}
       <InstancedSpots spots={plan.lamps} base={base} lift={0.65} castShadow>
         {[
           <cylinderGeometry key="g" args={[0.035, 0.055, 1.3, 6]} />,
-          <meshStandardMaterial key="m" color={streets.lampPost} roughness={0.55} metalness={0.35} />,
+          <meshStandardMaterial
+            key="m"
+            color={streets.lampPost}
+            roughness={0.55}
+            metalness={0.35}
+            transparent={opacity < 1}
+            opacity={opacity}
+            depthWrite={opacity >= 0.99}
+          />,
         ]}
       </InstancedSpots>
       <InstancedSpots spots={plan.lamps} base={base} lift={1.38}>
@@ -148,6 +170,9 @@ export function StreetField({ districts, streets }: StreetFieldProps): ReactElem
             emissive={streets.lampGlow}
             emissiveIntensity={1.1}
             toneMapped={false}
+            transparent={opacity < 1}
+            opacity={opacity}
+            depthWrite={opacity >= 0.99}
           />,
         ]}
       </InstancedSpots>
@@ -159,7 +184,7 @@ export function StreetField({ districts, streets }: StreetFieldProps): ReactElem
               key="m"
               color={streets.lampGlow}
               transparent
-              opacity={0.42}
+              opacity={0.42 * opacity}
               blending={AdditiveBlending}
               depthWrite={false}
               toneMapped={false}
@@ -172,13 +197,28 @@ export function StreetField({ districts, streets }: StreetFieldProps): ReactElem
           <InstancedSpots spots={plan.trees} base={base} lift={0.95} castShadow scale={treeScale}>
             {[
               <cylinderGeometry key="g" args={[0.045, 0.08, 1.9, 6]} />,
-              <meshStandardMaterial key="m" color={streets.trunk ?? '#8a6a4a'} roughness={0.9} />,
+              <meshStandardMaterial
+                key="m"
+                color={streets.trunk ?? '#8a6a4a'}
+                roughness={0.9}
+                transparent={opacity < 1}
+                opacity={opacity}
+                depthWrite={opacity >= 0.99}
+              />,
             ]}
           </InstancedSpots>
           <InstancedSpots spots={plan.trees} base={base} lift={1.95} castShadow scale={treeScale}>
             {[
               <coneGeometry key="g" args={[0.62, 0.34, 8]} />,
-              <meshStandardMaterial key="m" color={streets.tree} roughness={0.8} flatShading />,
+              <meshStandardMaterial
+                key="m"
+                color={streets.tree}
+                roughness={0.8}
+                flatShading
+                transparent={opacity < 1}
+                opacity={opacity}
+                depthWrite={opacity >= 0.99}
+              />,
             ]}
           </InstancedSpots>
         </>
@@ -188,13 +228,28 @@ export function StreetField({ districts, streets }: StreetFieldProps): ReactElem
           <InstancedSpots spots={plan.trees} base={base} lift={0.4} castShadow scale={treeScale}>
             {[
               <cylinderGeometry key="g" args={[0.06, 0.1, 0.8, 6]} />,
-              <meshStandardMaterial key="m" color={streets.trunk ?? '#765038'} roughness={0.92} />,
+              <meshStandardMaterial
+                key="m"
+                color={streets.trunk ?? '#765038'}
+                roughness={0.92}
+                transparent={opacity < 1}
+                opacity={opacity}
+                depthWrite={opacity >= 0.99}
+              />,
             ]}
           </InstancedSpots>
           <InstancedSpots spots={plan.trees} base={base} lift={1.05} castShadow scale={treeScale}>
             {[
               <icosahedronGeometry key="g" args={[0.42, 1]} />,
-              <meshStandardMaterial key="m" color={streets.tree} roughness={0.85} flatShading />,
+              <meshStandardMaterial
+                key="m"
+                color={streets.tree}
+                roughness={0.85}
+                flatShading
+                transparent={opacity < 1}
+                opacity={opacity}
+                depthWrite={opacity >= 0.99}
+              />,
             ]}
           </InstancedSpots>
         </>

@@ -44,6 +44,7 @@ test.describe('World map (globe)', () => {
     await expect(canvas).toHaveAttribute('data-view', 'orbit');
     await expect(canvas).toHaveAttribute('data-region-pins', '2');
     await expect(canvas).toHaveAttribute('data-az-pins', '6');
+    await expect.poll(async () => Number(await canvas.getAttribute('data-map-links'))).toBeGreaterThan(0);
     await expect(page.getByText('us-east-1', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('us-west-2', { exact: true }).first()).toBeVisible();
 
@@ -138,6 +139,11 @@ test.describe('3D world from the graph', () => {
     const canvas = await ready(page, true);
     await expect(canvas).toHaveAttribute('data-highlights', '');
     await focusFromPanel(page, 'web-east-0');
+    await expect(canvas).toHaveAttribute('data-focus-mode', 'true');
+    await expect
+      .poll(async () => Number(await canvas.getAttribute('data-connection-links')))
+      .toBeGreaterThan(5);
+    const focusShot = await canvas.screenshot();
     const highlights = await expect
       .poll(async () => (await canvas.getAttribute('data-highlights')) ?? '')
       .toMatch(/primary:1/)
@@ -151,6 +157,9 @@ test.describe('3D world from the graph', () => {
     await page.mouse.click(120, 700);
     await expect(canvas).toHaveAttribute('data-selected', '');
     await expect(canvas).toHaveAttribute('data-highlights', '');
+    await expect(canvas).toHaveAttribute('data-focus-mode', 'false');
+    const normalShot = await canvas.screenshot();
+    expect(focusShot.equals(normalShot), 'focus mode should visibly subdue the unrelated world').toBe(false);
   });
 
   test('switching theme keeps the same landmarks and the same selection', async ({ page }) => {

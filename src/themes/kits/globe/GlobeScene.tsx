@@ -1,15 +1,28 @@
-import { Html, useTexture } from '@react-three/drei';
+import { Html, Line, QuadraticBezierLine, useTexture } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { AdditiveBlending, Color, MathUtils } from 'three';
 import type { Group, Vector3 } from 'three';
 import type { InfrastructureGraph } from '@/engine/graph/types';
-import { azRing, latLonToVector, regionLatLon } from '@/engine/geo';
+import { arcPoints, azRing, latLonToVector, regionLatLon, type LatLon, type Vec3 } from '@/engine/geo';
+import { mapConnections, type MapConnection, type MapPlaceKey } from '@/engine/places';
 import type { WorldLibrary } from '@/themes/library';
 
 const PLANET_RADIUS = 6;
 const CAMERA_DISTANCE = 24;
 const MASK_URL = `${import.meta.env.BASE_URL}globe/land-mask.png`;
+const GLOBAL_POINT: Vec3 = { x: -3.8, y: 4.7, z: 3.2 };
+
+function pointFor(key: MapPlaceKey, graph: InfrastructureGraph): LatLon | Vec3 | null {
+  if (key === 'global') return GLOBAL_POINT;
+  if (key.startsWith('region:')) return regionLatLon(key.slice('region:'.length));
+  const az = key.slice('az:'.length);
+  const region = graph.regions.find((r) => r.azs.includes(az));
+  return region ? (azRing(region.name, region.azs).get(az) ?? null) : null;
+}
+
+const isVec = (value: LatLon | Vec3): value is Vec3 => 'x' in value;
+const asTuple = (v: Vec3): [number, number, number] => [v.x, v.y, v.z];
 
 /** Simple deterministic star placement: no random frame-to-frame twinkling and no shared mutable state. */
 function stars(count = 480): Float32Array {
@@ -84,6 +97,82 @@ function Planet({ library }: { library: WorldLibrary }): ReactElement {
   );
 }
 
+function MapArcs({
+  graph,
+  selectedId,
+}: {
+  graph: InfrastructureGraph;
+  selectedId: string | null;
+}): ReactElement {
+  const links = useMemo(() => mapConnections(graph), [graph]);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const selectedHasArcs = Boolean(selectedId && links.some((l) => l.resourceIds.includes(selectedId)));
+  const render = (link: MapConnection) => {
+    const a = pointFor(link.from, graph);
+    const b = pointFor(link.to, graph);
+    if (!a || !b) return null;
+    const key = `${link.level}:${link.region ?? ''}:${link.from}>${link.to}`;
+    const active = Boolean(selectedId && link.resourceIds.includes(selectedId));
+    const muted = selectedHasArcs && !active;
+    const color = active ? '#ffffff' : link.level === 'world' ? '#ff8a3d' : '#7df9ff';
+    const opacity = active ? 0.96 : muted ? 0.035 : link.level === 'world' ? 0.42 : 0.25;
+    const width = Math.min(1.5 + Math.log2(link.count + 1), 4.2) + (active ? 1.2 : 0);
+    const common = {
+      color,
+      lineWidth: width,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+      onPointerOver: (e: { stopPropagation: () => void }) => {
+        e.stopPropagation();
+        setHovered(key);
+      },
+      onPointerOut: () => setHovered(null),
+    };
+    let midpoint: Vec3;
+    let line: ReactElement;
+    if (isVec(a) || isVec(b)) {
+      const start = isVec(a) ? a : latLonToVector(a, PLANET_RADIUS + 0.22);
+      const end = isVec(b) ? b : latLonToVector(b, PLANET_RADIUS + 0.22);
+      midpoint = {
+        x: (start.x + end.x) / 2,
+        y: Math.max(start.y, end.y) + 1.2,
+        z: (start.z + end.z) / 2 + 0.4,
+      };
+      line = (
+        <QuadraticBezierLine start={asTuple(start)} end={asTuple(end)} mid={asTuple(midpoint)} {...common} />
+      );
+    } else {
+      const points = arcPoints(
+        a,
+        b,
+        PLANET_RADIUS + 0.2,
+        link.level === 'world' ? 36 : 16,
+        link.level === 'world' ? 0.24 : 0.08,
+      );
+      midpoint = points[Math.floor(points.length / 2)]!;
+      line = <Line points={points.map(asTuple)} {...common} />;
+    }
+    return (
+      <group key={key}>
+        {line}
+        {(hovered === key || active) && (
+          <Html
+            position={asTuple(midpoint)}
+            center
+            distanceFactor={10}
+            zIndexRange={[7, 0]}
+            className="globe-link-label"
+          >
+            {link.count} {link.count === 1 ? 'connection' : 'connections'}
+          </Html>
+        )}
+      </group>
+    );
+  };
+  return <group>{links.map(render)}</group>;
+}
+
 function RegionPins({ graph }: { graph: InfrastructureGraph }): ReactElement {
   return (
     <group>
@@ -140,7 +229,7 @@ function RegionPins({ graph }: { graph: InfrastructureGraph }): ReactElement {
         }),
       )}
       {/* Account-wide IAM, Route 53 and other Global resources live on a tiny satellite, not on a continent. */}
-      <group position={[-3.8, 4.7, 3.2]} rotation={[0.2, 0.55, -0.16]}>
+      <group position={asTuple(GLOBAL_POINT)} rotation={[0.2, 0.55, -0.16]}>
         <mesh>
           <boxGeometry args={[0.38, 0.26, 0.26]} />
           <meshStandardMaterial color="#d7deee" metalness={0.65} roughness={0.35} />
@@ -175,9 +264,11 @@ function RegionPins({ graph }: { graph: InfrastructureGraph }): ReactElement {
 export function GlobeScene({
   graph,
   library,
+  selectedId,
 }: {
   graph: InfrastructureGraph;
   library: WorldLibrary;
+  selectedId: string | null;
 }): ReactElement | null {
   const positions = useMemo(() => stars(), []);
   const world = useRef<Group>(null);
@@ -198,6 +289,7 @@ export function GlobeScene({
       </points>
       <group ref={world}>
         <Planet library={library} />
+        <MapArcs graph={graph} selectedId={selectedId} />
         <RegionPins graph={graph} />
       </group>
       <OrbitCamera />

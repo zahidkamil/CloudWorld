@@ -25,7 +25,8 @@ stay in one view, and the globe is a location map you open and close.
 1. In the diorama, links between resources in different AZs or Regions are visible when you select a resource (dependency lines).
 2. The World map shows arcs between Regions, and between AZs inside a Region, for every relationship that crosses them.
 3. A link aggregates every graph edge between two places (count and kinds). Hover lists them.
-4. Selecting a resource lights up its own links on both views.
+4. Selecting a resource lights up its own links on both views. In the world, direct dependencies use restrained cyan solid arcs and ground circles; shared peers use amber dashed arcs and ground circles. Blender models keep their authored colours and structure—no cyan or gold body wash. Unrelated resources and ambient scenery recede without moving or disappearing.
+5. Clearing selection restores the complete world. Reduced motion freezes decorative pulses.
 
 ### R3 Planet
 

@@ -4,7 +4,8 @@ import type { HighlightState } from '@/engine/graph/highlight';
 /** Materials are shared by everything with the same colour and highlight state (R: reuse geometries and materials). */
 const cache = new Map<string, MeshStandardMaterial>();
 
-export const DIM_OPACITY = 0.35;
+/** Unrelated resources recede while dependency focus is active. */
+export const DIM_OPACITY = 0.18;
 
 export interface MaterialLook {
   color: string;
@@ -17,10 +18,10 @@ export interface MaterialLook {
 }
 
 const HIGHLIGHT_GLOW: Record<HighlightState, number> = {
-  primary: 0.38,
+  primary: 0,
   type: 0.32,
-  dependency: 0.42,
-  peer: 0.24,
+  dependency: 0,
+  peer: 0,
   hover: 0.22,
   dim: 0,
   none: 0,

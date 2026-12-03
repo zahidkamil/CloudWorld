@@ -30,7 +30,7 @@ ambient life per world, constant-size labels, Attack Path removed from the UI. E
 | G3  | Geography, land mask and globe maths (pure)              | ✅ Done (awaiting approval) |
 | G4  | World map: planet scene, per-world `globe` palette       | ✅ Done (awaiting approval) |
 | G5  | Ambient terrain and world fabric (fill the empty ground) | ✅ Done (awaiting approval) |
-| G6  | Connections between AZs and Regions                      | —                           |
+| G6  | Cinematic connection focus and World-map arcs            | ✅ Done (awaiting approval) |
 | G7  | Sky for every world                                      | —                           |
 | G8  | Ambient life engine and City actors                      | —                           |
 | G9  | Haunted actors and distinctness                          | —                           |
@@ -56,6 +56,17 @@ Start menu (World, Settings), world select, mission picker, saved defaults, lock
 rule (open sensitive ports) are done. Attack paths across resources, more rules, and 3D finding markers stay in Task 9.
 Hooks added: visual review (Playwright MCP), Blender model review (Blender MCP), GLB validation on save. The `create-world` workflow now takes
 a plain description and deduces the world name.
+
+## G6 summary
+
+- Selecting a service now enters cinematic focus mode without recolouring the Blender models: the selection keeps its authored details
+  inside the gold selection ring; direct dependencies use restrained cyan solid arcs and pulsing ground circles; shared peers use amber
+  dashed arcs and ground circles. Unrelated resources drop to 18% opacity, while islands, paths, streets, props and ambient terrain fade
+  behind the relationship graph.
+- The World map aggregates graph edges and shared groups into Region/Global and AZ arcs. A selected resource's arcs turn white and
+  unrelated arcs nearly disappear; a label shows the aggregated connection count. The map remains a location view, and every Region
+  and AZ still appears together in the default world.
+- No graph or layout changes. Reduced motion freezes pulses. Clearing selection restores the whole world.
 
 ## Tasks 5 and 6 summary
 

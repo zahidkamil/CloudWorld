@@ -1,5 +1,5 @@
 import { useGLTF } from '@react-three/drei';
-import { Suspense, useLayoutEffect, useMemo, useRef, type ReactElement } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactElement } from 'react';
 import { Matrix4, Object3D, type BufferGeometry, type InstancedMesh, type Material, type Mesh } from 'three';
 import { DRACO_PATH } from '@/engine/render/GltfLandmark';
 import type { LayoutDistrict, LayoutLot } from '@/engine/layout/types';
@@ -15,7 +15,15 @@ interface Part {
   matrix: Matrix4;
 }
 
-function InstancedPart({ part, matrices }: { part: Part; matrices: Matrix4[] }): ReactElement {
+function InstancedPart({
+  part,
+  matrices,
+  castShadow,
+}: {
+  part: Part;
+  matrices: Matrix4[];
+  castShadow: boolean;
+}): ReactElement {
   const ref = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const mesh = ref.current;
@@ -29,7 +37,7 @@ function InstancedPart({ part, matrices }: { part: Part; matrices: Matrix4[] }):
     <instancedMesh
       ref={ref}
       args={[part.geometry, part.material, matrices.length]}
-      castShadow
+      castShadow={castShadow}
       receiveShadow
     />
   );
@@ -41,11 +49,13 @@ export function PropInstances({
   spots,
   ground,
   scale,
+  opacity = 1,
 }: {
   url: string;
   spots: Spot[];
   ground: number;
   scale: number;
+  opacity?: number;
 }) {
   const { scene } = useGLTF(url, DRACO_PATH);
   const parts = useMemo(() => {
@@ -53,11 +63,33 @@ export function PropInstances({
     const out: Part[] = [];
     scene.traverse((o) => {
       const mesh = o as Mesh;
-      if (mesh.isMesh)
-        out.push({ geometry: mesh.geometry, material: mesh.material, matrix: mesh.matrixWorld.clone() });
+      if (mesh.isMesh) {
+        const originals = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        const faded = originals.map((source) => {
+          const material = source.clone();
+          material.transparent = opacity < 1 || material.transparent;
+          material.opacity *= opacity;
+          material.depthWrite = opacity >= 0.99 && material.depthWrite;
+          return material;
+        });
+        out.push({
+          geometry: mesh.geometry,
+          material: Array.isArray(mesh.material) ? faded : faded[0]!,
+          matrix: mesh.matrixWorld.clone(),
+        });
+      }
     });
     return out;
-  }, [scene]);
+  }, [scene, opacity]);
+  useEffect(
+    () => () => {
+      for (const part of parts) {
+        const materials = Array.isArray(part.material) ? part.material : [part.material];
+        for (const material of materials) material.dispose();
+      }
+    },
+    [parts],
+  );
   const matrices = useMemo(() => {
     const dummy = new Object3D();
     return spots.map((s) => {
@@ -71,13 +103,14 @@ export function PropInstances({
   return (
     <>
       {parts.map((part, i) => (
-        <InstancedPart key={i} part={part} matrices={matrices} />
+        <InstancedPart key={i} part={part} matrices={matrices} castShadow={opacity > 0.5} />
       ))}
     </>
   );
 }
 
 interface PropFieldProps {
+  opacity?: number;
   library: WorldLibrary;
   props: LibraryProp[];
   districts: LayoutDistrict[];
@@ -88,7 +121,7 @@ interface PropFieldProps {
  * Decorative street life from the world library (cabs, food carts, cafés, lanterns...). Props are placed
  * deterministically from the layout, never represent resources, and have no pointer handlers.
  */
-export function PropField({ library, props, districts, lots }: PropFieldProps): ReactElement {
+export function PropField({ library, props, districts, lots, opacity = 1 }: PropFieldProps): ReactElement {
   const spots = useMemo(() => placeProps(districts, lots, props), [districts, lots, props]);
   return (
     <>
@@ -100,6 +133,7 @@ export function PropField({ library, props, districts, lots }: PropFieldProps): 
               spots={spots[i]!}
               ground={GROUND[prop.placement]}
               scale={prop.scale}
+              opacity={opacity}
             />
           </Suspense>
         ) : null,

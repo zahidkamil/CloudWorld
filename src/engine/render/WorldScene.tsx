@@ -15,13 +15,14 @@ import { Decor } from './Decor';
 import { Island } from './Island';
 import { GltfLandmark } from './GltfLandmark';
 import { Landmark, type LandmarkLook } from './Landmark';
+import { RelationshipHalo } from './RelationshipHalo';
 import { ResourceLabel } from './ResourceLabel';
 import { isPriorityLabel, shouldShowResourceLabel } from './resourceLabelVisibility';
 import { landmarkKindOf, LANDMARK_HEIGHT, type LandmarkKind } from './landmarkKind';
 import type { ScenePalette } from './palette';
 
 const PAD_TOP = 0.1;
-const LINK_COLOR = '#5eead4';
+const LINK_COLOR = { dependency: '#5eead4', peer: '#fde68a' } as const;
 
 interface WorldSceneProps {
   graph: InfrastructureGraph | null;
@@ -127,6 +128,10 @@ export function WorldScene({
   const radius = layout.bounds.radius;
   const fog = palette.fog ?? 1;
   const layoutKey = `${layout.lots.length}:${layout.islands.map((i) => i.id).join(',')}`;
+  const focusActive =
+    Boolean(selectedId) || [...highlights.states.values()].some((state) => state === 'type');
+  const sceneryOpacity = focusActive ? 0.12 : 1;
+  const streetOpacity = focusActive ? 0.24 : 1;
 
   return (
     <>
@@ -154,16 +159,25 @@ export function WorldScene({
             districts={layout.districts.filter((d) => d.islandId === island.id)}
             palette={palette}
             accent={islandAccent(island.kind, island.name)}
+            dimmed={focusActive}
           />
-          <Decor island={island} palette={palette} />
+          <Decor island={island} palette={palette} opacity={focusActive ? 0.2 : 1} />
         </group>
       ))}
 
       {/* Street dressing and decorative props come from the world library, so every world brings its own. */}
-      {library?.fill && <FillField library={library} layout={layout} />}
-      {library?.streets && <StreetField districts={layout.districts} streets={library.streets} />}
+      {library?.fill && <FillField library={library} layout={layout} opacity={sceneryOpacity} />}
+      {library?.streets && (
+        <StreetField districts={layout.districts} streets={library.streets} opacity={streetOpacity} />
+      )}
       {library?.props && library.props.length > 0 && (
-        <PropField library={library} props={library.props} districts={layout.districts} lots={layout.lots} />
+        <PropField
+          library={library}
+          props={library.props}
+          districts={layout.districts}
+          lots={layout.lots}
+          opacity={sceneryOpacity}
+        />
       )}
 
       {placed.map((p) => {
@@ -214,6 +228,9 @@ export function WorldScene({
                 onHover={onHover}
               />
             )}
+            {(state === 'dependency' || state === 'peer') && (
+              <RelationshipHalo x={p.x} z={p.z} state={state} reducedMotion={reducedMotion} />
+            )}
             <ResourceLabel
               x={p.x}
               y={topOf(p.id) + 0.85}
@@ -244,17 +261,35 @@ export function WorldScene({
           Math.max(start[1], end[1]) + 1.5 + span * 0.18,
           (a.z + b.z) / 2,
         ];
+        const color = LINK_COLOR[link.kind];
         return (
-          <QuadraticBezierLine
-            key={`${link.from}>${link.to}`}
-            start={start}
-            end={end}
-            mid={mid}
-            color={LINK_COLOR}
-            lineWidth={2.4}
-            transparent
-            opacity={0.9}
-          />
+          <group key={`${link.kind}:${link.from}>${link.to}`}>
+            {/* Wide, faint under-stroke reads as bloom without a post-processing pass. */}
+            <QuadraticBezierLine
+              start={start}
+              end={end}
+              mid={mid}
+              color={color}
+              lineWidth={link.kind === 'dependency' ? 8 : 6}
+              transparent
+              opacity={link.kind === 'dependency' ? 0.2 : 0.13}
+              depthWrite={false}
+            />
+            <QuadraticBezierLine
+              start={start}
+              end={end}
+              mid={mid}
+              color={color}
+              lineWidth={link.kind === 'dependency' ? 2.8 : 1.8}
+              transparent
+              opacity={link.kind === 'dependency' ? 1 : 0.78}
+              dashed={link.kind === 'peer'}
+              dashScale={link.kind === 'peer' ? 2 : 1}
+              dashSize={link.kind === 'peer' ? 0.65 : 1}
+              gapSize={link.kind === 'peer' ? 0.42 : 1}
+              depthWrite={false}
+            />
+          </group>
         );
       })}
 

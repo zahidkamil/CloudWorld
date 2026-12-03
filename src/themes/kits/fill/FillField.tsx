@@ -16,9 +16,11 @@ const PATH_TOP = 0.05;
 export function FillField({
   library,
   layout,
+  opacity = 1,
 }: {
   library: WorldLibrary;
   layout: WorldLayout;
+  opacity?: number;
 }): ReactElement | null {
   const fill = library.fill;
   const plan = useMemo(() => planFill(layout, fill?.path?.width), [layout, fill?.path?.width]);
@@ -33,6 +35,7 @@ export function FillField({
           height={0.05}
           color={fill.path.color}
           roughness={0.95}
+          opacity={opacity}
         />
       )}
       {assigned.map(({ item, spots }) => (
@@ -42,6 +45,7 @@ export function FillField({
             spots={spots.map((s) => ({ x: s.x, z: s.z, rot: s.rot }))}
             ground={GROUND}
             scale={item.scale}
+            opacity={opacity}
           />
         </Suspense>
       ))}

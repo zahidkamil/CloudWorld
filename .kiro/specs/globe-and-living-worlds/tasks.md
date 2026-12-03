@@ -27,9 +27,11 @@ Order matters: each task ends in something you can see. After each task: validat
   - [x] G5.4 Haunted fabric: graveyard patches, cypress and dead-tree stands, a ruined chapel, pumpkin carts, thorn hedges and a distant castle ridge
   - [x] G5.5 Validator and skill: `fill:*` entries with vivid "Inspired by" looks, 3+ fill models per world, no file shared between worlds
   - _Requirements: R9_
-- [ ] G6. Connections between AZs and Regions
-  - [ ] G6.1 Pure `placeLinks(graph, layout)` aggregation of cross-AZ and cross-Region edges (tests)
-  - [ ] G6.2 Arcs on the World map (Region to Region, AZ to AZ), hover list, selection highlight; cross-AZ lines in the diorama stay visible for the selected resource
+- [x] G6. Cinematic connection focus and World-map arcs
+  - [x] G6.1 Pure `mapConnections(graph)` aggregation of direct graph edges and shared groups into Region/Global and AZ arcs (tests)
+  - [x] G6.2 World map draws Region, Global-satellite and AZ arcs; selected resource arcs turn white while unrelated arcs recede; hover/selection shows aggregate connection count
+  - [x] G6.3 In the world, selecting a service preserves every Blender model's authored colours and structure; direct dependencies use restrained cyan lines and ground circles, shared peers use amber dashed lines and ground circles; unrelated resources and ambient scenery fade without moving
+  - [x] G6.4 Reduced motion freezes halo pulses; clearing selection restores the complete world; E2E confirms focus mode is visibly different
   - _Requirements: R2_
 - [ ] G7. Sky for every world
   - [ ] G7.1 `sky` schema block and sky dome that fades out when the World map opens; City bright blue with sun and clouds, Haunted dark night with moon and stars

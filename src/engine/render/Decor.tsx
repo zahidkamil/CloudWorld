@@ -39,9 +39,11 @@ function rimProps(island: LayoutIsland): Prop[] {
 export function Decor({
   island,
   palette,
+  opacity = 1,
 }: {
   island: LayoutIsland;
   palette: ScenePalette;
+  opacity?: number;
 }): ReactElement | null {
   const props = useMemo(() => rimProps(island), [island]);
   const crowns = useRef<InstancedMesh>(null);
@@ -81,7 +83,13 @@ export function Decor({
     <group position={[island.x, 0, island.z]}>
       <instancedMesh ref={trunks} args={[undefined, undefined, props.length]} castShadow>
         <cylinderGeometry args={[0.1, 0.14, 0.6, 6]} />
-        <meshStandardMaterial color={palette.decor === 'blossom' ? '#7a4b2a' : '#3b2a2a'} roughness={0.9} />
+        <meshStandardMaterial
+          color={palette.decor === 'blossom' ? '#7a4b2a' : '#3b2a2a'}
+          roughness={0.9}
+          transparent={opacity < 1}
+          opacity={opacity}
+          depthWrite={opacity >= 0.99}
+        />
       </instancedMesh>
       <instancedMesh ref={crowns} args={[undefined, undefined, props.length]} castShadow>
         {palette.decor === 'blossom' ? (
@@ -89,7 +97,12 @@ export function Decor({
         ) : (
           <coneGeometry args={[0.42, 1, 7]} />
         )}
-        <meshStandardMaterial roughness={0.85} />
+        <meshStandardMaterial
+          roughness={0.85}
+          transparent={opacity < 1}
+          opacity={opacity}
+          depthWrite={opacity >= 0.99}
+        />
       </instancedMesh>
     </group>
   );

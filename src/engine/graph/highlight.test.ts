@@ -34,6 +34,9 @@ describe('computeHighlights', () => {
     expect(h.links.length).toBeGreaterThan(0);
     expect(new Set(h.links.map((l) => `${l.from}>${l.to}`)).size).toBe(h.links.length);
     expect(h.links.every((l) => l.from === ec2 && l.to !== ec2)).toBe(true);
+    expect(h.links.some((l) => l.kind === 'dependency')).toBe(true);
+    expect(h.links.some((l) => l.kind === 'peer')).toBe(true);
+    expect(h.links.filter((l) => l.kind === 'peer').length).toBeGreaterThanOrEqual(2);
   });
 
   it('highlights every resource of a type from the legend and dims the rest', () => {

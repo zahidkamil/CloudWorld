@@ -11,6 +11,7 @@ interface IslandProps {
   palette: ScenePalette;
   /** Accent for this island (region colour). */
   accent: string;
+  dimmed?: boolean;
 }
 
 const SLAB_TOP = 0.3;
@@ -18,15 +19,16 @@ const SLAB_DEPTH = 1.5;
 const PAD_HEIGHT = 0.1;
 
 /** A floating slab for a region (or the global hub), with a coloured rim and one pad per district. */
-export function Island({ island, districts, palette, accent }: IslandProps): ReactElement {
+export function Island({ island, districts, palette, accent, dimmed = false }: IslandProps): ReactElement {
   const topColor = useMemo(() => mixHex(palette.ground, accent, 0.08), [palette.ground, accent]);
+  const state = dimmed ? 'dim' : 'none';
   const mats = useMemo(
     () => ({
-      top: materialFor({ color: topColor, roughness: 0.95 }, 'none'),
-      earth: materialFor({ color: palette.earth, roughness: 0.95 }, 'none'),
-      rim: materialFor({ color: accent, emissive: accent, glow: 0.35, roughness: 0.5 }, 'none'),
+      top: materialFor({ color: topColor, roughness: 0.95 }, state),
+      earth: materialFor({ color: palette.earth, roughness: 0.95 }, state),
+      rim: materialFor({ color: accent, emissive: accent, glow: 0.35, roughness: 0.5 }, state),
     }),
-    [topColor, palette.earth, accent],
+    [topColor, palette.earth, accent, state],
   );
 
   return (
@@ -48,7 +50,7 @@ export function Island({ island, districts, palette, accent }: IslandProps): Rea
           <mesh
             key={d.id}
             position={[d.x - island.x, PAD_HEIGHT / 2, d.z - island.z]}
-            material={materialFor({ color: padColor, roughness: 0.9 }, 'none')}
+            material={materialFor({ color: padColor, roughness: 0.9 }, state)}
             receiveShadow
           >
             <boxGeometry args={[d.width - 0.3, PAD_HEIGHT, d.depth - 0.3]} />
@@ -61,7 +63,7 @@ export function Island({ island, districts, palette, accent }: IslandProps): Rea
         position={[-island.width / 2 + 3.2, 1.4, -island.depth / 2 + 0.4]}
         center
         zIndexRange={[5, 0]}
-        className="scene-label scene-label--island"
+        className={`scene-label scene-label--island${dimmed ? ' is-focus-dim' : ''}`}
       >
         {island.name}
       </Html>
@@ -73,7 +75,7 @@ export function Island({ island, districts, palette, accent }: IslandProps): Rea
             position={[d.x - island.x, 0.35, d.z - island.z + d.depth / 2 - 0.35]}
             center
             zIndexRange={[4, 0]}
-            className="scene-label scene-label--district"
+            className={`scene-label scene-label--district${dimmed ? ' is-focus-dim' : ''}`}
           >
             {d.name}
           </Html>

@@ -4,6 +4,7 @@ import { useSelection } from '@/app/selection';
 import { useSession } from '@/app/store';
 import { computeHighlights, NO_HIGHLIGHTS } from '@/engine/graph/highlight';
 import { layoutGraph } from '@/engine/layout/layout';
+import { mapConnections } from '@/engine/places';
 import { assignFill, planFill } from '@/themes/kits/fill/fillPlan';
 import type { ScenePalette } from '@/engine/render/palette';
 import { WorldCanvas } from '@/engine/render/WorldCanvas';
@@ -91,6 +92,7 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
 
   // The layout depends on the graph only, never on the theme (themes must not change the infrastructure).
   const layout = useMemo(() => layoutGraph(graph ?? { resources: [], regions: [] }), [graph]);
+  const mapLinkCount = useMemo(() => (graph ? mapConnections(graph).length : 0), [graph]);
   const fillCount = useMemo(() => {
     const fill = activeLibrary?.fill;
     return fill
@@ -123,6 +125,7 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
         'data-library': libraryStatus,
         'data-view': view,
         'data-region-pins': view === 'orbit' ? String(graph?.regions.length ?? 0) : '0',
+        'data-map-links': view === 'orbit' ? String(mapLinkCount) : '0',
         'data-az-pins':
           view === 'orbit' ? String(graph?.regions.reduce((n, r) => n + r.azs.length, 0) ?? 0) : '0',
         'data-selected': selectedKnown ? (selectedId ?? '') : '',
@@ -131,10 +134,12 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
         'data-landmarks': String(layout.lots.length),
         'data-islands': String(layout.islands.length),
         'data-fill-items': String(fillCount),
+        'data-connection-links': String(highlights.links.length),
+        'data-focus-mode': selectedKnown || selectedType ? 'true' : 'false',
       }}
     >
       {view === 'orbit' && graph && activeLibrary?.globe ? (
-        <GlobeScene graph={graph} library={activeLibrary} />
+        <GlobeScene graph={graph} library={activeLibrary} selectedId={selectedKnown ? selectedId : null} />
       ) : (
         <WorldScene
           graph={graph}
