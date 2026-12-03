@@ -31,11 +31,12 @@ ambient life per world, constant-size labels, Attack Path removed from the UI. E
 | G4  | World map: planet scene, per-world `globe` palette       | ✅ Done (awaiting approval) |
 | G5  | Ambient terrain and world fabric (fill the empty ground) | ✅ Done (awaiting approval) |
 | G6  | Cinematic connection focus and World-map arcs            | ✅ Done (awaiting approval) |
-| G7  | Sky for every world                                      | —                           |
-| G8  | Ambient life engine and City actors                      | —                           |
-| G9  | Haunted actors and distinctness                          | —                           |
-| G10 | Skill, template, validator and workflow                  | —                           |
-| G11 | Previews, docs and full verification                     | —                           |
+| G7  | Selectable-resource identity and visual model legend     | ✅ Done (awaiting approval) |
+| G8  | Sky for every world                                      | —                           |
+| G9  | Ambient life engine and City actors                      | —                           |
+| G10 | Haunted actors and distinctness                          | —                           |
+| G11 | Skill, template, validator and workflow                  | —                           |
+| G12 | Previews, docs and full verification                     | —                           |
 
 Decisions: all Regions and AZs stay in one flat view (no one-AZ-at-a-time navigation); the globe is a World map toggle; one fixed sky per world (no required light/dark modes, `nightScene` stays optional); one shared land-mask planet shape with
 per-world palettes; actors are procedural instanced parts, with the engine shared and models owned by each world; Attack Path is hidden,
@@ -56,6 +57,15 @@ Start menu (World, Settings), world select, mission picker, saved defaults, lock
 rule (open sensitive ports) are done. Attack paths across resources, more rules, and 3D finding markers stay in Task 9.
 Hooks added: visual review (Playwright MCP), Blender model review (Blender MCP), GLB validation on save. The `create-world` workflow now takes
 a plain description and deduces the world name.
+
+## G7 summary
+
+- Every selectable AWS landmark now grows smoothly to 118% on hover and has an automatic neon octagonal plinth baked into its GLB.
+  Files prefixed `fill-`, `prop-` or `actor-` never get the plinth, so scenery remains visually distinct and never enlarges.
+- A left Model legend shows the exact rendered Blender silhouette for every Terraform type in the loaded plan. EC2 shows all size-tier
+  variants used by the plan. Clicking a row highlights every resource of that type.
+- Blender rendered 54 transparent legend thumbnails (144px WebP, about 268 KB total). Built-world validation requires one for every
+  unique resource GLB. The world-card previews were recaptured from the current filled, plinth-marked scenes.
 
 ## G6 summary
 

@@ -6,6 +6,7 @@ import { detectWebGL } from '@/engine/render/webgl';
 import { BUNDLED_SAMPLES } from '@/samples';
 import { BUILT_IN_WORLDS } from '@/themes/worlds';
 import { GraphInspector } from './GraphInspector';
+import { ModelLegend } from './ModelLegend';
 import { usePanelLayout } from './panelLayout';
 import './world-shell.css';
 
@@ -127,6 +128,7 @@ export function WorldShell() {
       <p className="world-hint" aria-hidden="true">
         Drag to orbit · Right-drag to pan · Scroll to zoom · Click a building to inspect it
       </p>
+      {worldView === 'diorama' && <ModelLegend graph={graph} themeId={themeId} />}
       <GraphInspector />
     </div>
   );

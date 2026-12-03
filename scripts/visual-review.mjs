@@ -140,7 +140,8 @@ async function reviewWorld(browser, baseUrl, world) {
   await page.getByRole('button', { name: /All resources/ }).click();
   const box = await canvas.boundingBox();
   const panelBox = await panel.boundingBox();
-  const cx = (box.x + panelBox.x - 14) / 2;
+  const legendBox = await page.getByLabel('AWS model legend').boundingBox();
+  const cx = (legendBox.x + legendBox.width + panelBox.x - 14) / 2;
   const cy = box.y + box.height / 2;
   await page.mouse.move(cx, cy);
   check(

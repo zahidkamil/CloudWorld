@@ -11,6 +11,7 @@ Every world build script (worlds/<id>/blender/build_library.py) uses this kit so
 Conventions (checked by scripts/validate-glb.mjs and the blender-model-review hook):
 - Blender Z is up. The glTF exporter converts to +Y up, so models stand upright in three.js with no extra rotation.
 - 1 unit = 1 metre. Pivot at the base centre (0, 0, 0). Footprint at most about 5.8 x 5.8.
+- Every selectable resource model gets the automatic CloudWorld neon octagonal plinth; `fill-`, `prop-` and `actor-` models do not.
 - At most three materials per model: `paint` (vertex coloured, so one material carries every painted colour),
   `glow` (warm emissive: windows, lanterns) and `neon` (accent emissive: signs, ghost light).
   `paint` colours are shaded when baked: darker at the base and on undersides, a little lighter at the top, and
@@ -229,6 +230,29 @@ class Kit:
         x, y, z = at
         return self.box(color, (width, depth, 0.12), (x, y, z), rot=(math.radians(12), 0, rot_z))
 
+    # ---------- resource signature ----------
+    def resource_plinth(self):
+        """Add the CloudWorld resource signature: a dark base and a thin neon octagonal ring.
+
+        Resource models get this automatically in build_all; fill, prop and actor files do not. It makes selectable AWS
+        landmarks readable at a glance without copying an AWS service icon or adding another material/draw call.
+        """
+        meshes = [o for o in self.collection.objects if o.type == "MESH"]
+        if not meshes:
+            return
+        lo = [1e9, 1e9]
+        hi = [-1e9, -1e9]
+        for obj in meshes:
+            for v in obj.data.vertices:
+                co = obj.matrix_world @ v.co
+                lo[0], lo[1] = min(lo[0], co.x), min(lo[1], co.y)
+                hi[0], hi[1] = max(hi[0], co.x), max(hi[1], co.y)
+        footprint = max(hi[0] - lo[0], hi[1] - lo[1])
+        radius = min(3.0, max(0.62, footprint * 0.53))
+        self.cyl("#252a38", radius, 0.12, (0, 0, -0.12), verts=8, rot=(0, 0, math.pi / 8))
+        self.torus("#ffffff", radius * 0.84, max(0.035, radius * 0.018), (0, 0, 0.015), "neon", segments=8)
+
+
     # ---------- export ----------
     def export(self, filename):
         meshes = [o for o in self.collection.objects if o.type == "MESH"]
@@ -294,5 +318,7 @@ class Kit:
         for filename, factory in factories.items():
             self.start()
             factory(self)
+            if not filename.startswith(("fill-", "prop-", "actor-")):
+                self.resource_plinth()
             self.export(filename)
         return self.exported

@@ -95,6 +95,9 @@ run the full test suite. You can also follow the same steps by hand with `/creat
      with no extra rotation.
    - 1 unit = 1 m, pivot at base centre, footprint about 5.8 x 5.8 (the app scales landmarks by about 0.42 to
      fit a 3.2 m lot). Budget about 1,500 triangles per landmark, 2,500 for a hero model.
+   - The shared kit automatically adds the **CloudWorld resource signature** to every selectable resource GLB: a dark octagonal
+     base with a thin neon ring. It skips files named `fill-*`, `prop-*` and `actor-*`, so scenery never looks selectable. Do not
+     disable or imitate this base on decorative models.
    - At most three materials, shared by every model: `paint` (vertex colours carry every painted colour),
      `glow` (warm emissive) and `neon` (accent emissive). Meshes are joined per material, so a model costs at
      most three draw calls. Keep emissive strength near 1 so colours stay saturated after tone mapping.
@@ -105,7 +108,12 @@ run the full test suite. You can also follow the same steps by hand with `/creat
    - Change each entry status from `planned` to `built`.
      Build `family:*` and `structure:*` entries first, then key services, tiers and props. A missing model is
      allowed while the world is `in-progress`; the renderer falls back to a procedural shape.
-7. **Write `public/worlds/<id>/library.json`** (the build script does this). It holds:
+7. **Render the visual model legend.** Run `worlds/_shared/blender/render_legend.py` through Blender MCP after the GLBs are
+   final. It reads each built library and renders one transparent 256 px PNG per unique resource model (never props/fill/actors) into
+   `public/worlds/<id>/legend/`. Convert those PNGs to 144 px transparent WebP (`cwebp -q 86 -alpha_q 92 -resize 144 144`), then delete
+   the temporary PNGs. The left **Model legend** uses these exact thumbnails; `validate:worlds` fails if one is missing.
+
+8. **Write `public/worlds/<id>/library.json`** (the build script does this). It holds:
    - `models`: each key to `{ file, scale, yOffset, height }`. `height` is measured at export; labels and the
      selection beacon sit above it.
    - `scene` (and optional `nightScene`): background, ground, earth, base, roof, accent, glow, sky and ground
@@ -118,14 +126,14 @@ run the full test suite. You can also follow the same steps by hand with `/creat
      under about 2.4 world units after scaling (the cell size), and check the draw-call count stays under 600.
    - camera and lighting settings from `world.md`. Keep values in sync with the doc.
      Run `npx prettier --write public/worlds/<id>/library.json` after every rebuild so `npm run format:check` passes.
-8. **Register the world** in `src/themes/worlds.ts` (`ALL_WORLDS`: name, tagline, blurb, accent colour, `available: true`). Its card shows
+9. **Register the world** in `src/themes/worlds.ts` (`ALL_WORLDS`: name, tagline, blurb, accent colour, `available: true`). Its card shows
    `public/worlds/<id>/preview.webp`.
-9. **Verify in the app.** Run `npm run build`, serve it, and use Playwright (MCP or `scripts/capture.mjs`)
-   to capture the sample plan in the new world. Compare with the reference image. Fix and repeat until the
-   world looks cohesive. Capture `public/worlds/<id>/preview.webp` from the real scene.
-10. **Run checks.** `npm run validate`, `npm run test:e2e`. Switching to the new world must not change graph,
+10. **Verify in the app.** Run `npm run build`, serve it, and use Playwright (MCP or `scripts/capture.mjs`)
+    to capture the sample plan in the new world. Compare with the reference image. Fix and repeat until the
+    world looks cohesive. Capture `public/worlds/<id>/preview.webp` from the real scene.
+11. **Run checks.** `npm run validate`, `npm run test:e2e`. Switching to the new world must not change graph,
     selection, or findings. Update `status` to `built` only when every entry is built.
-11. **Report** to the user with screenshots and the model list. Commit only after the user approves.
+12. **Report** to the user with screenshots and the model list. Commit only after the user approves.
 
 ## Rules
 
@@ -144,7 +152,9 @@ run the full test suite. You can also follow the same steps by hand with `/creat
 - [ ] `world.md` has a Cinematic and visual inspiration section; most looks say `Inspired by ...`
 - [ ] No model file shared with another world
 - [ ] `npm run validate:worlds` passes
-- [ ] GLBs exported, statuses `built`
+- [ ] GLBs exported with automatic resource plinths, statuses `built`
+- [ ] `legend/*.webp` thumbnail exists for every unique resource GLB
+- [ ] Hovering a resource enlarges it while scenery does not
 - [ ] `library.json` written and registered
 - [ ] Screenshot compared with the reference
 - [ ] `npm run validate` and `npm run test:e2e` pass

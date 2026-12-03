@@ -1,8 +1,9 @@
 import { useGLTF } from '@react-three/drei';
-import type { ThreeEvent } from '@react-three/fiber';
-import { useEffect, useMemo, type ReactElement } from 'react';
-import type { Color, Material, Mesh, Object3D } from 'three';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, type ReactElement } from 'react';
+import { MathUtils, type Color, type Group, type Material, type Mesh, type Object3D } from 'three';
 import type { HighlightState } from '@/engine/graph/highlight';
+import { resourceHoverScale } from './resourceAffordance';
 import { DIM_OPACITY } from './materials';
 
 const MAX_CLICK_DRAG = 4;
@@ -19,6 +20,8 @@ interface GltfLandmarkProps {
   y: number;
   z: number;
   state: HighlightState;
+  hovered: boolean;
+  reducedMotion: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
 }
@@ -89,11 +92,20 @@ export function GltfLandmark({
   y,
   z,
   state,
+  hovered,
+  reducedMotion,
   onSelect,
   onHover,
 }: GltfLandmarkProps): ReactElement {
   const { scene: source } = useGLTF(url, DRACO_PATH);
   const asset = useMemo(() => cloneWithMaterials(source), [source]);
+  const group = useRef<Group>(null);
+  useFrame((_, delta) => {
+    const next = resourceHoverScale(scale, hovered);
+    if (!group.current) return;
+    if (reducedMotion) group.current.scale.setScalar(next);
+    else group.current.scale.setScalar(MathUtils.damp(group.current.scale.x, next, 14, delta));
+  });
 
   useEffect(() => {
     applyState(asset.materials, state);
@@ -108,6 +120,7 @@ export function GltfLandmark({
 
   return (
     <group
+      ref={group}
       position={[x, y + yOffset, z]}
       scale={scale}
       userData={{ resourceId: id }}

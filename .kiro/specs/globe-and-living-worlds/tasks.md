@@ -33,22 +33,28 @@ Order matters: each task ends in something you can see. After each task: validat
   - [x] G6.3 In the world, selecting a service preserves every Blender model's authored colours and structure; direct dependencies use restrained cyan lines and ground circles, shared peers use amber dashed lines and ground circles; unrelated resources and ambient scenery fade without moving
   - [x] G6.4 Reduced motion freezes halo pulses; clearing selection restores the complete world; E2E confirms focus mode is visibly different
   - _Requirements: R2_
-- [ ] G7. Sky for every world
-  - [ ] G7.1 `sky` schema block and sky dome that fades out when the World map opens; City bright blue with sun and clouds, Haunted dark night with moon and stars
-  - [ ] G7.2 HUD toggle shows only when `nightScene` exists
+- [x] G7. Selectable-resource identity and visual model legend
+  - [x] G7.1 Real resources smoothly enlarge to 118% on hover; labels keep fixed screen size; scenery never enlarges
+  - [x] G7.2 Shared Blender kit automatically adds a dark octagonal plinth and neon ring to every resource GLB, skipping `fill-*`, `prop-*` and `actor-*`; all built libraries re-exported and validated
+  - [x] G7.3 Blender renders transparent WebP thumbnails for every unique resource model; left Model legend groups exact thumbnails by Terraform type, shows EC2 size variants and highlights a type on click
+  - [x] G7.4 Validator, skill, template, workflow, world README and real-scene card previews updated
+  - _Requirements: R10_
+- [ ] G8. Sky for every world
+  - [ ] G8.1 `sky` schema block and sky dome that fades out when the World map opens; City bright blue with sun and clouds, Haunted dark night with moon and stars
+  - [ ] G8.2 HUD toggle shows only when `nightScene` exists
   - _Requirements: R4_
-- [ ] G8. Ambient life engine and City actors
-  - [ ] G8.1 `ambient` schema, actor path planner (sidewalk, lane, sky), instanced part animation, reduced-motion static poses (tests)
-  - [ ] G8.2 Blender kit support for part-joined actor GLBs; City pedestrians and birds
+- [ ] G9. Ambient life engine and City actors
+  - [ ] G9.1 `ambient` schema, actor path planner (sidewalk, lane, sky), instanced part animation, reduced-motion static poses (tests)
+  - [ ] G9.2 Blender kit support for part-joined actor GLBs; City pedestrians and birds
   - _Requirements: R5_
-- [ ] G9. Haunted actors and distinctness
-  - [ ] G9.1 Zombies (shamble, lanes and graveyard lots) and bats (erratic flap), each with its own models and behaviours
-  - [ ] G9.2 Distinctness test: no shared actor files or behaviour tables (the planet land mask is exempt)
+- [ ] G10. Haunted actors and distinctness
+  - [ ] G10.1 Zombies (shamble, lanes and graveyard lots) and bats (erratic flap), each with its own models and behaviours
+  - [ ] G10.2 Distinctness test: no shared actor files or behaviour tables (the planet land mask is exempt)
   - _Requirements: R5.2_
-- [ ] G10. Skill, template, validator and workflow
-  - [ ] G10.1 Skill, template and `create-world` workflow require `globe`, `sky`, `ambient` and `actor:*` entries with vivid imagery
-  - [ ] G10.2 `validate-worlds` accepts and checks `actor:` keys and the new blocks; add Aqua's fish and plankton as planned entries
+- [ ] G11. Skill, template, validator and workflow
+  - [ ] G11.1 Skill, template and `create-world` workflow require `globe`, `sky`, `ambient` and `actor:*` entries with vivid imagery
+  - [ ] G11.2 `validate-worlds` accepts and checks `actor:` keys and the new blocks; add Aqua's fish and plankton as planned entries
   - _Requirements: R8_
-- [ ] G11. Previews, docs and full verification
-  - [ ] G11.1 New card previews, progress doc and specs, performance tuning
-  - [ ] G11.2 Format, validate, build, audit, visual review, full Playwright; 1440x900 screenshots of the world, the World map and the sky in both worlds
+- [ ] G12. Previews, docs and full verification
+  - [ ] G12.1 New card previews, progress doc and specs, performance tuning
+  - [ ] G12.2 Format, validate, build, audit, visual review, full Playwright; 1440x900 screenshots of the world, the World map and the sky in both worlds

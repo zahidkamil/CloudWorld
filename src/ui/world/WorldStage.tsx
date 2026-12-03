@@ -130,6 +130,7 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
           view === 'orbit' ? String(graph?.regions.reduce((n, r) => n + r.azs.length, 0) ?? 0) : '0',
         'data-selected': selectedKnown ? (selectedId ?? '') : '',
         'data-hovered': hoveredId ?? '',
+        'data-hover-scale': hoveredId ? '1.18' : '1',
         'data-highlights': highlightCounts,
         'data-landmarks': String(layout.lots.length),
         'data-islands': String(layout.islands.length),

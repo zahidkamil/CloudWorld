@@ -197,6 +197,8 @@ export function WorldScene({
                     z={p.z}
                     look={p.look}
                     state={state}
+                    hovered={p.id === hoveredId}
+                    reducedMotion={reducedMotion}
                     onSelect={onSelect}
                     onHover={onHover}
                   />
@@ -211,6 +213,8 @@ export function WorldScene({
                   y={PAD_TOP}
                   z={p.z}
                   state={state}
+                  hovered={p.id === hoveredId}
+                  reducedMotion={reducedMotion}
                   onSelect={onSelect}
                   onHover={onHover}
                 />
@@ -224,6 +228,8 @@ export function WorldScene({
                 z={p.z}
                 look={p.look}
                 state={state}
+                hovered={p.id === hoveredId}
+                reducedMotion={reducedMotion}
                 onSelect={onSelect}
                 onHover={onHover}
               />

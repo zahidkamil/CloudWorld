@@ -21,7 +21,8 @@ async function ready(page: Page, expectLibrary = false) {
 async function freeCentre(page: Page) {
   const canvas = (await page.getByTestId('world-canvas').boundingBox())!;
   const panel = (await page.getByLabel('Infrastructure').boundingBox())!;
-  return { x: (canvas.x + panel.x - 14) / 2, y: canvas.y + canvas.height / 2 };
+  const legend = (await page.getByLabel('AWS model legend').boundingBox())!;
+  return { x: (legend.x + legend.width + panel.x - 14) / 2, y: canvas.y + canvas.height / 2 };
 }
 
 async function focusFromPanel(page: Page, name: string) {
@@ -69,6 +70,28 @@ test.describe('3D world from the graph', () => {
     await expect(page.getByText('us-west-2', { exact: true }).first()).toBeVisible();
   });
 
+  test('the left model legend shows actual resource thumbnails and can highlight a type', async ({
+    page,
+  }) => {
+    await enterWorld(page, 'Modern City');
+    const canvas = await ready(page, true);
+    const legend = page.getByLabel('AWS model legend');
+    await expect(legend).toBeVisible();
+    await expect(legend).toContainText('glowing octagonal base');
+    await expect(legend.locator('img').first()).toBeVisible();
+    await expect
+      .poll(async () =>
+        legend
+          .locator('img')
+          .first()
+          .evaluate((image: HTMLImageElement) => image.naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    await legend.getByTitle('Highlight every EC2 instance').click();
+    await expect.poll(async () => (await canvas.getAttribute('data-highlights')) ?? '').toMatch(/type:5/);
+    await expect(legend.getByTitle('Highlight every EC2 instance')).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('focusing a resource from the panel flies the camera to it, and clicking it in the scene selects it', async ({
     page,
   }) => {
@@ -85,6 +108,7 @@ test.describe('3D world from the graph', () => {
     const { x, y } = await freeCentre(page);
     await page.mouse.move(x, y);
     await expect(canvas).toHaveAttribute('data-hovered', EC2);
+    await expect(canvas).toHaveAttribute('data-hover-scale', '1.18');
     await page.mouse.click(x, y);
     await expect(canvas).toHaveAttribute('data-selected', EC2);
   });
@@ -153,8 +177,8 @@ test.describe('3D world from the graph', () => {
     expect(Number(counts.peer)).toBeGreaterThanOrEqual(2); // the other two web servers share the security group
     expect(Number(counts.dim)).toBeGreaterThan(30);
 
-    // A click on empty space clears the selection.
-    await page.mouse.click(120, 700);
+    // The visual legend now occupies the left side, so clear through the inspector instead of clicking that panel.
+    await page.getByRole('button', { name: /All resources/ }).click();
     await expect(canvas).toHaveAttribute('data-selected', '');
     await expect(canvas).toHaveAttribute('data-highlights', '');
     await expect(canvas).toHaveAttribute('data-focus-mode', 'false');

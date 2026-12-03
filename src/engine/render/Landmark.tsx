@@ -1,6 +1,8 @@
-import { useMemo, type ReactElement } from 'react';
-import type { ThreeEvent } from '@react-three/fiber';
+import { useMemo, useRef, type ReactElement } from 'react';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { MathUtils, type Group } from 'three';
 import type { HighlightState } from '@/engine/graph/highlight';
+import { resourceHoverScale } from './resourceAffordance';
 import { landmarkGeometry } from './landmarkGeometry';
 import type { LandmarkKind } from './landmarkKind';
 import { materialFor } from './materials';
@@ -19,6 +21,8 @@ interface LandmarkProps {
   z: number;
   look: LandmarkLook;
   state: HighlightState;
+  hovered: boolean;
+  reducedMotion: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
 }
@@ -26,7 +30,19 @@ interface LandmarkProps {
 /** Ignore a click that was really the end of a camera drag. */
 const MAX_CLICK_DRAG = 4;
 
-export function Landmark({ id, kind, x, y, z, look, state, onSelect, onHover }: LandmarkProps): ReactElement {
+export function Landmark({
+  id,
+  kind,
+  x,
+  y,
+  z,
+  look,
+  state,
+  hovered,
+  reducedMotion,
+  onSelect,
+  onHover,
+}: LandmarkProps): ReactElement {
   const geometry = landmarkGeometry(kind);
   const materials = useMemo(
     () => ({
@@ -37,9 +53,17 @@ export function Landmark({ id, kind, x, y, z, look, state, onSelect, onHover }: 
     [look.body, look.trim, look.glow, state],
   );
   const dim = state === 'dim';
+  const group = useRef<Group>(null);
+  useFrame((_, delta) => {
+    const next = resourceHoverScale(1, hovered);
+    if (!group.current) return;
+    if (reducedMotion) group.current.scale.setScalar(next);
+    else group.current.scale.setScalar(MathUtils.damp(group.current.scale.x, next, 14, delta));
+  });
 
   return (
     <group
+      ref={group}
       position={[x, y, z]}
       userData={{ resourceId: id }}
       onPointerOver={(e: ThreeEvent<PointerEvent>) => {

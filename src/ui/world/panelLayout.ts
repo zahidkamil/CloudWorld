@@ -12,10 +12,11 @@ export const usePanelLayout = create<PanelLayout>((set) => ({
 }));
 
 const GUTTER = 28;
+export const MODEL_LEGEND_INSET = 274;
 /** Below this width the panels stack over the scene instead of beside it. */
 export const SIDE_BY_SIDE_MIN_WIDTH = 901;
 
 export function insetsFor(layout: Pick<PanelLayout, 'inspectorWidth'>, viewportWidth: number) {
   if (viewportWidth < SIDE_BY_SIDE_MIN_WIDTH) return { left: 0, right: 0 };
-  return { left: 0, right: layout.inspectorWidth + GUTTER };
+  return { left: MODEL_LEGEND_INSET, right: layout.inspectorWidth + GUTTER };
 }

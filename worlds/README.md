@@ -15,6 +15,7 @@ public/worlds/<world-id>/        (generated, committed)
                   streets (road, sidewalk, lamp colours) and props (read by the renderer)
   models/*.glb    optimized models exported from Blender
   preview.webp    world-card image captured from the real scene
+  legend/*.webp  transparent thumbnail of every unique selectable resource model
 ```
 
 Rules:
@@ -32,17 +33,48 @@ Rules:
   details, what glows, and what it means for the AWS resource. See `worlds/_template/resources.md`.
 - Every built world has a `## Cinematic and visual inspiration` section in `world.md` and most looks end with
   `Inspired by <specific film, game or place>.` Models stay original; inspirations are references only.
+- Selectable resource models have the shared neon octagonal plinth and a `legend/*.webp` thumbnail; props, fill and actors do not. Hover enlarges selectable models.
 - Every world fills its empty ground with `fill:*` ambient terrain (3+ models, at least one `edge` and one `open`). The validator checks it.
 - Worlds never share models. `npm run validate:glb` fails if two worlds ship identical GLB bytes.
 - Models use the shared kit conventions: Blender Z up exported as glTF +Y up (no rotation in the app), at
   most three materials (`paint` vertex colours, `glow`, `neon`), Draco compression (decoder self-hosted in
   `public/draco/`).
 
-## Adding a world
+## Adding a world with Kiro Workflows
 
-Run the Kiro Workflow `create-world` (`.kiro/workflows/create-world.workflow.json`, agent `world-builder`). Give it a description of
-the world in one or many sentences; the name and id are deduced from it. Or follow
-`.kiro/skills/create-cloudworld-world/SKILL.md` by hand. Start by copying `worlds/_template/`.
+### Before you run it
+
+1. Open the repository in Kiro and enable **Workflows** in Workspace Configuration.
+2. Open Blender. In the 3D View press `N`, open **MCP for Blender**, enable the asset/generator sources you want, and click **Start MCP Server**.
+3. Optional: put one reference image under `docs/images/` (for example `Desert-Carnival.png`). A written description works without an image.
+
+### Start the workflow
+
+In Kiro chat, either type `/workflow-run` and select **create-world**, or ask:
+
+> Run the `create-world` workflow. Description: "A floating desert carnival at blue hour, with brass rides, striped tents,
+> date palms and lantern-lit sand paths." Reference image: `Desert-Carnival.png`.
+
+The workflow has two inputs:
+
+- `description`: one or many sentences. A name in the description wins; otherwise the workflow deduces a 1–3 word name and kebab-case id.
+- `referenceImage`: a file inside `docs/images/`, or `none`.
+
+### What happens
+
+1. **Concept (pauses for you):** the `world-builder` agent creates `worlds/<id>/world.md` and `resources.md`: palette, globe, sky,
+   streets, vivid AWS-resource metaphors, EC2 size tiers, props, ambient fill and actors. It asks you to review the list. Edit any
+   look you dislike, then approve it.
+2. **Models:** Blender MCP runs the world's reusable `build_library.py`. The shared kit adds the selectable-resource neon plinth,
+   exports Draco GLBs, and keeps props/fill/actors visually distinct.
+3. **Legend:** Blender renders exact transparent thumbnails into `public/worlds/<id>/legend/` for the left Model legend.
+4. **Integrate:** the agent writes `library.json`, registers the world card and captures `preview.webp` from the real scene.
+5. **Inspect:** automated visual review and Blender review check lighting, models, selection, hover enlargement, console errors,
+   budgets and distinctness from every other world.
+6. **Verify:** format, typecheck, lint, world/GLB validators, unit tests, build and browser E2E run. The workflow does **not** commit.
+
+Review the screenshots and new card. When you approve, tell Kiro to commit and push. GitHub Actions publishes the static Vite build and
+all committed `public/worlds/<id>/` models to Pages. The manual recipe is `.kiro/skills/create-cloudworld-world/SKILL.md`.
 
 ## Existing worlds
 

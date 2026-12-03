@@ -72,6 +72,13 @@ stay in one view, and the globe is a location map you open and close.
 3. Fill models are original per world (no file shared), instanced, and stay inside the draw-call cap.
 4. The City ground colour reads as an urban slab, not desert.
 
+### R10 Selectable-resource identity
+
+1. Every actual AWS resource enlarges to 118% on hover, keeps a readable label and has a consistent neon octagonal plinth.
+2. Ambient fill, props and actors never use the plinth and never enlarge, so they cannot be mistaken for resources.
+3. A left Model legend shows an exact thumbnail of every resource type's resolved Blender model; clicking one highlights that type.
+4. New-world workflows render and validate the thumbnails and include these affordances automatically.
+
 ## Non-goals
 
 - Bending the diorama onto the sphere. Dioramas stay flat; the camera dives to the place.

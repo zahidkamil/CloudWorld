@@ -174,6 +174,19 @@ export function validateWorld(id, dir, root, publicDir) {
             }
           }
         }
+        if (library.models && typeof library.models === 'object') {
+          const legendFiles = new Set(
+            Object.values(library.models)
+              .map((m) => m?.file)
+              .filter(Boolean),
+          );
+          for (const file of legendFiles) {
+            const name = file.replace(/^models\//, '').replace(/\.glb$/, '.webp');
+            if (!existsSync(join(publicDir, id, 'legend', name))) {
+              errors.push(`${id}: built resource model ${file} needs legend/${name}`);
+            }
+          }
+        }
         if (
           !library.preview ||
           typeof library.preview !== 'string' ||

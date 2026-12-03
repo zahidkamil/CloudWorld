@@ -9,7 +9,7 @@ Entry format (one line per entry, exactly this shape):
 - `<key>`: `structure:*`, `family:*`, an AWS service key such as `aws_instance`, a size tier such as
   `aws_instance.large`, or a decorative prop such as `prop:food-cart`.
 - `<status>`: `planned` (not modelled yet) or `built` (the `.glb` exists in `public/worlds/<id>/models/`).
-- File names are kebab-case, unique within the world, and never copied from another world. Several keys may
+- File names are kebab-case, unique within the world, and never copied from another world. Selectable resource GLBs automatically get the shared neon octagonal plinth; `fill-*`, `prop-*` and `actor-*` files never do. Several keys may
   share one file.
 - **Write vivid imagery (40+ characters, the validator checks).** Each look is a small scene someone could
   model without asking: the silhouette (what it is, tiers, roofs, towers), materials and colours with the
