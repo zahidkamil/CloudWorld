@@ -29,6 +29,8 @@ const sceneSchema = z.object({
   decor: z.enum(['blossom', 'pine']),
   /** Fog density multiplier: 1 is the default distance fog, higher is thicker. */
   fog: z.number().min(0.2).max(4).optional(),
+  /** Changes view tint glow (default 0.16). Lower it for dark scenes such as night worlds. */
+  changeGlow: z.number().min(0).max(0.4).optional(),
 });
 
 /** Street dressing drawn around every district: a ring road, sidewalks, lamps and optional trees. */

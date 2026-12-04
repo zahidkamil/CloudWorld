@@ -6,12 +6,14 @@ import { PropField } from '@/themes/kits/streets/PropField';
 import { StreetField } from '@/themes/kits/streets/StreetField';
 import { resolveLibraryModel, type WorldLibrary } from '@/themes/library';
 import { useMemo, type ReactElement } from 'react';
+import type { ChangeKind } from '@/engine/graph/changes';
 import type { Highlights } from '@/engine/graph/highlight';
 import type { InfrastructureGraph } from '@/engine/graph/types';
 import type { WorldLayout } from '@/engine/layout/types';
 import { azTint, mixHex, regionAccents } from '@/themes/variation';
 import { Beacon } from './Beacon';
 import { CameraRig, type FocusTarget } from './CameraRig';
+import { CHANGE_COLOR, CHANGE_TINT_GLOW } from './changeColors';
 import { Decor } from './Decor';
 import { Island } from './Island';
 import { GltfLandmark } from './GltfLandmark';
@@ -32,6 +34,10 @@ interface WorldSceneProps {
   layout: WorldLayout;
   palette: ScenePalette;
   highlights: Highlights;
+  /** Changes view: resources to tint and the change that picks their colour. Empty when the view is off. */
+  changeTints: ReadonlyMap<string, ChangeKind>;
+  /** The Changes view is on, so unchanged scenery recedes as it does for a selection. */
+  changeFocus: boolean;
   selectedId: string | null;
   hoveredId: string | null;
   showLabels: boolean;
@@ -65,6 +71,8 @@ export function WorldScene({
   layout,
   palette,
   highlights,
+  changeTints,
+  changeFocus,
   selectedId,
   hoveredId,
   showLabels,
@@ -132,8 +140,10 @@ export function WorldScene({
   const fog = palette.fog ?? 1;
   const layoutKey = `${layout.lots.length}:${layout.islands.map((i) => i.id).join(',')}`;
   const focusActive =
-    Boolean(selectedId) || [...highlights.states.values()].some((state) => state === 'type');
+    changeFocus || Boolean(selectedId) || [...highlights.states.values()].some((state) => state === 'type');
   const sceneryOpacity = focusActive ? 0.12 : 1;
+  // Each world sets how strongly a changed model glows (`changeGlow` in its scene palette); dark scenes use less.
+  const changeGlow = palette.changeGlow ?? CHANGE_TINT_GLOW;
   const streetOpacity = focusActive ? 0.24 : 1;
 
   return (
@@ -195,8 +205,11 @@ export function WorldScene({
 
       {placed.map((p) => {
         const state = highlights.states.get(p.id) ?? 'none';
+        const change = changeTints.get(p.id);
+        const tint = change ? CHANGE_COLOR[change] : undefined;
         // A hovered dependency or peer keeps its relationship colour, but must still reveal its Type (name).
-        const labelVisible = shouldShowResourceLabel(state, p.id, hoveredId, showLabels);
+        // Every resource the Changes view tints is named too.
+        const labelVisible = shouldShowResourceLabel(state, p.id, hoveredId, showLabels, Boolean(change));
         return (
           <group key={p.id}>
             {p.model ? (
@@ -210,6 +223,8 @@ export function WorldScene({
                     z={p.z}
                     look={p.look}
                     state={state}
+                    tint={tint}
+                    tintGlow={changeGlow}
                     hovered={p.id === hoveredId}
                     reducedMotion={reducedMotion}
                     onSelect={onSelect}
@@ -226,6 +241,8 @@ export function WorldScene({
                   y={PAD_TOP}
                   z={p.z}
                   state={state}
+                  tint={tint}
+                  tintGlow={changeGlow}
                   hovered={p.id === hoveredId}
                   reducedMotion={reducedMotion}
                   onSelect={onSelect}
@@ -241,6 +258,8 @@ export function WorldScene({
                 z={p.z}
                 look={p.look}
                 state={state}
+                tint={tint}
+                tintGlow={changeGlow}
                 hovered={p.id === hoveredId}
                 reducedMotion={reducedMotion}
                 onSelect={onSelect}
@@ -257,6 +276,7 @@ export function WorldScene({
               type={p.label}
               name={p.name}
               state={state}
+              change={change}
               visible={labelVisible}
               priority={isPriorityLabel(state, p.id, hoveredId)}
               showLayer={showLabels}

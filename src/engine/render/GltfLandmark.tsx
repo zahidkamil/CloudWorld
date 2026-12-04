@@ -1,8 +1,14 @@
 import { useGLTF } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type ReactElement } from 'react';
-import { MathUtils, type Color, type Group, type Material, type Mesh, type Object3D } from 'three';
+import { Color, MathUtils, type Group, type Material, type Mesh, type Object3D } from 'three';
 import type { HighlightState } from '@/engine/graph/highlight';
+import {
+  CHANGE_TINT_EMISSIVE_MIX,
+  CHANGE_TINT_GLOW,
+  CHANGE_TINT_MIX,
+  CHANGE_TINT_NEON_MIX,
+} from './changeColors';
 import { resourceHoverScale } from './resourceAffordance';
 import { DIM_OPACITY } from './materials';
 
@@ -20,6 +26,10 @@ interface GltfLandmarkProps {
   y: number;
   z: number;
   state: HighlightState;
+  /** Changes view colour for a changed resource. Undefined keeps the authored look. */
+  tint?: string;
+  /** Glow of the tint, from the world's scene palette (`changeGlow`). Dark worlds use less. */
+  tintGlow?: number;
   hovered: boolean;
   reducedMotion: boolean;
   onSelect: (id: string) => void;
@@ -30,11 +40,14 @@ type MaterialSnapshot = {
   material: Material & {
     opacity: number;
     transparent: boolean;
+    color?: Color;
     emissive?: Color;
     emissiveIntensity?: number;
   };
   opacity: number;
   transparent: boolean;
+  forceSinglePass: boolean;
+  color?: Color;
   emissive?: Color;
   emissiveIntensity?: number;
 };
@@ -56,6 +69,8 @@ function cloneWithMaterials(source: Object3D): { scene: Object3D; materials: Mat
         material: m,
         opacity: m.opacity,
         transparent: m.transparent,
+        forceSinglePass: m.forceSinglePass,
+        ...(m.color ? { color: m.color.clone() } : {}),
         ...(m.emissive ? { emissive: m.emissive.clone(), emissiveIntensity: m.emissiveIntensity } : {}),
       });
     }
@@ -63,20 +78,44 @@ function cloneWithMaterials(source: Object3D): { scene: Object3D; materials: Mat
   return { scene, materials };
 }
 
-function applyState(materials: MaterialSnapshot[], state: HighlightState) {
+function applyState(
+  materials: MaterialSnapshot[],
+  state: HighlightState,
+  tint?: string,
+  tintGlow = CHANGE_TINT_GLOW,
+) {
   const dim = state === 'dim';
+  const tintColor = tint ? new Color(tint) : null;
   for (const item of materials) {
     const material = item.material;
     material.transparent = dim || item.transparent;
     material.opacity = dim ? item.opacity * DIM_OPACITY : item.opacity;
     material.depthWrite = !dim;
+    // A dimmed double-sided material would otherwise take two draw calls (back faces, then front faces).
+    material.forceSinglePass = dim || item.forceSinglePass;
+    // The shared Blender kit names materials by role: CW_paint, CW_glow (windows, lanterns) and CW_neon (base ring).
+    const neon = /neon/i.test(material.name);
+    if (item.color && material.color) {
+      material.color.copy(item.color);
+      if (tintColor) material.color.lerp(tintColor, neon ? CHANGE_TINT_NEON_MIX : CHANGE_TINT_MIX);
+    }
     if (item.emissive && material.emissive) {
-      // Preserve the model's authored colours. Relationship identity comes from rings and lines, not a cyan/gold
-      // body wash that hides the structure of the Blender model.
+      // Selection keeps the model's authored colours: relationship identity comes from rings and lines, not a
+      // cyan/gold body wash. Only the Changes view tints a model, as a light wash that keeps its painted detail.
       material.emissive.copy(item.emissive);
       material.emissiveIntensity = dim
         ? (item.emissiveIntensity ?? 0) * DIM_OPACITY
         : (item.emissiveIntensity ?? 0);
+      if (tintColor) {
+        const glows = (item.emissiveIntensity ?? 0) > 0 && item.emissive.getHex() !== 0;
+        if (glows) {
+          // The neon base ring takes the change colour; windows and lanterns keep most of their warm light.
+          material.emissive.lerp(tintColor, neon ? CHANGE_TINT_NEON_MIX : CHANGE_TINT_EMISSIVE_MIX);
+        } else {
+          material.emissive.copy(tintColor);
+          material.emissiveIntensity = tintGlow;
+        }
+      }
     }
     material.needsUpdate = true;
   }
@@ -92,6 +131,8 @@ export function GltfLandmark({
   y,
   z,
   state,
+  tint,
+  tintGlow,
   hovered,
   reducedMotion,
   onSelect,
@@ -108,8 +149,8 @@ export function GltfLandmark({
   });
 
   useEffect(() => {
-    applyState(asset.materials, state);
-  }, [asset, state]);
+    applyState(asset.materials, state, tint, tintGlow);
+  }, [asset, state, tint, tintGlow]);
 
   useEffect(
     () => () => {

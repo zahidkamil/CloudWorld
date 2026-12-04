@@ -1,5 +1,5 @@
 import type { ResourceCategory, ResourceFamily } from '@/engine/registry/registry';
-import type { PlanAction } from '@/engine/terraform/types';
+import type { PlanAction, ResourceChange } from '@/engine/terraform/types';
 
 export type PlacementScope = 'global' | 'region' | 'az' | 'unresolved';
 
@@ -44,6 +44,8 @@ export interface CloudResource {
   /** Exposure facts for security rules (security groups only for now). */
   exposure?: ResourceExposure;
   action: PlanAction;
+  /** Display-safe field changes for create, update, delete and replace. Sensitive values are never included. */
+  change?: ResourceChange;
 }
 
 /** `from` depends on, or sits inside, `to`. `to` is `var.<name>` for variable edges. */

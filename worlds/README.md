@@ -11,8 +11,8 @@ worlds/<world-id>/
   blender/        build_library.py: builds every model with the shared kit and writes library.json
 worlds/_shared/blender/cw_kit.py   shared Blender kit: primitives, gothic and city helpers, export rules
 public/worlds/<world-id>/        (generated, committed)
-  library.json    resource key -> model, scale, measured height; scene and nightScene palettes,
-                  streets (road, sidewalk, lamp colours) and props (read by the renderer)
+  library.json    resource key -> model, scale, measured height; scene and nightScene palettes
+                  (lights, fog, Changes view glow), streets (road, sidewalk, lamp colours) and props
   models/*.glb    optimized models exported from Blender
   preview.webp    world-card image captured from the real scene
   legend/*.webp  transparent thumbnail of every unique selectable resource model
@@ -35,6 +35,9 @@ Rules:
   `Inspired by <specific film, game or place>.` Models stay original; inspirations are references only.
 - Selectable resource models have the shared neon octagonal plinth and a `legend/*.webp` thumbnail; props, fill and actors do not. Hover enlarges selectable models.
 - Every world fills its empty ground with `fill:*` ambient terrain (3+ models, at least one `edge` and one `open`). The validator checks it.
+- Each scene palette sets `changeGlow` for its light: how strongly the Changes view tint glows on a changed model.
+  Bright scenes keep the default 0.16; dark scenes use about 0.06 to 0.1 so tinted models keep their own colours
+  (Haunted World and Modern City's night preset use 0.08). The validator fails a dark scene above 0.12.
 - Worlds never share models. `npm run validate:glb` fails if two worlds ship identical GLB bytes.
 - Models use the shared kit conventions: Blender Z up exported as glTF +Y up (no rotation in the app), at
   most three materials (`paint` vertex colours, `glow`, `neon`), Draco compression (decoder self-hosted in

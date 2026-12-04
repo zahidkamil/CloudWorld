@@ -1,14 +1,51 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useSelection } from '@/app/selection';
 import { useSession } from '@/app/store';
 import { BUNDLED_SAMPLES } from '@/samples';
+import {
+  CHANGE_SYMBOL,
+  CHANGE_VERB,
+  changeKindOf,
+  matchesChangeFilter,
+  type ChangeFilter,
+} from '@/engine/graph/changes';
 import { importPlan } from '@/engine/graph/importPlan';
 import { relationshipsOf, type Relation } from '@/engine/graph/relations';
 import type { CloudResource, InfrastructureGraph } from '@/engine/graph/types';
 import { groupByType } from '@/engine/graph/typeGroups';
 import { usePanelLayout } from './panelLayout';
+import { ResourceChanges } from './ResourceChanges';
 import { PANEL_MIN_WIDTH, useResizableWidth } from './useResizableWidth';
 import './graph-inspector.css';
+
+/** A resource link in the lists. While the Changes view shows its change, it takes the change colour and symbol. */
+function ResourceLink({
+  resource,
+  filter,
+  onSelect,
+}: {
+  resource: CloudResource;
+  filter: ChangeFilter;
+  onSelect: (id: string) => void;
+}) {
+  const kind = matchesChangeFilter(resource, filter) ? changeKindOf(resource) : null;
+  return (
+    <button
+      type="button"
+      className={`inspector-link${kind ? ` is-changed change-text--${kind}` : ''}`}
+      // The symbol is decorative; screen readers hear the change in words.
+      aria-label={kind ? `${resource.name}, ${CHANGE_VERB[kind]}` : undefined}
+      onClick={() => onSelect(resource.id)}
+    >
+      {kind && (
+        <span className="inspector-link__symbol" aria-hidden="true">
+          {CHANGE_SYMBOL[kind]}
+        </span>
+      )}
+      {resource.name}
+    </button>
+  );
+}
 
 type ViewMode = 'type' | 'location';
 type OpenMode = 'default' | 'all' | 'none';
@@ -82,6 +119,7 @@ export function GraphInspector() {
   const openImport = useSession((s) => s.openImport);
   const selectedId = useSelection((s) => s.selectedId);
   const selectedType = useSelection((s) => s.selectedType);
+  const changeFilter = useSelection((s) => s.changeFilter);
   const select = useSelection((s) => s.select);
   const selectType = useSelection((s) => s.selectType);
   const focusOn = useSelection((s) => s.focusOn);
@@ -90,6 +128,11 @@ export function GraphInspector() {
   const { width, max, handleProps } = useResizableWidth('cloudworld.inspectorWidth');
   const setInspectorWidth = usePanelLayout((s) => s.setInspectorWidth);
   useEffect(() => setInspectorWidth(width), [width, setInspectorWidth]);
+  // A newly selected resource's details start at the top, however far down the list it was clicked.
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selectedId && body.current) body.current.scrollTop = 0;
+  }, [selectedId]);
   const locationTree = useMemo(() => (graph ? groupByLocation(graph) : []), [graph]);
   const typeTree = useMemo(() => (graph ? groupByType(graph) : []), [graph]);
   const selected = graph?.resources.find((r) => r.id === selectedId);
@@ -158,13 +201,16 @@ export function GraphInspector() {
   };
   const categoryOpen = openMode.mode !== 'none';
   const typeOpen = openMode.mode === 'all';
+  // With the Changes view on, sections that hold a shown change open, so the coloured names are visible at once.
+  const changesShown = changeFilter !== 'off' && openMode.mode !== 'none';
+  const isShownChange = (r: CloudResource) => matchesChangeFilter(r, changeFilter);
   const treeKey = `${view}-${openMode.n}`;
   const regionCount = graph.regions.length;
 
   return (
     <aside className="graph-inspector" aria-label="Infrastructure" style={panelStyle}>
       {handle}
-      <div className="graph-inspector__body">
+      <div ref={body} className="graph-inspector__body">
         <header>
           <h3>Infrastructure</h3>
           <span>
@@ -202,13 +248,30 @@ export function GraphInspector() {
                   <div className="inspector-dim">Spans {selected.placement.azs.join(', ')}</div>
                 )}
               </dd>
-              {Object.entries(selected.attributes).map(([k, v]) => (
-                <div key={k} className="inspector-attr">
-                  <dt>{k}</dt>
-                  <dd>{String(v)}</dd>
-                </div>
-              ))}
+              {Object.entries(selected.attributes).map(([k, v]) => {
+                // While the Changes view is on, a changed attribute shows its old and new value in the change colour.
+                const field =
+                  changeFilter !== 'off' && (selected.action === 'update' || selected.action === 'replace')
+                    ? selected.change?.fields.find((f) => f.path === k && !f.hidden)
+                    : undefined;
+                const kind = changeKindOf(selected);
+                return (
+                  <div key={k} className="inspector-attr">
+                    <dt>{k}</dt>
+                    {field && kind ? (
+                      <dd className={`change-text--${kind}`}>
+                        {field.before ?? '(none)'} <span aria-hidden="true">→</span>
+                        <span className="visually-hidden"> to </span>{' '}
+                        {field.unknown ? '(known after apply)' : (field.after ?? '(none)')}
+                      </dd>
+                    ) : (
+                      <dd>{String(v)}</dd>
+                    )}
+                  </div>
+                );
+              })}
             </dl>
+            {changeFilter !== 'off' && <ResourceChanges resource={selected} />}
             <Links title="Depends on" relations={rel.dependsOn} onSelect={focusOn} />
             <Links title="Used by" relations={rel.usedBy} onSelect={focusOn} />
             {rel.variables.length > 0 && (
@@ -270,7 +333,11 @@ export function GraphInspector() {
                       {category.label} <span className="inspector-dim">{category.count}</span>
                     </summary>
                     {category.types.map((t) => (
-                      <details key={t.type} open={typeOpen} className="inspector-section">
+                      <details
+                        key={t.type}
+                        open={typeOpen || (changesShown && t.resources.some(isShownChange))}
+                        className="inspector-section"
+                      >
                         <summary className={selectedType === t.type ? 'is-type-selected' : ''}>
                           <span>
                             {t.label} <span className="inspector-dim">{t.resources.length}</span>
@@ -292,9 +359,7 @@ export function GraphInspector() {
                         <ul>
                           {t.resources.map((r) => (
                             <li key={r.id}>
-                              <button type="button" className="inspector-link" onClick={() => focusOn(r.id)}>
-                                {r.name}
-                              </button>
+                              <ResourceLink resource={r} filter={changeFilter} onSelect={focusOn} />
                               <span>{shortLocation(r)}</span>
                             </li>
                           ))}
@@ -313,7 +378,11 @@ export function GraphInspector() {
                       <details
                         key={section.title}
                         className="inspector-section"
-                        open={typeOpen || (openMode.mode === 'default' && place.sections.length <= 2)}
+                        open={
+                          typeOpen ||
+                          (openMode.mode === 'default' && place.sections.length <= 2) ||
+                          (changesShown && section.items.some(isShownChange))
+                        }
                       >
                         <summary>
                           {section.title} <span className="inspector-dim">{section.items.length}</span>
@@ -321,9 +390,7 @@ export function GraphInspector() {
                         <ul>
                           {section.items.map((r) => (
                             <li key={r.id}>
-                              <button type="button" className="inspector-link" onClick={() => focusOn(r.id)}>
-                                {r.name}
-                              </button>
+                              <ResourceLink resource={r} filter={changeFilter} onSelect={focusOn} />
                               <span>{r.label}</span>
                             </li>
                           ))}

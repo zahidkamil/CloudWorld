@@ -69,6 +69,9 @@ pins shine teal-white, while Global is a small solar-panel satellite. Enter dior
   lanterns and candles, hemisphere fill in indigo.
 - Low ground fog, thicker at AZ borders. Teal ghost wisps and a few drifting embers.
 - Selective bloom on emissive windows, lanterns, candles and ghost light only.
+- Changes view: tinted resources glow at `changeGlow` 0.08, half the daylight default. In this dark estate a stronger
+  glow would turn houses and crypts into flat glowing shapes; at 0.08 their stone, slate and lantern colours show
+  through the tint.
 
 ## Camera
 

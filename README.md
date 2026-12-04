@@ -40,6 +40,28 @@ Upload or paste `plan.json` in CloudWorld. The file never leaves your browser.
   browser, but do not commit or share the file.
 - Terraform workspaces and root modules with several providers are fine. Non-AWS resources are skipped.
 
+## See what a plan changes
+
+A plan of infrastructure that already exists records what Terraform will do to each resource. Load it as above, then
+pick a choice in the **Changes** dropdown in the top bar:
+
+| Choice         | Terraform | Tint          |
+| -------------- | --------- | ------------- |
+| `+ Added`      | create    | green         |
+| `~ Modified`   | update    | bright yellow |
+| `- Removed`    | destroy   | red           |
+| `-/+ Replaced` | replace   | white         |
+
+`All changes` tints all four. The tint is a light wash, so each model keeps its own colours, and every tinted resource
+is labelled. Everything else fades, as it does when you select a resource. The left Model legend
+counts the changes per type (`EC2 instance ~2`), and the right panel colours the changed resources. Select one to see
+each changed field as old → new value, like `terraform plan` output, including the fields that force a replacement.
+Sensitive values never appear: the panel says "sensitive value changed" instead. `Changes: off` restores the normal
+world.
+
+No plan with changes at hand? Try the bundled **Single-AZ changes** or **Multi-region changes** samples
+(see `samples/README.md`).
+
 ## Worlds
 
 Each world is a library in `worlds/<id>/` (how every AWS resource looks, plus reference image names) and

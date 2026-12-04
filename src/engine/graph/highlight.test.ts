@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import multi from '@/samples/multi-region.plan.json';
+import singleChanges from '@/samples/single-az-changes.plan.json';
 import { computeHighlights, NO_HIGHLIGHTS } from './highlight';
 import { importPlan } from './importPlan';
 
@@ -57,5 +58,53 @@ describe('computeHighlights', () => {
     expect(computeHighlights(graph, 'aws_nope.x', null)).toBe(NO_HIGHLIGHTS);
     computeHighlights(graph, ec2, null);
     expect(JSON.stringify(graph)).toBe(before);
+  });
+});
+
+describe('computeHighlights with the Changes view', () => {
+  const changed = importPlan(JSON.stringify(singleChanges));
+  if (!changed.ok) throw new Error(changed.error);
+  const g = changed.graph;
+  const app0 = 'aws_instance.app[0]';
+  const updated = g.resources.filter((r) => r.action === 'update').map((r) => r.id);
+
+  it('is unchanged when the view is off', () => {
+    expect(computeHighlights(g, null, null, null, 'off')).toBe(NO_HIGHLIGHTS);
+    expect(computeHighlights(g, app0, 'aws_vpc.main', null, 'off')).toEqual(
+      computeHighlights(g, app0, 'aws_vpc.main'),
+    );
+    expect(computeHighlights(g, null, null, 'aws_instance', 'off')).toEqual(
+      computeHighlights(g, null, null, 'aws_instance'),
+    );
+  });
+
+  it('keeps the chosen changes and dims everything else', () => {
+    const h = computeHighlights(g, null, null, null, 'update');
+    expect(updated).toHaveLength(5);
+    for (const id of updated) expect(h.states.get(id)).toBe('none');
+    expect(h.states.get('aws_vpc.main')).toBe('dim');
+    expect(h.states.get('aws_sns_topic.alerts')).toBe('dim');
+    expect(h.states.size).toBe(g.resources.length);
+    expect(h.links).toEqual([]);
+    expect(computeHighlights(g, null, null, null, 'create').states.get('aws_sns_topic.alerts')).toBe('none');
+  });
+
+  it('keeps the selection and its relationships on top of the tints', () => {
+    const h = computeHighlights(g, app0, null, null, 'update');
+    expect(h.states.get(app0)).toBe('primary');
+    expect(h.states.get('aws_security_group.app')).toBe('dependency');
+    // The other instance is a peer and is also updated: relationship state wins, the renderer still tints it.
+    expect(h.states.get('aws_instance.app[1]')).toBe('peer');
+    expect(h.states.get('aws_lambda_function.processor')).not.toBe('dim');
+    expect(h.states.get('aws_vpc.main')).toBe('dim');
+    expect(h.links).toEqual(computeHighlights(g, app0, null).links);
+  });
+
+  it('combines with a type highlight and still lets hover light a dimmed resource', () => {
+    const typed = computeHighlights(g, null, null, 'aws_kms_key', 'create');
+    expect(typed.states.get('aws_kms_key.data')).toBe('type');
+    expect(typed.states.get('aws_sqs_queue.orders_dlq')).toBe('none');
+    expect(typed.states.get('aws_vpc.main')).toBe('dim');
+    expect(computeHighlights(g, null, 'aws_vpc.main', null, 'all').states.get('aws_vpc.main')).toBe('hover');
   });
 });

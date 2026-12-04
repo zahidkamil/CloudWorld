@@ -45,6 +45,44 @@ and `engine/security` stays on disk.
 World instruction sets (`worlds/modern-city`, `haunted-world`, `aqua-world`), the `create-cloudworld-world` Skill,
 the `world-builder` agent and the `create-world` Kiro Workflow are written. Modern City and Haunted World are `built`; Aqua is built in Task 11.
 
+## Plan Changes View (new spec, approved December 3, 2026)
+
+Spec: `.kiro/specs/plan-changes/`. A **Changes** dropdown tints what a plan adds (green), modifies (bright yellow), removes
+(red) or replaces (white) and labels each tinted resource; the rest fades like a selection, and both panels show the
+changes in colour. Built on the `plan-changes` branch, all tasks together at the owner's request.
+
+| #   | Task                                                | Status                      |
+| --- | --------------------------------------------------- | --------------------------- |
+| C1  | Spec and both change samples                        | ✅ Done (awaiting approval) |
+| C2  | Changes dropdown and tinted 3D view                 | ✅ Done (awaiting approval) |
+| C3  | Safe field diff and inspector details               | ✅ Done (awaiting approval) |
+| C4  | Colours in the legend, inspector lists and labels   | ✅ Done (awaiting approval) |
+| C5  | Verification and documentation                      | ✅ Done (awaiting approval) |
+| C6  | Owner feedback: lighter tint, white replace, labels | ✅ Done (awaiting approval) |
+| C7  | Tint glow per environment (less in dark scenes)     | ✅ Done (awaiting approval) |
+
+Decisions: plans still load by upload, paste or sample (no CLI or local server); redaction cannot be turned off;
+replacements are white and their own dropdown choice; the tint is a light wash that keeps each model's own colours;
+every tinted resource is labelled; the inspector lists every changed field like `terraform plan`; the change samples
+are the original samples edited in Terraform's JSON plan format by `scripts/make-change-samples.mjs`.
+
+## Plan Changes summary
+
+- The parser now keeps a display-safe field diff for every create, update, delete and replace: old → new text per
+  field, "(known after apply)", the fields that force a replacement, the replacement order and Terraform's reason.
+  Values Terraform marks sensitive on either side, and secret-looking keys, never leave the parser; only "sensitive value
+  changed" is shown. Deposed objects are skipped with a warning.
+- The tint is a translucent wash (painted colours 30%, windows 35%) so every model keeps its own colours and details;
+  the neon base ring takes the change colour almost fully. Every tinted resource gets a compact label with its symbol
+  and a border in the change colour, visible from any distance.
+- The tint's glow is set per scene palette (`changeGlow`): 0.16 by default for bright scenes, 0.08 in Haunted World
+  and Modern City's night preset. `validate:worlds` fails a dark scene above 0.12, and the `create-cloudworld-world`
+  skill and `create-world` workflow tell new worlds to set it for their environment.
+- Dimmed and faded materials now draw in a single pass, so the Changes view (and selection focus) uses fewer draw calls
+  than the normal world: 463 vs 494 for Multi-region changes in Modern City, 533 vs 568 in Haunted World.
+- Single-AZ changes (+2 ~5 -1 -/+1, 23 landmarks) and Multi-region changes (+3 ~5 -2 -/+1, 63 landmarks) are bundled.
+- 253 unit tests and 84 Playwright tests pass on Chromium, Firefox and WebKit.
+
 ## Cross-browser coverage
 
 `npm run test:e2e` runs every functional test on Chromium, Firefox, and WebKit (21 tests at Task 1):
@@ -57,6 +95,12 @@ Start menu (World, Settings), world select, mission picker, saved defaults, lock
 rule (open sensitive ports) are done. Attack paths across resources, more rules, and 3D finding markers stay in Task 9.
 Hooks added: visual review (Playwright MCP), Blender model review (Blender MCP), GLB validation on save. The `create-world` workflow now takes
 a plain description and deduces the world name.
+
+## Linked-resource labels (after G10, awaiting approval)
+
+- Selecting a resource now also names every resource linked to it: direct dependencies get a cyan-bordered label and
+  shared peers an amber dashed one, matching their connection lines. Linked labels are smaller than the selected label,
+  drawn below it, and visible at any camera distance. Clearing the selection removes them.
 
 ## G10 summary
 

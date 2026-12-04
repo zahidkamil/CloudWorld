@@ -117,7 +117,15 @@ run the full test suite. You can also follow the same steps by hand with `/creat
    - `models`: each key to `{ file, scale, yOffset, height }`. `height` is measured at export; labels and the
      selection beacon sit above it.
    - `scene` (and optional `nightScene`): background, ground, earth, base, roof, accent, glow, sky and ground
-     light, key light and intensities, decor, fog. The renderer reads these, so no palette lives in code.
+     light, key light and intensities, decor, fog, and `changeGlow`. The renderer reads these, so no palette lives in code.
+   - `changeGlow` sets how strongly the **Changes view** tint glows on a changed model (the dropdown that tints what a
+     plan adds, modifies, removes or replaces). Base it on the environment, one value per scene palette:
+     - Bright daylight scenes keep the default 0.16 (omit the key), as Modern City does by day.
+     - Dark scenes (night skies, deep water, dim caves) use about 0.06 to 0.1. In the dark the glow outshines the lit
+       paint, so a higher value turns changed models into flat glowing silhouettes and hides their own colours.
+       Haunted World and Modern City's night preset use 0.08.
+     - `npm run validate:worlds` fails when a scene with a dark background (relative luminance below 0.05) leaves
+       `changeGlow` above 0.12. Set it in `build_library.py` too, so a rebuild keeps it.
    - `streets`: road, sidewalk, optional lane marking and crosswalk, lamp post and glow, `lightPools` for dark
      worlds, optional street-tree colours. Every district gets a ring road with these colours.
    - `props`: `[{ file, placement: road|sidewalk|lot, perDistrict, scale }]`, placed deterministically.
@@ -131,6 +139,10 @@ run the full test suite. You can also follow the same steps by hand with `/creat
 10. **Verify in the app.** Run `npm run build`, serve it, and use Playwright (MCP or `scripts/capture.mjs`)
     to capture the sample plan in the new world. Compare with the reference image. Fix and repeat until the
     world looks cohesive. Capture `public/worlds/<id>/preview.webp` from the real scene.
+    Then load the **Single-AZ changes** sample, pick **All changes** in the Changes dropdown and capture a close-up of
+    a few tinted models (repeat with the night preset if the world has `nightScene`). Each tinted model must keep its
+    own colours and details under a light wash of green, yellow, red or white. If the tint looks like a solid glowing
+    shape, lower that scene's `changeGlow`; if changed models are hard to spot in a bright scene, raise it toward 0.16.
 11. **Run checks.** `npm run validate`, `npm run test:e2e`. Switching to the new world must not change graph,
     selection, or findings. Update `status` to `built` only when every entry is built.
 12. **Report** to the user with screenshots and the model list. Commit only after the user approves.
@@ -156,5 +168,7 @@ run the full test suite. You can also follow the same steps by hand with `/creat
 - [ ] `legend/*.webp` thumbnail exists for every unique resource GLB
 - [ ] Hovering a resource enlarges it while scenery does not
 - [ ] `library.json` written and registered
+- [ ] `changeGlow` suits each scene's light (default 0.16 in bright scenes, about 0.06 to 0.1 in dark ones), and a
+      Changes view close-up shows tinted models keeping their own colours
 - [ ] Screenshot compared with the reference
 - [ ] `npm run validate` and `npm run test:e2e` pass

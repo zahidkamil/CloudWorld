@@ -1,5 +1,6 @@
 import { Color, MeshStandardMaterial } from 'three';
 import type { HighlightState } from '@/engine/graph/highlight';
+import { CHANGE_TINT_EMISSIVE_MIX, CHANGE_TINT_GLOW, CHANGE_TINT_MIX } from './changeColors';
 
 /** Materials are shared by everything with the same colour and highlight state (R: reuse geometries and materials). */
 const cache = new Map<string, MeshStandardMaterial>();
@@ -38,7 +39,16 @@ export const HIGHLIGHT_COLOR: Record<HighlightState, string> = {
   none: '#000000',
 };
 
-export function materialFor(look: MaterialLook, state: HighlightState): MeshStandardMaterial {
+/**
+ * `tint` is the Changes view colour of a changed resource. It moves the surface toward that colour and makes it
+ * glow softly (`tintGlow`, set per world); without it the look is unchanged. Tinted resources are never dimmed.
+ */
+export function materialFor(
+  look: MaterialLook,
+  state: HighlightState,
+  tint?: string,
+  tintGlow = CHANGE_TINT_GLOW,
+): MeshStandardMaterial {
   const key = [
     look.color,
     look.emissive ?? '',
@@ -46,6 +56,8 @@ export function materialFor(look: MaterialLook, state: HighlightState): MeshStan
     look.roughness ?? 0.7,
     look.metalness ?? 0.05,
     state,
+    tint ?? '',
+    tint ? tintGlow : '',
   ].join('|');
   const hit = cache.get(key);
   if (hit) return hit;
@@ -71,6 +83,16 @@ export function materialFor(look: MaterialLook, state: HighlightState): MeshStan
     material.emissiveIntensity = highlight;
   } else if (highlight > 0 && look.emissive) {
     material.emissiveIntensity = baseGlow + highlight;
+  }
+  if (tint) {
+    const color = new Color(tint);
+    material.color.lerp(color, CHANGE_TINT_MIX);
+    if (look.emissive) {
+      material.emissive.lerp(color, CHANGE_TINT_EMISSIVE_MIX);
+    } else {
+      material.emissive = color;
+      material.emissiveIntensity = Math.max(tintGlow, highlight);
+    }
   }
   cache.set(key, material);
   return material;

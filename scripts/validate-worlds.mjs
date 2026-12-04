@@ -29,6 +29,43 @@ const KEY =
 /** Looks must paint a picture: silhouette, materials, colours, and what it means for the AWS resource. */
 const MIN_LOOK = 40;
 
+/** Glow of the Changes view tint when a scene palette sets no `changeGlow` (matches CHANGE_TINT_GLOW in the app). */
+export const DEFAULT_CHANGE_GLOW = 0.16;
+/** Dark scenes must use at most this much glow, or tinted models turn into glowing silhouettes. */
+export const DARK_SCENE_MAX_CHANGE_GLOW = 0.12;
+/** A scene whose background is darker than this relative luminance (night skies, deep water) counts as dark. */
+export const DARK_BACKGROUND_LUMINANCE = 0.05;
+
+/** WCAG relative luminance of a `#rrggbb` colour, from 0 (black) to 1 (white). */
+export function relativeLuminance(hex) {
+  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const [r, g, b] = channels.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * The Changes view tints changed models and adds a soft glow. Bright scenes keep the default; dark scenes (like
+ * Haunted World, or a night preset) must lower `changeGlow` so tinted models keep their own colours.
+ */
+export function changeGlowProblems(id, library) {
+  const problems = [];
+  for (const key of ['scene', 'nightScene']) {
+    const scene = library?.[key];
+    if (!scene || typeof scene.background !== 'string' || !/^#[0-9a-f]{6}$/i.test(scene.background)) continue;
+    const glow = typeof scene.changeGlow === 'number' ? scene.changeGlow : DEFAULT_CHANGE_GLOW;
+    if (
+      relativeLuminance(scene.background) < DARK_BACKGROUND_LUMINANCE &&
+      glow > DARK_SCENE_MAX_CHANGE_GLOW
+    ) {
+      problems.push(
+        `${id}: library.json ${key} has a dark background (${scene.background}); set "changeGlow" to about 0.06 to 0.1 ` +
+          `so changed models keep their own colours in the Changes view (bright scenes keep the default ${DEFAULT_CHANGE_GLOW})`,
+      );
+    }
+  }
+  return problems;
+}
+
 /** Parses the small front-matter subset we use: `key: value` lines and `- item` lists. */
 export function parseFrontMatter(text) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
@@ -204,6 +241,7 @@ export function validateWorld(id, dir, root, publicDir) {
         ) {
           errors.push(`${id}: built world needs a valid preview file named by library.json`);
         }
+        errors.push(...changeGlowProblems(id, library));
       } catch {
         errors.push(`${id}: library.json is not valid JSON`);
       }

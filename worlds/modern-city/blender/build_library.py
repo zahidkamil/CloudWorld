@@ -824,7 +824,7 @@ kit = Kit(OUT, glow="#ffd479", neon="#5ff0e6")
 info = {i["file"]: i for i in kit.build_all(FACTORIES)}
 
 scene = {'background': '#a6d8f5', 'ground': '#8fa874', 'earth': '#c47a52', 'base': '#e9dcc3', 'roof': '#cfd3dc', 'accent': '#ff7f6e', 'glow': '#ffd479', 'skyLight': '#d6ecff', 'groundLight': '#9a8452', 'keyLight': '#ffe2b0', 'keyIntensity': 2.5, 'fillIntensity': 0.9, 'decor': 'blossom', 'fog': 1.0}
-night_scene = {'background': '#0a1230', 'ground': '#2c3b3a', 'earth': '#2a2f4a', 'base': '#3a4660', 'roof': '#2a5470', 'accent': '#ff6fa3', 'glow': '#ffd479', 'skyLight': '#637cd2', 'groundLight': '#28355d', 'keyLight': '#b2c5ff', 'keyIntensity': 2.0, 'fillIntensity': 1.0, 'decor': 'blossom', 'fog': 1.0}
+night_scene = {'background': '#0a1230', 'ground': '#2c3b3a', 'earth': '#2a2f4a', 'base': '#3a4660', 'roof': '#2a5470', 'accent': '#ff6fa3', 'glow': '#ffd479', 'skyLight': '#637cd2', 'groundLight': '#28355d', 'keyLight': '#b2c5ff', 'keyIntensity': 2.0, 'fillIntensity': 1.0, 'decor': 'blossom', 'fog': 1.0, 'changeGlow': 0.08}
 SKY_CFG = {'top': '#3b9bdd', 'horizon': '#c8edff', 'bottom': '#cceaf6', 'sun': {'color': '#fff4c7', 'halo': '#ffd479', 'size': 10, 'direction': [-0.55, 0.25, -0.65]}, 'clouds': {'color': '#f7fbff', 'count': 10, 'opacity': 0.38, 'speed': 0.22}}
 NIGHT_SKY_CFG = {'top': '#03091f', 'horizon': '#172b58', 'bottom': '#090d25', 'moon': {'color': '#dbe8ff', 'halo': '#6aa7ff', 'size': 8, 'direction': [-0.55, 0.26, -0.65]}, 'stars': {'color': '#e8f3ff', 'count': 520, 'size': 0.2, 'opacity': 0.9}, 'clouds': {'color': '#6680a7', 'count': 5, 'opacity': 0.11, 'speed': 0.1}}
 

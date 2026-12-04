@@ -1,10 +1,14 @@
 import { create } from 'zustand';
+import type { ChangeFilter } from '@/engine/graph/changes';
 
 /** What the player is looking at. The 3D scene, the inspector, and the legend all read this one store. */
 interface SelectionState {
   selectedId: string | null;
   /** A resource type selected from the legend. It highlights every matching resource. */
   selectedType: string | null;
+  /** The Changes dropdown: which planned changes are tinted. Resets to `off` when a new plan loads. */
+  changeFilter: ChangeFilter;
+  setChangeFilter: (filter: ChangeFilter) => void;
   hoveredId: string | null;
   /** Bumps when the camera should fly to `focusId`. */
   focus: { id: string; nonce: number } | null;
@@ -24,6 +28,8 @@ interface SelectionState {
 export const useSelection = create<SelectionState>((set) => ({
   selectedId: null,
   selectedType: null,
+  changeFilter: 'off',
+  setChangeFilter: (changeFilter) => set({ changeFilter }),
   showLabels: false,
   hoveredId: null,
   focus: null,
@@ -35,5 +41,6 @@ export const useSelection = create<SelectionState>((set) => ({
   focusOn: (id) =>
     set((s) => ({ selectedId: id, selectedType: null, focus: { id, nonce: (s.focus?.nonce ?? 0) + 1 } })),
   fit: () => set((s) => ({ selectedId: null, selectedType: null, fitNonce: s.fitNonce + 1 })),
-  clear: () => set({ selectedId: null, selectedType: null, hoveredId: null, focus: null }),
+  clear: () =>
+    set({ selectedId: null, selectedType: null, hoveredId: null, focus: null, changeFilter: 'off' }),
 }));

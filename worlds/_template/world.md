@@ -52,6 +52,10 @@ silhouette references only. Add 3 or more bullets, each saying what to borrow (s
 
 Key light direction and colour, fill, fog, time of day, bloom, particles.
 
+Changes view glow (`changeGlow` in each scene palette): how strongly changed resources glow when the Changes dropdown
+tints them. Bright scenes keep the default 0.16; dark scenes (night, deep water) use about 0.06 to 0.1 so tinted
+models keep their own colours.
+
 ## Camera
 
 Default angle, zoom limits, any framing notes.

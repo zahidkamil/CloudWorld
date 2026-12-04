@@ -69,6 +69,7 @@ export function buildGraph(plan: ParsedPlan): InfrastructureGraph {
       attributes: safeAttributes(r, entry.attributes),
       ...(openIngress ? { exposure: { openIngress } } : {}),
       action: r.action,
+      ...(r.change ? { change: r.change } : {}),
     };
   });
 

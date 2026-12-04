@@ -96,7 +96,7 @@ describe('world library', () => {
     const parsed = worldLibrarySchema.parse({
       ...library,
       scene,
-      nightScene: { ...scene, fog: 1.6 },
+      nightScene: { ...scene, fog: 1.6, changeGlow: 0.08 },
       globe: {
         space: '#000011',
         ocean: '#1133aa',
@@ -133,6 +133,10 @@ describe('world library', () => {
       },
     });
     expect(parsed.props).toHaveLength(1);
+    // The Changes view glow is kept per scene (dark scenes use less); the default applies when it is missing.
+    expect(parsed.nightScene?.changeGlow).toBe(0.08);
+    expect(parsed.scene?.changeGlow).toBeUndefined();
+    expect(() => worldLibrarySchema.parse({ ...library, scene: { ...scene, changeGlow: 0.9 } })).toThrow();
     expect(parsed.ambient?.actors[0]).toMatchObject({
       kind: 'walker',
       placement: 'sidewalk',

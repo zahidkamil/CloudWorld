@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadWorldLibrary, type WorldLibrary } from '@/themes/library';
 import { useSelection } from '@/app/selection';
 import { useSession } from '@/app/store';
+import { CHANGE_KINDS, changeTints as tintsFor, type ChangeKind } from '@/engine/graph/changes';
 import { computeHighlights, NO_HIGHLIGHTS } from '@/engine/graph/highlight';
 import { layoutGraph } from '@/engine/layout/layout';
 import { mapConnections } from '@/engine/places';
@@ -47,6 +48,7 @@ const PALETTES: Record<string, ScenePalette> = {
     fillIntensity: 1.05,
     decor: 'pine',
     fog: 0.9,
+    changeGlow: 0.08,
   },
 };
 
@@ -63,6 +65,7 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
   const selectedId = useSelection((s) => s.selectedId);
   const hoveredId = useSelection((s) => s.hoveredId);
   const selectedType = useSelection((s) => s.selectedType);
+  const changeFilter = useSelection((s) => s.changeFilter);
   const showLabels = useSelection((s) => s.showLabels);
   const focus = useSelection((s) => s.focus);
   const fitNonce = useSelection((s) => s.fitNonce);
@@ -114,9 +117,21 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
       : 0;
   }, [activeLibrary?.ambient?.actors, layout.districts, layout.lots, lightingPreset]);
   const highlights = useMemo(
-    () => (graph ? computeHighlights(graph, selectedId, hoveredId, selectedType) : NO_HIGHLIGHTS),
-    [graph, selectedId, hoveredId, selectedType],
+    () =>
+      graph ? computeHighlights(graph, selectedId, hoveredId, selectedType, changeFilter) : NO_HIGHLIGHTS,
+    [graph, selectedId, hoveredId, selectedType, changeFilter],
   );
+  const changeTints = useMemo(
+    () => (graph ? tintsFor(graph, changeFilter) : new Map<string, ChangeKind>()),
+    [graph, changeFilter],
+  );
+  const tintCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const kind of changeTints.values()) counts[kind] = (counts[kind] ?? 0) + 1;
+    return CHANGE_KINDS.filter((kind) => counts[kind])
+      .map((kind) => `${kind}:${counts[kind]}`)
+      .join(',');
+  }, [changeTints]);
   const selectedKnown = graph?.resources.some((r) => r.id === selectedId) ?? false;
   const highlightCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -153,6 +168,8 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
         'data-ambient-actors': view === 'diorama' ? String(ambientActorCount) : '0',
         'data-connection-links': String(highlights.links.length),
         'data-focus-mode': selectedKnown || selectedType ? 'true' : 'false',
+        'data-change-filter': changeFilter,
+        'data-change-tints': view === 'diorama' ? tintCounts : '',
       }}
     >
       {view === 'orbit' && graph && activeLibrary?.globe ? (
@@ -166,6 +183,8 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
             layout={layout}
             palette={palette}
             highlights={highlights}
+            changeTints={changeTints}
+            changeFocus={changeFilter !== 'off'}
             selectedId={selectedKnown ? selectedId : null}
             hoveredId={hoveredId}
             showLabels={showLabels}

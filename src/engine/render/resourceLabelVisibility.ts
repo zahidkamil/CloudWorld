@@ -15,18 +15,32 @@ export function isPriorityLabel(
   return resourceId === hoveredId || state === 'primary' || state === 'type';
 }
 
-/** Selected and hovered resources are named even when the all-label layer is off. */
+/**
+ * Resources linked to the selection: direct dependencies and shared peers. These states only exist while a resource
+ * is selected, so their labels appear with a selection and disappear when it is cleared.
+ */
+export function isLinkedLabel(state: HighlightState): boolean {
+  return state === 'dependency' || state === 'peer';
+}
+
+/**
+ * Selected, hovered and linked resources are named even when the all-label layer is off, and so is every resource
+ * the Changes view tints (`changed`).
+ */
 export function shouldShowResourceLabel(
   state: HighlightState,
   resourceId: string,
   hoveredId: string | null,
   showLabels: boolean,
+  changed = false,
 ): boolean {
-  return showLabels || isPriorityLabel(state, resourceId, hoveredId);
+  return showLabels || changed || isPriorityLabel(state, resourceId, hoveredId) || isLinkedLabel(state);
 }
 
-/** Whether a label should be on screen now. Priority labels ignore distance; the all-label layer does not. */
-export function isLabelInRange(priority: boolean, distance: number, showLayer = false): boolean {
-  // The explicit Labels control always reveals the layer. Ordinary labels remain decluttered by distance.
-  return showLayer || priority || distance <= NEAR_LABEL_DISTANCE;
+/**
+ * Whether a label should be on screen now. Priority and linked labels ignore distance, because a link can reach
+ * another Region far from the camera. The all-label layer ignores distance too; ordinary labels do not.
+ */
+export function isLabelInRange(anyDistance: boolean, distance: number, showLayer = false): boolean {
+  return showLayer || anyDistance || distance <= NEAR_LABEL_DISTANCE;
 }

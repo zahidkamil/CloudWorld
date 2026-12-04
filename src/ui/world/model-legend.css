@@ -138,6 +138,40 @@
   font-size: 0.64rem;
 }
 
+/* Changes view: coloured counts per type (Terraform symbols), and unchanged types recede. */
+.model-legend__changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.model-legend__copy strong.change-text--create,
+.model-legend__changes .change-text--create {
+  color: var(--change-create);
+}
+.model-legend__copy strong.change-text--update,
+.model-legend__changes .change-text--update {
+  color: var(--change-update);
+}
+.model-legend__copy strong.change-text--delete,
+.model-legend__changes .change-text--delete {
+  color: var(--change-delete);
+}
+.model-legend__copy strong.change-text--replace,
+.model-legend__changes .change-text--replace {
+  color: var(--change-replace);
+}
+.model-legend li button.is-unchanged {
+  opacity: 0.42;
+}
+.model-legend li button.is-unchanged:hover,
+.model-legend li button.is-unchanged:focus-visible,
+.model-legend li button.is-unchanged.is-active {
+  opacity: 1;
+}
+
 @media (max-width: 900px) {
   .model-legend {
     display: none;

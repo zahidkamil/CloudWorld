@@ -21,6 +21,10 @@ interface LandmarkProps {
   z: number;
   look: LandmarkLook;
   state: HighlightState;
+  /** Changes view colour for a changed resource. */
+  tint?: string;
+  /** Glow of the tint, from the world's scene palette (`changeGlow`). */
+  tintGlow?: number;
   hovered: boolean;
   reducedMotion: boolean;
   onSelect: (id: string) => void;
@@ -38,6 +42,8 @@ export function Landmark({
   z,
   look,
   state,
+  tint,
+  tintGlow,
   hovered,
   reducedMotion,
   onSelect,
@@ -46,11 +52,16 @@ export function Landmark({
   const geometry = landmarkGeometry(kind);
   const materials = useMemo(
     () => ({
-      body: materialFor({ color: look.body, roughness: 0.78 }, state),
-      trim: materialFor({ color: look.trim, roughness: 0.6 }, state),
-      glow: materialFor({ color: look.glow, emissive: look.glow, glow: 1.1, roughness: 0.4 }, state),
+      body: materialFor({ color: look.body, roughness: 0.78 }, state, tint, tintGlow),
+      trim: materialFor({ color: look.trim, roughness: 0.6 }, state, tint, tintGlow),
+      glow: materialFor(
+        { color: look.glow, emissive: look.glow, glow: 1.1, roughness: 0.4 },
+        state,
+        tint,
+        tintGlow,
+      ),
     }),
-    [look.body, look.trim, look.glow, state],
+    [look.body, look.trim, look.glow, state, tint, tintGlow],
   );
   const dim = state === 'dim';
   const group = useRef<Group>(null);

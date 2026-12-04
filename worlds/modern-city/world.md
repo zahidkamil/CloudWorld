@@ -71,6 +71,8 @@ The planet rotates slowly while the pin labels stay readable. Enter diorama to r
 - Night variant (lighting preset, same models): deep navy sky, lit windows in warm yellow and cyan,
   lamp pools on roads, subtle bloom on emissive materials only. Inspired by the neon night city
   reference shared in chat. It is a preset of this world, not a separate world.
+- Changes view glow: the default 0.16 by day; `changeGlow` 0.08 in the night preset, so lit towers keep their own
+  colours under the tint.
 
 ## Camera
 
