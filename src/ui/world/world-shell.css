@@ -212,6 +212,25 @@
 .resource-label--hover {
   border-color: #fff;
 }
+/* Resources linked to the selection: smaller than the selected label, bordered in the colour of their
+   connection line (cyan for direct dependencies, amber for shared peers). */
+.resource-label--linked {
+  gap: 4px;
+  max-width: 220px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.resource-label--linked .resource-label__name {
+  max-width: 150px;
+}
+.resource-label--dependency {
+  border-color: #5eead4;
+}
+.resource-label--peer {
+  border-color: #fde68a;
+  border-style: dashed;
+}
 
 /* Compact orbit labels: Region codes remain readable without breaking at hyphens or covering the globe. */
 .globe-pin-label {

@@ -224,16 +224,31 @@ test.describe('legend highlighting and nameplates', () => {
     await expect(selectedLabel).toContainText('EC2 instance');
     await expect(selectedLabel).toContainText('web-east-0');
 
+    // Every resource linked to the selection is named too: dependencies (cyan) and shared peers (amber).
+    const linkedLabels = page.locator('.resource-label--linked');
+    await expect(page.locator('.resource-label--linked.resource-label--dependency').first()).toBeVisible();
+    await expect(page.locator('.resource-label--linked.resource-label--peer').first()).toBeVisible();
+    const linkedCount = await linkedLabels.count();
+    const highlights = (await canvas.getAttribute('data-highlights')) ?? '';
+    const counts = Object.fromEntries(highlights.split(',').map((p) => p.split(':') as [string, string]));
+    expect(linkedCount).toBe(Number(counts.dependency ?? 0) + Number(counts.peer ?? 0));
+
     await page.getByRole('button', { name: 'Labels' }).click();
     await expect(page.getByRole('button', { name: 'Labels' })).toHaveAttribute('aria-pressed', 'true');
-    // The explicit Labels control reveals every resource as a compact layer.
+    // The explicit Labels control reveals every resource; unrelated ones use the compact layer style.
     await expect(page.locator('.resource-label')).toHaveCount(60);
-    await expect(page.locator('.resource-label--layer')).toHaveCount(59);
+    await expect(page.locator('.resource-label--layer')).toHaveCount(59 - linkedCount);
     await page.getByRole('button', { name: 'Labels' }).click();
     await expect(page.getByRole('button', { name: 'Labels' })).toHaveAttribute('aria-pressed', 'false');
-    // Selection label remains after the all-label layer closes.
+    // Selection and linked labels remain after the all-label layer closes.
     await expect(page.locator('.resource-label--primary')).toHaveCount(1);
+    await expect(linkedLabels).toHaveCount(linkedCount);
     await expect(canvas).toHaveAttribute('data-selected', EC2);
+
+    // Clearing the selection removes the linked labels with it.
+    await page.getByRole('button', { name: /All resources/ }).click();
+    await expect(canvas).toHaveAttribute('data-selected', '');
+    await expect(linkedLabels).toHaveCount(0);
   });
 
   test('the legend highlights every resource of a selected type', async ({ page }) => {

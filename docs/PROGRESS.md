@@ -58,6 +58,12 @@ rule (open sensitive ports) are done. Attack paths across resources, more rules,
 Hooks added: visual review (Playwright MCP), Blender model review (Blender MCP), GLB validation on save. The `create-world` workflow now takes
 a plain description and deduces the world name.
 
+## Linked-resource labels (after G10, awaiting approval)
+
+- Selecting a resource now also names every resource linked to it: direct dependencies get a cyan-bordered label and
+  shared peers an amber dashed one, matching their connection lines. Linked labels are smaller than the selected label,
+  drawn below it, and visible at any camera distance. Clearing the selection removes them.
+
 ## G10 summary
 
 - Haunted World now has nine original Blender actor models inspired by classic gothic and Halloween cinema: zombies,
