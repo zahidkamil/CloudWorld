@@ -6,6 +6,7 @@ import { detectWebGL } from '@/engine/render/webgl';
 import { BUNDLED_SAMPLES } from '@/samples';
 import { loadWorldLibrary } from '@/themes/library';
 import { BUILT_IN_WORLDS } from '@/themes/worlds';
+import { ChangeFilterSelect } from './ChangeFilterSelect';
 import { GraphInspector } from './GraphInspector';
 import { ModelLegend } from './ModelLegend';
 import { usePanelLayout } from './panelLayout';
@@ -113,6 +114,7 @@ export function WorldShell() {
         >
           Labels
         </button>
+        {worldView === 'diorama' && <ChangeFilterSelect graph={graph} />}
         <label className="hud-select">
           <span className="visually-hidden">Theme</span>
           <select value={themeId} onChange={(e) => setTheme(e.target.value)} aria-label="Theme">

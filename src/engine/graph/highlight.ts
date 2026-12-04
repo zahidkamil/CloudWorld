@@ -1,3 +1,4 @@
+import { matchesChangeFilter, type ChangeFilter } from './changes';
 import { relationshipsOf } from './relations';
 import type { InfrastructureGraph } from './types';
 
@@ -22,12 +23,37 @@ export interface Highlights {
 
 export const NO_HIGHLIGHTS: Highlights = { states: new Map(), links: [] };
 
-/** Pure: reads the graph, never changes it. Theme and camera never affect the result. */
+/**
+ * Pure: reads the graph, never changes it. Theme and camera never affect the result.
+ * With a change filter, resources it matches are never dimmed (the renderer tints them) and every other resource
+ * dims unless the selection, a type highlight or hover already lights it. With the filter off nothing changes.
+ */
 export function computeHighlights(
   graph: InfrastructureGraph,
   selectedId: string | null,
   hoveredId: string | null,
   selectedType: string | null = null,
+  changeFilter: ChangeFilter = 'off',
+): Highlights {
+  const base = relationHighlights(graph, selectedId, hoveredId, selectedType);
+  if (changeFilter === 'off') return base;
+  const states = new Map(base.states);
+  for (const r of graph.resources) {
+    const state = states.get(r.id);
+    if (matchesChangeFilter(r, changeFilter)) {
+      if (state === undefined || state === 'dim') states.set(r.id, 'none');
+    } else if (state === undefined) {
+      states.set(r.id, 'dim');
+    }
+  }
+  return { states, links: base.links };
+}
+
+function relationHighlights(
+  graph: InfrastructureGraph,
+  selectedId: string | null,
+  hoveredId: string | null,
+  selectedType: string | null,
 ): Highlights {
   const selected = selectedId ? graph.resources.find((r) => r.id === selectedId) : undefined;
   if (!selected) {

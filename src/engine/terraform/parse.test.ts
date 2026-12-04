@@ -129,6 +129,85 @@ describe('parsePlan resources', () => {
   });
 });
 
+describe('parsePlan changes', () => {
+  it('attaches field changes, the replacement order and the reason', () => {
+    const plan = ok(
+      makePlan([
+        {
+          address: 'aws_instance.web',
+          type: 'aws_instance',
+          name: 'web',
+          actions: ['update'],
+          before: { instance_type: 't3.micro', ami: 'ami-1' },
+          after: { instance_type: 't3.small', ami: 'ami-1' },
+        },
+        {
+          address: 'aws_dynamodb_table.t',
+          type: 'aws_dynamodb_table',
+          name: 't',
+          actions: ['create', 'delete'],
+          before: { name: 'old' },
+          after: { name: 'new' },
+          replace_paths: [['name']],
+          action_reason: 'replace_because_cannot_update',
+        },
+        { address: 'aws_vpc.v', type: 'aws_vpc', name: 'v', actions: ['no-op'], before: {}, after: {} },
+      ]),
+    );
+    const [web, table, vpc] = plan.resources;
+    expect(web!.change).toEqual({
+      fields: [{ path: 'instance_type', before: 't3.micro', after: 't3.small' }],
+      omitted: 0,
+    });
+    expect(table!.change).toMatchObject({
+      replaceOrder: 'create-first',
+      reason: 'replace_because_cannot_update',
+      fields: [{ path: 'name', before: 'old', after: 'new', forcesReplacement: true }],
+    });
+    expect(vpc!.change).toBeUndefined();
+  });
+
+  it('skips deposed objects so every address stays unique, with a warning', () => {
+    const plan = ok(
+      makePlan([
+        { address: 'aws_instance.web', type: 'aws_instance', name: 'web', actions: ['create'] },
+        {
+          address: 'aws_instance.web',
+          type: 'aws_instance',
+          name: 'web',
+          actions: ['delete'],
+          deposed: '00000001',
+          before: { id: 'i-old' },
+          after: null,
+        },
+      ]),
+    );
+    expect(plan.resources.map((r) => r.address)).toEqual(['aws_instance.web']);
+    expect(plan.warnings).toContain('1 deposed object from an earlier replacement skipped.');
+  });
+
+  it('never puts a sensitive before or after value into the parsed plan', () => {
+    const plan = ok(
+      makePlan([
+        {
+          address: 'aws_lambda_function.f',
+          type: 'aws_lambda_function',
+          name: 'f',
+          actions: ['update'],
+          before: { environment: [{ variables: { API_KEY: 'old-secret-value' } }] },
+          before_sensitive: { environment: [{ variables: { API_KEY: true } }] },
+          after: { environment: [{ variables: { API_KEY: 'new-secret-value' } }] },
+          after_sensitive: { environment: [{ variables: { API_KEY: true } }] },
+        },
+      ]),
+    );
+    expect(JSON.stringify(plan)).not.toMatch(/old-secret-value|new-secret-value/);
+    expect(plan.resources[0]!.change!.fields).toEqual([
+      expect.objectContaining({ path: 'environment[0].variables.API_KEY', hidden: 'sensitive' }),
+    ]);
+  });
+});
+
 describe('parsePlan sensitive values', () => {
   it('drops values Terraform marked sensitive and secret-looking keys', () => {
     const plan = ok(

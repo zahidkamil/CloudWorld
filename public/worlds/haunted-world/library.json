@@ -36,7 +36,8 @@
     "keyIntensity": 2.3,
     "fillIntensity": 1.05,
     "decor": "pine",
-    "fog": 0.9
+    "fog": 0.9,
+    "changeGlow": 0.08
   },
   "streets": {
     "road": "#46435a",

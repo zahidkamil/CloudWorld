@@ -243,3 +243,139 @@
   font-size: 0.78rem;
   font-weight: 700;
 }
+
+/* Changes view: changed resources take the change colour and Terraform's symbol in the lists. */
+.inspector-link.is-changed {
+  font-weight: 700;
+}
+.inspector-link.change-text--create {
+  color: var(--change-create);
+}
+.inspector-link.change-text--update {
+  color: var(--change-update);
+}
+.inspector-link.change-text--delete {
+  color: var(--change-delete);
+}
+.inspector-link.change-text--replace {
+  color: var(--change-replace);
+}
+.inspector-link__symbol {
+  display: inline-block;
+  min-width: 1.9em;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  text-decoration: none;
+}
+.inspector-card dd.change-text--create {
+  color: var(--change-create);
+}
+.inspector-card dd.change-text--update {
+  color: var(--change-update);
+}
+.inspector-card dd.change-text--delete {
+  color: var(--change-delete);
+}
+.inspector-card dd.change-text--replace {
+  color: var(--change-replace);
+}
+
+/* The selected resource's planned change, in the style of terraform plan output. */
+.inspector-changes {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-left: 4px solid rgba(148, 163, 184, 0.45);
+  background: rgba(15, 23, 42, 0.72);
+}
+.inspector-changes.is-create {
+  border-left-color: var(--change-create);
+}
+.inspector-changes.is-update {
+  border-left-color: var(--change-update);
+}
+.inspector-changes.is-delete {
+  border-left-color: var(--change-delete);
+}
+.inspector-changes.is-replace {
+  border-left-color: var(--change-replace);
+}
+.inspector-changes h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.inspector-changes__fields > summary,
+.inspector-changes__later > summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 2px 0;
+}
+.inspector-changes__later {
+  margin-top: 4px;
+}
+.inspector-changes__later > summary {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}
+.inspector-changes .inspector-field {
+  display: grid;
+  gap: 1px;
+  padding: 4px 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+}
+.inspector-field__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-width: 0;
+}
+.inspector-field__symbol {
+  flex: none;
+  width: 1em;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-weight: 800;
+}
+.inspector-field__head code {
+  color: #e2e8f0;
+}
+.inspector-field__forces {
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--change-replace);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.inspector-field__values {
+  padding-left: calc(1em + 6px);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+.inspector-field__before {
+  color: #cbd5e1;
+}
+/* List spans are dimmed by default; change colours must win inside the change section and links. */
+.graph-inspector .inspector-link span {
+  color: inherit;
+}
+.inspector-changes .change-text--create {
+  color: var(--change-create);
+}
+.inspector-changes .change-text--update {
+  color: var(--change-update);
+}
+.inspector-changes .change-text--delete {
+  color: var(--change-delete);
+}
+.inspector-changes .change-text--replace {
+  color: var(--change-replace);
+}
+.inspector-changes .inspector-field__before {
+  color: #cbd5e1;
+}
+.inspector-changes .inspector-field__forces {
+  color: var(--change-replace);
+}

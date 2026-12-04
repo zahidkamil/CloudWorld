@@ -2,6 +2,7 @@ import { Html } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useState } from 'react';
 import { Vector3 } from 'three';
+import { CHANGE_SYMBOL, CHANGE_VERB, type ChangeKind } from '@/engine/graph/changes';
 import type { HighlightState } from '@/engine/graph/highlight';
 import { isLabelInRange, isLinkedLabel } from './resourceLabelVisibility';
 
@@ -12,6 +13,8 @@ interface ResourceLabelProps {
   type: string;
   name: string;
   state: HighlightState;
+  /** Set while the Changes view tints this resource: the label shows Terraform's symbol (+, ~, -, -/+). */
+  change?: ChangeKind;
   visible: boolean;
   /**
    * Hovered, selected or type-highlighted: shown from any distance and drawn above the other labels. Dependency and
@@ -33,6 +36,7 @@ export function ResourceLabel({
   type,
   name,
   state,
+  change,
   visible,
   priority,
   showLayer,
@@ -42,20 +46,38 @@ export function ResourceLabel({
   const [inRange, setInRange] = useState(true);
   // Labels of resources linked to the selection stay visible at any distance, below the selected and hovered labels.
   const linked = !priority && isLinkedLabel(state);
+  // So do the labels of every resource the Changes view tints, bordered in the change colour.
+  const changed = !priority && !linked && Boolean(change);
   useFrame(() => {
-    const next = isLabelInRange(priority || linked, camera.position.distanceTo(position), showLayer);
+    const next = isLabelInRange(
+      priority || linked || changed,
+      camera.position.distanceTo(position),
+      showLayer,
+    );
     if (next !== inRange) setInRange(next);
   });
   if (!visible || !inRange) return null;
-  const variant = linked ? ' resource-label--linked' : showLayer && !priority ? ' resource-label--layer' : '';
+  const variant = linked
+    ? ' resource-label--linked'
+    : changed
+      ? ` resource-label--changed resource-label--change-${change}`
+      : showLayer && !priority
+        ? ' resource-label--layer'
+        : '';
   return (
     <Html
       position={[x, y, z]}
       center
-      zIndexRange={priority ? [12, 9] : linked ? [8, 4] : [3, 0]}
+      zIndexRange={priority ? [12, 9] : linked || changed ? [8, 4] : [3, 0]}
       className={`resource-label resource-label--${state}${variant}`}
       pointerEvents="none"
     >
+      {change && (
+        <span className={`resource-label__change change-badge change-badge--${change}`}>
+          <span aria-hidden="true">{CHANGE_SYMBOL[change]}</span>
+          <span className="visually-hidden">{CHANGE_VERB[change]}: </span>
+        </span>
+      )}
       <span className="resource-label__type">{type}</span>
       <span className="resource-label__name">({name})</span>
     </Html>

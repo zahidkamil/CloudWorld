@@ -12,6 +12,11 @@
   --accent-strong: #6366f1;
   --teal: #5eead4;
   --orange: #fb923c;
+  /* Changes view: Terraform create, update, delete and replace. Text contrast is 6.5:1 or more on the panels. */
+  --change-create: #4ade80;
+  --change-update: #fde047;
+  --change-delete: #f87171;
+  --change-replace: #ffffff;
   --radius: 14px;
   --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-display: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
@@ -64,6 +69,48 @@ button:disabled {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Changes view text and badges. A Terraform symbol always accompanies the colour. */
+.change-text--create {
+  color: var(--change-create);
+}
+.change-text--update {
+  color: var(--change-update);
+}
+.change-text--delete {
+  color: var(--change-delete);
+}
+.change-text--replace {
+  color: var(--change-replace);
+}
+.change-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-weight: 800;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.change-badge--create {
+  color: #052e16;
+  background: var(--change-create);
+}
+.change-badge--update {
+  color: #422006;
+  background: var(--change-update);
+}
+.change-badge--delete {
+  color: #450a0a;
+  background: var(--change-delete);
+}
+.change-badge--replace {
+  color: #0f172a;
+  background: var(--change-replace);
 }
 
 @media (prefers-reduced-motion: reduce) {

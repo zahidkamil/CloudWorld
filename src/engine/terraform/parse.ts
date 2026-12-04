@@ -1,3 +1,5 @@
+import { diffChange } from './diff';
+import { sanitize } from './secrets';
 import {
   MAX_PLAN_BYTES,
   type ConfigModule,
@@ -7,39 +9,16 @@ import {
   type PlanAction,
   type PlanResource,
   type ProviderConfig,
+  type ResourceChange,
 } from './types';
+
+export { sanitize } from './secrets';
 
 type Rec = Record<string, unknown>;
 
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 const asArray = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const asString = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
-
-/** Keys that commonly carry secrets even when Terraform did not mark them sensitive. */
-const SECRET_KEY = /password|secret|token|private_key|access_key|credential|user_data/i;
-
-/**
- * Removes values Terraform marked sensitive (`mask` mirrors the value's shape) and secret-looking keys.
- * Returns undefined when the whole value is sensitive.
- */
-export function sanitize(value: unknown, mask: unknown): unknown {
-  if (mask === true) return undefined;
-  if (Array.isArray(value)) {
-    const masks = Array.isArray(mask) ? mask : [];
-    return value.map((item, i) => sanitize(item, masks[i])).filter((v) => v !== undefined);
-  }
-  if (isRec(value)) {
-    const masks = isRec(mask) ? mask : {};
-    const out: Rec = {};
-    for (const [key, item] of Object.entries(value)) {
-      if (SECRET_KEY.test(key)) continue;
-      const clean = sanitize(item, masks[key]);
-      if (clean !== undefined) out[key] = clean;
-    }
-    return out;
-  }
-  return value;
-}
 
 function actionOf(actions: unknown): PlanAction {
   const list = asArray(actions).filter((a): a is string => typeof a === 'string');
@@ -57,7 +36,14 @@ function moduleOfAddress(address: string): string | undefined {
 function collectResources(root: Rec, warnings: string[]): PlanResource[] {
   const out: PlanResource[] = [];
   let skippedNonAws = 0;
-  const push = (r: Rec, action: PlanAction, values: unknown, mask: unknown) => {
+  let skippedDeposed = 0;
+  const push = (
+    r: Rec,
+    action: PlanAction,
+    values: unknown,
+    mask: unknown,
+    changeOf?: () => ResourceChange | undefined,
+  ) => {
     const type = asString(r.type);
     const address = asString(r.address);
     if (!type || !address || r.mode === 'data') return;
@@ -67,6 +53,7 @@ function collectResources(root: Rec, warnings: string[]): PlanResource[] {
     }
     const index = typeof r.index === 'string' || typeof r.index === 'number' ? r.index : undefined;
     const clean = sanitize(isRec(values) ? values : {}, mask);
+    const change = changeOf?.();
     out.push({
       address,
       type,
@@ -76,12 +63,18 @@ function collectResources(root: Rec, warnings: string[]): PlanResource[] {
       action,
       providerConfigKey: asString(r.provider_config_key),
       values: isRec(clean) ? clean : {},
+      ...(change ? { change } : {}),
     });
   };
 
   const changes = asArray(root.resource_changes).filter(isRec);
   if (changes.length > 0) {
     for (const rc of changes) {
+      // A deposed object is an older copy of the same address, left over from an earlier replacement.
+      if (rc.deposed !== undefined && rc.deposed !== null) {
+        if (rc.mode !== 'data') skippedDeposed += 1;
+        continue;
+      }
       const change = isRec(rc.change) ? rc.change : {};
       const action = actionOf(change.actions);
       const useAfter = change.after !== null && change.after !== undefined;
@@ -90,6 +83,7 @@ function collectResources(root: Rec, warnings: string[]): PlanResource[] {
         action,
         useAfter ? change.after : change.before,
         useAfter ? change.after_sensitive : change.before_sensitive,
+        () => diffChange(change, action, rc.action_reason),
       );
     }
   } else {
@@ -103,6 +97,11 @@ function collectResources(root: Rec, warnings: string[]): PlanResource[] {
   }
   if (skippedNonAws > 0) {
     warnings.push(`${skippedNonAws} non-AWS resource${skippedNonAws === 1 ? '' : 's'} skipped (AWS only).`);
+  }
+  if (skippedDeposed > 0) {
+    warnings.push(
+      `${skippedDeposed} deposed object${skippedDeposed === 1 ? '' : 's'} from an earlier replacement skipped.`,
+    );
   }
   return out;
 }

@@ -21,4 +21,9 @@ export interface ScenePalette {
   decor: 'blossom' | 'pine';
   /** Fog density multiplier (1 = default distance fog). */
   fog?: number;
+  /**
+   * Glow of the Changes view tint on a changed model (0.16 when omitted). Dark scenes need less, so tinted models keep
+   * their own colours instead of turning into glowing silhouettes.
+   */
+  changeGlow?: number;
 }

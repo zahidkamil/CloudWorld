@@ -36,6 +36,12 @@ describe('shouldShowResourceLabel', () => {
     expect(shouldShowResourceLabel('none', 'other', null, false)).toBe(false);
   });
 
+  it('names every resource the Changes view tints, and no other unrelated resource', () => {
+    expect(shouldShowResourceLabel('none', 'new-topic', null, false, true)).toBe(true);
+    expect(shouldShowResourceLabel('none', 'unchanged', null, false, false)).toBe(false);
+    expect(shouldShowResourceLabel('dim', 'unchanged', null, false)).toBe(false);
+  });
+
   it('treats hovered, selected and type-highlighted resources as priority labels', () => {
     expect(isPriorityLabel('none', 'a', 'a')).toBe(true);
     expect(isPriorityLabel('primary', 'a', null)).toBe(true);

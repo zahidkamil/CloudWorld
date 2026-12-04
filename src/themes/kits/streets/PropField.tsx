@@ -70,6 +70,8 @@ export function PropInstances({
           material.transparent = opacity < 1 || material.transparent;
           material.opacity *= opacity;
           material.depthWrite = opacity >= 0.99 && material.depthWrite;
+          // A faded double-sided material would otherwise take two draw calls (back faces, then front faces).
+          material.forceSinglePass = opacity < 1 || material.forceSinglePass;
           return material;
         });
         out.push({

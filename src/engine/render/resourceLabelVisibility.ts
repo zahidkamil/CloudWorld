@@ -23,14 +23,18 @@ export function isLinkedLabel(state: HighlightState): boolean {
   return state === 'dependency' || state === 'peer';
 }
 
-/** Selected, hovered and linked resources are named even when the all-label layer is off. */
+/**
+ * Selected, hovered and linked resources are named even when the all-label layer is off, and so is every resource
+ * the Changes view tints (`changed`).
+ */
 export function shouldShowResourceLabel(
   state: HighlightState,
   resourceId: string,
   hoveredId: string | null,
   showLabels: boolean,
+  changed = false,
 ): boolean {
-  return showLabels || isPriorityLabel(state, resourceId, hoveredId) || isLinkedLabel(state);
+  return showLabels || changed || isPriorityLabel(state, resourceId, hoveredId) || isLinkedLabel(state);
 }
 
 /**

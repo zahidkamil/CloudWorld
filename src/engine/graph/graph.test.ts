@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import sample from '@/samples/multi-region.plan.json';
+import { SECRET_TEXT, SENSITIVE_TEXT } from '@/engine/terraform/diff';
 import { makePlan } from '@/engine/terraform/testPlans';
 import { importPlan } from './importPlan';
 import type { InfrastructureGraph } from './types';
@@ -79,8 +80,19 @@ describe('bundled multi-region sample', () => {
     expect(g.groups.some((x) => x.kind === 'variable' && x.id === 'var.environment')).toBe(true);
   });
   it('shows no sensitive or unlisted attributes', () => {
-    const json = JSON.stringify(g);
-    expect(json).not.toMatch(/mock|user_data|password/i);
+    // Display attributes stay allowlisted. Planned changes name every field, but hidden fields never carry values.
+    const withoutChanges = g.resources.map(({ change: _change, ...r }) => r);
+    expect(JSON.stringify({ ...g, resources: withoutChanges })).not.toMatch(/mock|user_data|password/i);
+    expect(JSON.stringify(g)).not.toMatch(/mock/i);
+    const secretFields = g.resources
+      .flatMap((r) => r.change?.fields ?? [])
+      .filter((f) => /user_data|password/i.test(f.path));
+    expect(secretFields.length).toBeGreaterThan(0);
+    for (const field of secretFields) {
+      expect(field.hidden).toBeDefined();
+      expect([undefined, SENSITIVE_TEXT, SECRET_TEXT]).toContain(field.before);
+      expect([undefined, SENSITIVE_TEXT, SECRET_TEXT]).toContain(field.after);
+    }
     expect(g.resources.find((r) => r.id === 'aws_db_instance.east')!.attributes).toMatchObject({
       engine: 'postgres',
       multi_az: true,

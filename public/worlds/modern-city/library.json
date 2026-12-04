@@ -52,7 +52,8 @@
     "keyIntensity": 2.0,
     "fillIntensity": 1.0,
     "decor": "blossom",
-    "fog": 1.0
+    "fog": 1.0,
+    "changeGlow": 0.08
   },
   "streets": {
     "road": "#34363f",
