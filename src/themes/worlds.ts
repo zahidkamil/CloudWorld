@@ -29,6 +29,14 @@ export const ALL_WORLDS: readonly WorldCardInfo[] = [
     accent: '#fb923c',
     available: true,
   },
+  {
+    id: 'aws-icons',
+    name: 'AWS Icons',
+    tagline: 'The official AWS Architecture Icons, standing up in 3D',
+    blurb: 'Every service as its familiar AWS icon tile on a dark plinth',
+    accent: '#ff9900',
+    available: true,
+  },
 ];
 
 /**

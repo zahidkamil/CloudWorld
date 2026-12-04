@@ -45,7 +45,7 @@ export function Decor({
   palette: ScenePalette;
   opacity?: number;
 }): ReactElement | null {
-  const props = useMemo(() => rimProps(island), [island]);
+  const props = useMemo(() => (palette.decor === 'none' ? [] : rimProps(island)), [island, palette.decor]);
   const crowns = useRef<InstancedMesh>(null);
   const trunks = useRef<InstancedMesh>(null);
   const colors = useMemo(

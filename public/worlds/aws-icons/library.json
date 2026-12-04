@@ -1,0 +1,538 @@
+{
+  "version": 1,
+  "id": "aws-icons",
+  "name": "AWS Icons",
+  "globe": {
+    "space": "#0b1220",
+    "ocean": "#232f3e",
+    "land": "#ff9900",
+    "coast": "#ffd08a",
+    "ice": "#e6edf5",
+    "atmosphere": "#4f8dff",
+    "stars": "#ffffff",
+    "spin": 0.2
+  },
+  "palette": {
+    "sky": "#18233d",
+    "ground": "#3d4b66",
+    "earth": "#1a2332",
+    "base": "#2a3547",
+    "roof": "#232f3e",
+    "accent": "#ff9900",
+    "glow": "#ff9900"
+  },
+  "scene": {
+    "background": "#18233d",
+    "ground": "#3d4b66",
+    "earth": "#1a2332",
+    "base": "#2a3547",
+    "roof": "#232f3e",
+    "accent": "#ff9900",
+    "glow": "#ff9900",
+    "skyLight": "#a9bfe6",
+    "groundLight": "#222c3d",
+    "keyLight": "#fff1d6",
+    "keyIntensity": 2.4,
+    "fillIntensity": 1.1,
+    "decor": "none",
+    "fog": 0.6,
+    "changeGlow": 0.08
+  },
+  "sky": {
+    "top": "#101a33",
+    "horizon": "#2c3d63",
+    "bottom": "#18233d",
+    "stars": {
+      "color": "#ffffff",
+      "count": 300,
+      "size": 0.1,
+      "opacity": 0.7
+    }
+  },
+  "lighting": {
+    "preset": "day"
+  },
+  "camera": {
+    "elevation": 40,
+    "yaw": 45,
+    "minDistance": 7,
+    "maxDistance": 140
+  },
+  "models": {
+    "structure:region": {
+      "file": "models/region.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.56
+    },
+    "structure:az": {
+      "file": "models/aws-cloud.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.56
+    },
+    "structure:vpc": {
+      "file": "models/virtual-private-cloud-vpc.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.56
+    },
+    "structure:subnet": {
+      "file": "models/private-subnet.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.56
+    },
+    "family:compute": {
+      "file": "models/amazon-ec2.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "family:containers": {
+      "file": "models/amazon-elastic-container-service.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "family:serverless": {
+      "file": "models/aws-lambda.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "family:database": {
+      "file": "models/amazon-rds.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "family:storage": {
+      "file": "models/amazon-simple-storage-service.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "family:gateway": {
+      "file": "models/amazon-virtual-private-cloud.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "family:loadbalancer": {
+      "file": "models/elastic-load-balancing.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "family:edge": {
+      "file": "models/amazon-cloudfront.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "family:messaging": {
+      "file": "models/amazon-simple-queue-service.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "family:security": {
+      "file": "models/aws-identity-and-access-management.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "family:monitoring": {
+      "file": "models/amazon-cloudwatch.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "family:generic": {
+      "file": "models/aws-cloud.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.56
+    },
+    "aws_vpc": {
+      "file": "models/amazon-virtual-private-cloud.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_subnet": {
+      "file": "models/public-subnet.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.56
+    },
+    "aws_route_table": {
+      "file": "models/aws-cloud-map.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_route_table_association": {
+      "file": "models/aws-cloud-map.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_internet_gateway": {
+      "file": "models/aws-global-accelerator.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_nat_gateway": {
+      "file": "models/aws-site-to-site-vpn.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_eip": {
+      "file": "models/aws-direct-connect.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_network_acl": {
+      "file": "models/aws-network-firewall.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_vpc_endpoint": {
+      "file": "models/aws-privatelink.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_ec2_transit_gateway": {
+      "file": "models/aws-transit-gateway.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_vpc_peering_connection": {
+      "file": "models/aws-interconnect.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_instance": {
+      "file": "models/amazon-ec2.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_autoscaling_group": {
+      "file": "models/amazon-ec2-auto-scaling.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_launch_template": {
+      "file": "models/amazon-ec2-image-builder.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_spot_fleet_request": {
+      "file": "models/aws-batch.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_ecs_cluster": {
+      "file": "models/amazon-elastic-container-service.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_ecs_service": {
+      "file": "models/aws-fargate.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_ecs_task_definition": {
+      "file": "models/aws-app-runner.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_eks_cluster": {
+      "file": "models/amazon-elastic-kubernetes-service.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_eks_node_group": {
+      "file": "models/bottlerocket.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_ecr_repository": {
+      "file": "models/amazon-elastic-container-registry.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_lambda_function": {
+      "file": "models/aws-lambda.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_lambda_alias": {
+      "file": "models/aws-serverless-application-repository.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_sfn_state_machine": {
+      "file": "models/aws-step-functions.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_db_subnet_group": {
+      "file": "models/amazon-rds.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_db_instance": {
+      "file": "models/amazon-rds.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_rds_cluster": {
+      "file": "models/amazon-aurora.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_dynamodb_table": {
+      "file": "models/amazon-dynamodb.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_elasticache_cluster": {
+      "file": "models/amazon-elasticache.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_elasticache_replication_group": {
+      "file": "models/amazon-elasticache.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_opensearch_domain": {
+      "file": "models/amazon-opensearch-service.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_s3_bucket": {
+      "file": "models/amazon-simple-storage-service.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_ebs_volume": {
+      "file": "models/amazon-elastic-block-store.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_efs_file_system": {
+      "file": "models/amazon-efs.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_efs_mount_target": {
+      "file": "models/amazon-efs.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_backup_vault": {
+      "file": "models/aws-backup.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_lb": {
+      "file": "models/elastic-load-balancing.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_lb_target_group": {
+      "file": "models/elastic-load-balancing.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_lb_target_group_attachment": {
+      "file": "models/elastic-load-balancing.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_api_gateway_rest_api": {
+      "file": "models/amazon-api-gateway.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_apigatewayv2_api": {
+      "file": "models/amazon-api-gateway.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_sqs_queue": {
+      "file": "models/amazon-simple-queue-service.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_sns_topic": {
+      "file": "models/amazon-simple-notification-service.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_kinesis_stream": {
+      "file": "models/amazon-kinesis-data-streams.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_cloudwatch_event_rule": {
+      "file": "models/amazon-eventbridge.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_cloudwatch_event_target": {
+      "file": "models/amazon-eventbridge.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_route53_zone": {
+      "file": "models/amazon-route-53.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_route53_record": {
+      "file": "models/amazon-route-53.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_cloudfront_distribution": {
+      "file": "models/amazon-cloudfront.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_wafv2_web_acl": {
+      "file": "models/aws-waf.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_wafv2_web_acl_association": {
+      "file": "models/aws-waf.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_security_group": {
+      "file": "models/aws-security-hub.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_iam_role": {
+      "file": "models/aws-identity-and-access-management.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_iam_policy": {
+      "file": "models/aws-identity-and-access-management.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_iam_role_policy_attachment": {
+      "file": "models/aws-identity-and-access-management.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_kms_key": {
+      "file": "models/aws-key-management-service.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_secretsmanager_secret": {
+      "file": "models/aws-secrets-manager.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_cloudwatch_log_group": {
+      "file": "models/amazon-cloudwatch.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_cloudwatch_metric_alarm": {
+      "file": "models/aws-config.glb",
+      "scale": 0.7,
+      "yOffset": 0,
+      "height": 0.32
+    },
+    "aws_instance.tiny": {
+      "file": "models/amazon-ec2.glb",
+      "scale": 0.5,
+      "yOffset": 0,
+      "height": 0.23
+    },
+    "aws_instance.small": {
+      "file": "models/amazon-ec2.glb",
+      "scale": 0.6,
+      "yOffset": 0,
+      "height": 0.27
+    },
+    "aws_instance.large": {
+      "file": "models/amazon-ec2.glb",
+      "scale": 0.85,
+      "yOffset": 0,
+      "height": 0.39
+    },
+    "aws_instance.huge": {
+      "file": "models/amazon-ec2.glb",
+      "scale": 1,
+      "yOffset": 0,
+      "height": 0.46
+    }
+  },
+  "preview": "preview.webp"
+}

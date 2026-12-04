@@ -43,3 +43,6 @@ tfplan
 
 __pycache__/
 *.py[cod]
+
+# Third-party icon packs (AWS Architecture Icons; not redistributed)
+third_party/

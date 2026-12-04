@@ -26,7 +26,8 @@ const sceneSchema = z.object({
   keyLight: hex,
   keyIntensity: z.number().min(0).max(8),
   fillIntensity: z.number().min(0).max(8),
-  decor: z.enum(['blossom', 'pine']),
+  /** Rim trees: round blossom crowns, pines, or `none` for worlds with no scenery (such as AWS Icons). */
+  decor: z.enum(['blossom', 'pine', 'none']),
   /** Fog density multiplier: 1 is the default distance fog, higher is thicker. */
   fog: z.number().min(0.2).max(4).optional(),
   /** Changes view tint glow (default 0.16). Lower it for dark scenes such as night worlds. */

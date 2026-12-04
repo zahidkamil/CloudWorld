@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-export type WorldName = 'Modern City' | 'Haunted World';
+export type WorldName = 'Modern City' | 'Haunted World' | 'AWS Icons';
 
 /** Start menu -> World -> pick a world. Choosing a world starts it. */
 export async function enterWorld(page: Page, world: WorldName = 'Modern City') {

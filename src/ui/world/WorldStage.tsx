@@ -50,6 +50,23 @@ const PALETTES: Record<string, ScenePalette> = {
     fog: 0.9,
     changeGlow: 0.08,
   },
+  'aws-icons': {
+    background: '#18233d',
+    ground: '#3d4b66',
+    earth: '#1a2332',
+    base: '#2a3547',
+    roof: '#232f3e',
+    accent: '#ff9900',
+    glow: '#ff9900',
+    skyLight: '#a9bfe6',
+    groundLight: '#222c3d',
+    keyLight: '#fff6e5',
+    keyIntensity: 2.4,
+    fillIntensity: 1.1,
+    decor: 'none',
+    fog: 0.6,
+    changeGlow: 0.08,
+  },
 };
 
 function prefersReducedMotion(): boolean {

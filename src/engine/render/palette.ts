@@ -18,7 +18,7 @@ export interface ScenePalette {
   keyIntensity: number;
   fillIntensity: number;
   /** Small props around island edges. */
-  decor: 'blossom' | 'pine';
+  decor: 'blossom' | 'pine' | 'none';
   /** Fog density multiplier (1 = default distance fog). */
   fog?: number;
   /**
