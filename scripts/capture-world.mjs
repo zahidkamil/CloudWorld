@@ -14,11 +14,17 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.on('pageerror', (e) => process.stderr.write(`page error: ${e.message}\n`));
 await page.goto(base);
-await page.getByRole('navigation', { name: 'Main menu' }).getByRole('button', { name: /^World/ }).click();
+await page
+  .getByRole('navigation', { name: 'Main menu' })
+  .getByRole('button', { name: /^World/ })
+  .click();
 await page.getByRole('button', { name: new RegExp(`^${world}\\.`) }).click();
 await page.getByRole('button', { name: /Menu/ }).waitFor();
 await page.getByLabel('Infrastructure').getByRole('button', { name: 'Import plan' }).click();
-await page.getByRole('dialog').getByRole('button', { name: new RegExp(sample) }).click();
+await page
+  .getByRole('dialog')
+  .getByRole('button', { name: new RegExp(sample) })
+  .click();
 await page.getByRole('button', { name: 'Load world' }).click();
 await page.waitForTimeout(Number(wait));
 await page.screenshot({ path: out });

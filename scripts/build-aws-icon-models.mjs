@@ -38,7 +38,11 @@ function resolveIcon(spec) {
   }
   const hit = svgs.find((f) => f.includes('/64/') && f.endsWith(`/${spec}_64.svg`));
   if (!hit) throw new Error(`service icon not found: ${spec}`);
-  return { file: hit, slug: spec.replace(/^Arch_/, ''), title: spec.replace(/^Arch_/, '').replaceAll('-', ' ') };
+  return {
+    file: hit,
+    slug: spec.replace(/^Arch_/, ''),
+    title: spec.replace(/^Arch_/, '').replaceAll('-', ' '),
+  };
 }
 const slugOf = (s) =>
   s

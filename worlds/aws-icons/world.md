@@ -19,12 +19,12 @@ Icons are never redrawn or recoloured: the tile colour and glyph come straight f
 
 ## Palette
 
-| Role    | Hex       | Notes                                      |
-| ------- | --------- | ------------------------------------------ |
-| ground  | `#3d4b66` | dark slate paving                          |
-| earth   | `#1a2332` | slab edge                                  |
-| plinth  | `#232f3e` | AWS squid ink                              |
-| accent  | `#ff9900` | AWS orange, selection and highlights       |
+| Role   | Hex       | Notes                                |
+| ------ | --------- | ------------------------------------ |
+| ground | `#3d4b66` | dark slate paving                    |
+| earth  | `#1a2332` | slab edge                            |
+| plinth | `#232f3e` | AWS squid ink                        |
+| accent | `#ff9900` | AWS orange, selection and highlights |
 
 ## Notes
 
