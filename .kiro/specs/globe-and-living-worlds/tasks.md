@@ -47,9 +47,9 @@ Order matters: each task ends in something you can see. After each task: validat
   - [x] G9.1 `ambient` schema, actor path planner (sidewalk, lane, sky), instanced part animation, reduced-motion static poses (tests)
   - [x] G9.2 Blender kit support for part-joined actor GLBs; City pedestrians, cars, pets and birds
   - _Requirements: R5_
-- [ ] G10. Haunted actors and distinctness
-  - [ ] G10.1 Zombies (shamble, lanes and graveyard lots) and bats (erratic flap), each with its own models and behaviours
-  - [ ] G10.2 Distinctness test: no shared actor files or behaviour tables (the planet land mask is exempt)
+- [x] G10. Haunted actors and distinctness
+  - [x] G10.1 Original movie-inspired ensemble: zombies, bats, Dracula, vampire countess, Frankenstein's monster, mummy, witch, skeleton and werewolf, with distinct routes and gaits
+  - [x] G10.2 Distinctness test: no shared actor files or behaviour configurations (the planet land mask is exempt)
   - _Requirements: R5.2_
 - [ ] G11. Skill, template, validator and workflow
   - [ ] G11.1 Skill, template and `create-world` workflow require `globe`, `sky`, `ambient` and `actor:*` entries with vivid imagery

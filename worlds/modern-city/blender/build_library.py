@@ -799,10 +799,10 @@ PROPS = [
     {"key": "prop:shop-row", "file": "prop-shop-row.glb", "placement": "lot", "perDistrict": 1, "scale": 0.44},
 ]
 AMBIENT_ACTORS = [
-    {"key": "actor:pedestrian", "file": "actor-pedestrian.glb", "kind": "walker", "placement": "sidewalk", "perDistrict": 4, "speed": 0.42, "scale": 0.42, "when": "always"},
-    {"key": "actor:car", "file": "actor-car.glb", "kind": "vehicle", "placement": "lane", "perDistrict": 2, "speed": 1.1, "scale": 0.42, "when": "always"},
-    {"key": "actor:pet", "file": "actor-pet.glb", "kind": "walker", "placement": "sidewalk", "perDistrict": 2, "speed": 0.5, "scale": 0.46, "when": "always"},
-    {"key": "actor:bird", "file": "actor-bird.glb", "kind": "flyer", "placement": "sky", "perDistrict": 3, "speed": 1.25, "scale": 0.5, "when": "day"},
+    {"key": "actor:pedestrian", "file": "actor-pedestrian.glb", "kind": "walker", "placement": "sidewalk", "perDistrict": 4, "speed": 0.42, "scale": 0.42, "when": "always", "motion": "stride", "wander": 0.12},
+    {"key": "actor:car", "file": "actor-car.glb", "kind": "vehicle", "placement": "lane", "perDistrict": 2, "speed": 1.1, "scale": 0.42, "when": "always", "motion": "cruise", "wander": 0.04},
+    {"key": "actor:pet", "file": "actor-pet.glb", "kind": "walker", "placement": "sidewalk", "perDistrict": 2, "speed": 0.5, "scale": 0.46, "when": "always", "motion": "trot", "wander": 0.28},
+    {"key": "actor:bird", "file": "actor-bird.glb", "kind": "flyer", "placement": "sky", "perDistrict": 3, "speed": 1.25, "scale": 0.5, "when": "day", "motion": "glide", "wander": 0.22},
 ]
 
 FILL_CFG = {

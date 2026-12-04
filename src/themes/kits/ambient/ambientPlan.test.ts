@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { LayoutDistrict } from '@/engine/layout/types';
+import type { LayoutDistrict, LayoutLot } from '@/engine/layout/types';
 import type { LibraryActor } from '@/themes/library';
 import { planAmbientActors, sampleActorRoute } from './ambientPlan';
 
@@ -35,6 +35,8 @@ const actors: LibraryActor[] = [
     speed: 0.4,
     scale: 0.35,
     when: 'always',
+    motion: 'stride',
+    wander: 0.15,
   },
   {
     file: 'models/actor-car.glb',
@@ -44,6 +46,8 @@ const actors: LibraryActor[] = [
     speed: 1,
     scale: 0.4,
     when: 'night',
+    motion: 'cruise',
+    wander: 0.05,
   },
   {
     file: 'models/actor-bird.glb',
@@ -53,6 +57,8 @@ const actors: LibraryActor[] = [
     speed: 1.2,
     scale: 0.3,
     when: 'day',
+    motion: 'glide',
+    wander: 0.25,
   },
 ];
 
@@ -80,13 +86,35 @@ describe('ambient actor planner', () => {
     const later = sampleActorRoute(route, 5);
     expect(later).not.toEqual(start);
     for (const pose of [start, later, sampleActorRoute(route, 100)]) {
-      expect(Math.abs(pose.x - route.centerX)).toBeLessThanOrEqual(route.halfWidth + 1e-8);
-      expect(Math.abs(pose.z - route.centerZ)).toBeLessThanOrEqual(route.halfDepth + 1e-8);
+      expect(Math.abs(pose.x - route.centerX)).toBeLessThanOrEqual(route.halfWidth + 0.02);
+      expect(Math.abs(pose.z - route.centerZ)).toBeLessThanOrEqual(route.halfDepth + 0.02);
       const onEdge =
-        Math.abs(Math.abs(pose.x - route.centerX) - route.halfWidth) < 1e-8 ||
-        Math.abs(Math.abs(pose.z - route.centerZ) - route.halfDepth) < 1e-8;
+        Math.abs(Math.abs(pose.x - route.centerX) - route.halfWidth) < 0.02 ||
+        Math.abs(Math.abs(pose.z - route.centerZ) - route.halfDepth) < 0.02;
       expect(onEdge).toBe(true);
     }
+  });
+
+  it('circles walkers around deterministic empty lots for graveyard activity', () => {
+    const occupiedLots: LayoutLot[] = [];
+    const lotActor: LibraryActor = {
+      file: 'models/actor-zombie.glb',
+      kind: 'walker',
+      placement: 'lot',
+      perDistrict: 2,
+      speed: 0.2,
+      scale: 0.4,
+      when: 'always',
+      motion: 'shamble',
+      wander: 0.5,
+    };
+    const routes = planAmbientActors(districts.slice(0, 1), [lotActor], 'night', occupiedLots)[0]!.routes;
+    expect(routes).toHaveLength(2);
+    expect(routes.every((route) => route.placement === 'lot')).toBe(true);
+    expect(routes.every((route) => route.halfWidth < 0.6 && route.halfDepth < 0.5)).toBe(true);
+    expect(planAmbientActors(districts.slice(0, 1), [lotActor], 'night', occupiedLots)[0]!.routes).toEqual(
+      routes,
+    );
   });
 
   it('orbits flyers above their district and gives each route a stable static pose', () => {

@@ -1,7 +1,7 @@
-import type { LayoutDistrict } from '@/engine/layout/types';
-import type { LibraryActor, LibraryActorPlacement } from '@/themes/library';
+import type { LayoutDistrict, LayoutLot } from '@/engine/layout/types';
+import type { LibraryActor, LibraryActorMotion, LibraryActorPlacement } from '@/themes/library';
 import { hashString } from '@/themes/variation';
-import { STREET } from '@/themes/kits/streets/streetPlan';
+import { freeLots, STREET } from '@/themes/kits/streets/streetPlan';
 
 const TAU = Math.PI * 2;
 const ROAD_LINE = STREET.curb + STREET.road / 2;
@@ -11,6 +11,8 @@ export interface ActorRoute {
   key: string;
   districtId: string;
   placement: LibraryActorPlacement;
+  motion?: LibraryActorMotion;
+  wander: number;
   centerX: number;
   centerZ: number;
   halfWidth: number;
@@ -49,35 +51,56 @@ function routeInset(placement: LibraryActorPlacement, laneOffset: number): numbe
   return Math.max(WALK_LINE, 0.8);
 }
 
+function shuffledLots(district: LayoutDistrict, lots: LayoutLot[], seed: string) {
+  return freeLots(district, lots)
+    .map((point, index) => ({ point, order: hashString(`${seed}:${index}`) }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ point }) => point);
+}
+
 /**
- * Builds deterministic loops for every actor. Ground actors follow district streets; flyers and swimmers orbit
- * their district. Seeded phase, direction and speed variation make the world feel unscripted without changing
- * between reloads or changing the infrastructure layout.
+ * Builds deterministic loops for every actor. Ground actors follow district streets or circle empty graveyard lots;
+ * flyers and swimmers orbit their district. Seeded phase, direction, speed and safe wander make the world feel
+ * unscripted without changing between reloads or changing the infrastructure layout.
  */
 export function planAmbientActors(
   districts: LayoutDistrict[],
   actors: LibraryActor[],
   lightingPreset: 'day' | 'night' = 'day',
+  lots: LayoutLot[] = [],
 ): PlannedActorGroup[] {
   return actors
     .filter((actor) => activeAt(actor, lightingPreset))
     .map((actor) => {
       const routes: ActorRoute[] = [];
       for (const district of districts) {
+        const lotCenters =
+          actor.placement === 'lot' ? shuffledLots(district, lots, `${actor.file}:${district.id}:lots`) : [];
+        if (actor.placement === 'lot' && lotCenters.length === 0) continue;
+
         for (let index = 0; index < actor.perDistrict; index += 1) {
-          const seed = `${actor.file}:${district.id}:${index}`;
+          const seed = `${actor.file}:${actor.placement}:${district.id}:${index}`;
           const side = index % 2 === 0 ? -1 : 1;
           const jitter = (unit(`${seed}:jitter`) - 0.5) * 0.14;
           const laneOffset = actor.placement === 'lane' ? side * STREET.road * 0.18 + jitter : jitter;
           const inset = routeInset(actor.placement, laneOffset);
+          const lot = actor.placement === 'lot' ? lotCenters[index % lotCenters.length] : undefined;
           routes.push({
             key: seed,
             districtId: district.id,
             placement: actor.placement,
-            centerX: district.x,
-            centerZ: district.z,
-            halfWidth: Math.max(0.6, district.width / 2 - STREET.padInset - inset),
-            halfDepth: Math.max(0.6, district.depth / 2 - STREET.padInset - inset),
+            motion: actor.motion,
+            wander: actor.wander,
+            centerX: lot?.x ?? district.x,
+            centerZ: lot?.z ?? district.z,
+            halfWidth:
+              actor.placement === 'lot'
+                ? 0.38 + unit(`${seed}:width`) * 0.18
+                : Math.max(0.6, district.width / 2 - STREET.padInset - inset),
+            halfDepth:
+              actor.placement === 'lot'
+                ? 0.32 + unit(`${seed}:depth`) * 0.16
+                : Math.max(0.6, district.depth / 2 - STREET.padInset - inset),
             altitude:
               actor.placement === 'sky'
                 ? 2.8 + unit(`${seed}:altitude`) * 2.4
@@ -104,13 +127,16 @@ export function sampleActorRoute(route: ActorRoute, elapsed: number): ActorRoute
   if (route.placement === 'sky' || route.placement === 'water') {
     const meanRadius = Math.max(0.5, (route.halfWidth + route.halfDepth) / 2);
     const angle = route.phase * TAU + (route.direction * elapsed * route.speed) / meanRadius;
-    const x = route.centerX + Math.cos(angle) * route.halfWidth;
-    const z = route.centerZ + Math.sin(angle) * route.halfDepth;
+    const variation = route.posePhase * TAU;
+    const wobbleX = Math.sin(angle * 3 + variation) * route.wander * 0.24;
+    const wobbleZ = Math.cos(angle * 4 + variation) * route.wander * 0.24;
+    const x = route.centerX + Math.cos(angle) * route.halfWidth + wobbleX;
+    const z = route.centerZ + Math.sin(angle) * route.halfDepth + wobbleZ;
     const dx = -Math.sin(angle) * route.halfWidth * route.direction;
     const dz = Math.cos(angle) * route.halfDepth * route.direction;
     return {
       x,
-      y: route.altitude + Math.sin(angle * 2 + route.posePhase * TAU) * 0.12,
+      y: route.altitude + Math.sin(angle * (2 + route.wander) + variation) * (0.12 + route.wander * 0.2),
       z,
       yaw: Math.atan2(dx, dz),
       cycle: angle,
@@ -146,6 +172,12 @@ export function sampleActorRoute(route: ActorRoute, elapsed: number): ActorRoute
   }
   dx *= route.direction;
   dz *= route.direction;
+  const lateral =
+    Math.sin(route.posePhase * TAU + elapsed * route.speed * (2 + route.wander)) *
+    route.wander *
+    (route.placement === 'lot' ? 0.14 : 0.06);
+  x -= dz * lateral;
+  z += dx * lateral;
   return {
     x,
     y: 0,

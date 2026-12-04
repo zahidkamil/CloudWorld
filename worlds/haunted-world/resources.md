@@ -69,6 +69,21 @@ large and xlarge are large, 2xlarge and up (or metal) are huge.
 - `prop:graveyard` | model: `prop-graveyard.glb` | built | A little family graveyard behind a spiked iron fence: seven leaning tombstones, candles and two teal ghost wisps rising. Fills an empty lot. Inspired by the graveyard of Disney's Haunted Mansion.
 - `prop:dead-tree` | model: `prop-dead-tree.glb` | built | A bare twisted tree with orange fairy lights on its branches and a teal ghost drifting at its roots. Fills an empty lot. Inspired by the Tree of the Dead in Sleepy Hollow.
 
+## Ambient actors (decoration only, never resources)
+
+The estate hosts an original ensemble of classic Halloween monsters. Their silhouettes borrow mood from gothic cinema,
+but no film character is copied. Walkers keep to lanes, sidewalks and empty graveyard lots; bats and the witch fly above.
+
+- `actor:zombie` | model: `actor-zombie.glb` | built | A friendly graveyard zombie in a torn indigo undertaker coat with moss-green skin, mismatched boots, one reaching arm and warm lantern eyes. It shambles through family plots and occasionally onto a cobbled lane, never gory. Inspired by the stark cemetery walkers of Night of the Living Dead and the playful crowd movement of Shaun of the Dead.
+- `actor:bat` | model: `actor-bat.glb` | built | A broad-winged indigo bat with scalloped membranes, tall ears, a pointed tail and bright teal eyes, fluttering in erratic moonlit loops above every district. Inspired by the bat transformations of Dracula (1931), the castle swarms of Bram Stoker's Dracula (1992) and the silhouettes of Nosferatu.
+- `actor:dracula` | model: `actor-dracula.glb` | built | An elegant original vampire lord in black evening clothes with a crimson-lined cape, high collar, gold medallion, pale face and ember eyes. He floats slowly along the frosty walks like the estate's host. Inspired by the formal silhouettes of Dracula (1931), Christopher Lee's Hammer Dracula films and Bram Stoker's Dracula (1992).
+- `actor:vampire-countess` | model: `actor-vampire-countess.glb` | built | A moonlit vampire countess in a bell-shaped velvet gown with a winged indigo collar, silver hair, gold throat band and teal eyes, stalking the sidewalks with controlled steps. Inspired by the aristocratic vampires of The Fearless Vampire Killers, The Lost Boys and Interview with the Vampire.
+- `actor:frankenstein-monster` | model: `actor-frankenstein-monster.glb` | built | A towering stitched laboratory creation with a square moss-green head, flat black hair, iron neck bolts, broad stone-dark coat, heavy boots and orange eyes. It lumbers down the lanes with huge deliberate strides. Inspired by the monumental silhouette of Frankenstein (1931) and the theatrical laboratory creature of Bride of Frankenstein.
+- `actor:mummy` | model: `actor-mummy.glb` | built | An ancient figure layered in bone and frost-white linen wraps, arms held forward, a loose bandage trailing behind and a teal scarab glowing on its chest. It circles graveyard lots in an uneven shuffle. Inspired by the restrained wrapped silhouette and desert relics of The Mummy (1932).
+- `actor:witch` | model: `actor-witch.glb` | built | A broom-riding indigo witch with a crooked slate hat, moonlit cape, sage face, wooden broom and a tiny orange lantern under its nose, gliding above the roofs. Inspired by the airborne silhouettes of Hocus Pocus, the witches of Macbeth and the warm nocturnal flights of Kiki's Delivery Service.
+- `actor:skeleton` | model: `actor-skeleton.glb` | built | A moon-white stop-motion skeleton with round skull, orange eye sparks, visible spine, rib hoops, narrow pelvis and articulated bone limbs, skittering around tombstones. Inspired by Ray Harryhausen's skeleton army in Jason and the Argonauts and the dancing bones of classic Halloween animation.
+- `actor:werewolf` | model: `actor-werewolf.glb` | built | A hunched moonlit werewolf with dark-brown fur, long muzzle, pointed ears, pale teeth, amber eyes, powerful clawed arms and a sweeping tail, trotting the sidewalks. Inspired by the shadowy transformation poses of The Wolf Man (1941) and An American Werewolf in London.
+
 ## Ambient terrain (decoration only, never resources)
 
 These fill the open ground between districts so no slab looks bare. They are chosen by the `fill` block in `library.json`:

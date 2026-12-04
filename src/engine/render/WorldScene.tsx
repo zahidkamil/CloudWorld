@@ -186,6 +186,7 @@ export function WorldScene({
         <AmbientField
           library={library}
           districts={layout.districts}
+          lots={layout.lots}
           lightingPreset={lightingPreset}
           reducedMotion={reducedMotion}
           opacity={sceneryOpacity}

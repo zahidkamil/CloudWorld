@@ -110,7 +110,20 @@ const propSchema = z.object({
 });
 
 const actorKindSchema = z.enum(['walker', 'vehicle', 'flyer', 'swimmer']);
-const actorPlacementSchema = z.enum(['sidewalk', 'lane', 'sky', 'water']);
+const actorPlacementSchema = z.enum(['sidewalk', 'lane', 'lot', 'sky', 'water']);
+const actorMotionSchema = z.enum([
+  'stride',
+  'cruise',
+  'trot',
+  'glide',
+  'shamble',
+  'stalk',
+  'lumber',
+  'skitter',
+  'flutter',
+  'float',
+  'swim',
+]);
 const actorSchema = z
   .object({
     file: modelFile,
@@ -121,19 +134,38 @@ const actorSchema = z
     speed: z.number().positive().max(6),
     scale: z.number().positive().max(4),
     when: z.enum(['always', 'day', 'night']).default('always'),
+    motion: actorMotionSchema.optional(),
+    /** Seeded lateral path variation. Zero follows the route exactly; one is the strongest safe wander. */
+    wander: z.number().min(0).max(1).default(0),
   })
   .superRefine((actor, context) => {
-    const allowed: Record<z.infer<typeof actorKindSchema>, z.infer<typeof actorPlacementSchema>[]> = {
-      walker: ['sidewalk', 'lane'],
+    const allowedPlacements: Record<
+      z.infer<typeof actorKindSchema>,
+      z.infer<typeof actorPlacementSchema>[]
+    > = {
+      walker: ['sidewalk', 'lane', 'lot'],
       vehicle: ['lane'],
       flyer: ['sky'],
       swimmer: ['water'],
     };
-    if (!allowed[actor.kind].includes(actor.placement)) {
+    const allowedMotions: Record<z.infer<typeof actorKindSchema>, z.infer<typeof actorMotionSchema>[]> = {
+      walker: ['stride', 'trot', 'shamble', 'stalk', 'lumber', 'skitter', 'float'],
+      vehicle: ['cruise'],
+      flyer: ['glide', 'flutter', 'float'],
+      swimmer: ['swim', 'glide'],
+    };
+    if (!allowedPlacements[actor.kind].includes(actor.placement)) {
       context.addIssue({
         code: 'custom',
         path: ['placement'],
         message: `${actor.kind} actors cannot use ${actor.placement} placement`,
+      });
+    }
+    if (actor.motion && !allowedMotions[actor.kind].includes(actor.motion)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['motion'],
+        message: `${actor.kind} actors cannot use ${actor.motion} motion`,
       });
     }
   });
@@ -209,6 +241,7 @@ export type LibraryProp = z.infer<typeof propSchema>;
 export type LibraryActor = z.infer<typeof actorSchema>;
 export type LibraryActorKind = z.infer<typeof actorKindSchema>;
 export type LibraryActorPlacement = z.infer<typeof actorPlacementSchema>;
+export type LibraryActorMotion = z.infer<typeof actorMotionSchema>;
 export type LibraryFill = z.infer<typeof fillSchema>;
 export type LibraryFillItem = z.infer<typeof fillItemSchema>;
 

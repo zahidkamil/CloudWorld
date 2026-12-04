@@ -788,6 +788,7 @@ def prop_ghost(k):
 
 
 exec(open(os.path.join(REPO, "worlds/haunted-world/blender/fill_models.py")).read())
+exec(open(os.path.join(REPO, "worlds/haunted-world/blender/actor_models.py")).read())
 
 FACTORIES = {
     "ec2-crooked-cottage.glb": ec2_cottage,
@@ -822,6 +823,15 @@ FACTORIES = {
     "prop-graveyard.glb": prop_graveyard,
     "prop-dead-tree.glb": prop_dead_tree,
     "prop-ghost.glb": prop_ghost,
+    "actor-zombie.glb": actor_zombie,
+    "actor-bat.glb": actor_bat,
+    "actor-dracula.glb": actor_dracula,
+    "actor-vampire-countess.glb": actor_vampire,
+    "actor-frankenstein-monster.glb": actor_frankenstein,
+    "actor-mummy.glb": actor_mummy,
+    "actor-witch.glb": actor_witch,
+    "actor-skeleton.glb": actor_skeleton,
+    "actor-werewolf.glb": actor_werewolf,
     "fill-graveyard.glb": fill_graveyard,
     "fill-mausoleum.glb": fill_mausoleum,
     "fill-cypress.glb": fill_cypress,
@@ -884,6 +894,18 @@ PROPS = [
     {"file": "prop-graveyard.glb", "placement": "lot", "perDistrict": 1, "scale": 0.5},
     {"file": "prop-dead-tree.glb", "placement": "lot", "perDistrict": 1, "scale": 0.55},
 ]
+AMBIENT_ACTORS = [
+    {"key": "actor:zombie", "file": "actor-zombie.glb", "kind": "walker", "placement": "lot", "perDistrict": 2, "speed": 0.2, "scale": 0.44, "when": "always", "motion": "shamble", "wander": 0.55},
+    {"key": "actor:zombie", "file": "actor-zombie.glb", "kind": "walker", "placement": "lane", "perDistrict": 1, "speed": 0.18, "scale": 0.44, "when": "always", "motion": "shamble", "wander": 0.22},
+    {"key": "actor:bat", "file": "actor-bat.glb", "kind": "flyer", "placement": "sky", "perDistrict": 5, "speed": 1.4, "scale": 0.45, "when": "always", "motion": "flutter", "wander": 0.9},
+    {"key": "actor:dracula", "file": "actor-dracula.glb", "kind": "walker", "placement": "sidewalk", "perDistrict": 1, "speed": 0.3, "scale": 0.44, "when": "always", "motion": "float", "wander": 0.12},
+    {"key": "actor:vampire-countess", "file": "actor-vampire-countess.glb", "kind": "walker", "placement": "sidewalk", "perDistrict": 2, "speed": 0.36, "scale": 0.42, "when": "always", "motion": "stalk", "wander": 0.25},
+    {"key": "actor:frankenstein-monster", "file": "actor-frankenstein-monster.glb", "kind": "walker", "placement": "lane", "perDistrict": 1, "speed": 0.23, "scale": 0.45, "when": "always", "motion": "lumber", "wander": 0.1},
+    {"key": "actor:mummy", "file": "actor-mummy.glb", "kind": "walker", "placement": "lot", "perDistrict": 1, "speed": 0.19, "scale": 0.43, "when": "always", "motion": "shamble", "wander": 0.4},
+    {"key": "actor:witch", "file": "actor-witch.glb", "kind": "flyer", "placement": "sky", "perDistrict": 1, "speed": 0.78, "scale": 0.48, "when": "always", "motion": "glide", "wander": 0.35},
+    {"key": "actor:skeleton", "file": "actor-skeleton.glb", "kind": "walker", "placement": "lot", "perDistrict": 2, "speed": 0.44, "scale": 0.42, "when": "always", "motion": "skitter", "wander": 0.6},
+    {"key": "actor:werewolf", "file": "actor-werewolf.glb", "kind": "walker", "placement": "sidewalk", "perDistrict": 1, "speed": 0.56, "scale": 0.44, "when": "always", "motion": "trot", "wander": 0.45},
+]
 
 FILL_CFG = {
     "path": {"color": "#4a4560", "width": 1.0},
@@ -911,7 +933,6 @@ library = {
     "id": WORLD,
     "name": "Haunted World",
     "referenceImages": ["docs/images/Haunted-Theme.jpeg"],
-    "sky": SKY_CFG,
     "globe": {"space": "#0a0b24", "ocean": "#302852", "land": "#7b6595", "coast": "#ff7a3d", "ice": "#a9b7db", "atmosphere": "#6753aa", "stars": "#e3e8ff", "spin": 0.16},
     "palette": {"sky": "#141a3a", "ground": "#7a7596", "earth": "#463e60", "base": "#5b5f78", "roof": "#2f3d7d", "accent": "#ff8a2b", "glow": "#ffb454"},
     "scene": scene,
@@ -928,8 +949,15 @@ library = {
         {"file": "models/" + p["file"], "placement": p["placement"], "perDistrict": p["perDistrict"], "scale": p["scale"]}
         for p in PROPS
     ],
+    "ambient": {
+        "actors": [
+            {key: value for key, value in actor.items() if key != "key"} | {"file": "models/" + actor["file"]}
+            for actor in AMBIENT_ACTORS
+        ]
+    },
     "fill": FILL_CFG,
     "preview": "preview.webp",
+    "sky": SKY_CFG,
 }
 with open(os.path.join(REPO, "public/worlds", WORLD, "library.json"), "w") as fh:
     json.dump(library, fh, indent=2)

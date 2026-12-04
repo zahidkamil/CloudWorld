@@ -33,8 +33,8 @@ ambient life per world, constant-size labels, Attack Path removed from the UI. E
 | G6  | Cinematic connection focus and World-map arcs            | ✅ Done (awaiting approval) |
 | G7  | Selectable-resource identity and visual model legend     | ✅ Done (awaiting approval) |
 | G8  | Sky for every world                                      | ✅ Done                     |
-| G9  | Ambient life engine and City actors                      | ✅ Done (awaiting approval) |
-| G10 | Haunted actors and distinctness                          | —                           |
+| G9  | Ambient life engine and City actors                      | ✅ Done                     |
+| G10 | Haunted actors and distinctness                          | ✅ Done (awaiting approval) |
 | G11 | Skill, template, validator and workflow                  | —                           |
 | G12 | Previews, docs and full verification                     | —                           |
 
@@ -58,6 +58,20 @@ rule (open sensitive ports) are done. Attack paths across resources, more rules,
 Hooks added: visual review (Playwright MCP), Blender model review (Blender MCP), GLB validation on save. The `create-world` workflow now takes
 a plain description and deduces the world name.
 
+## G10 summary
+
+- Haunted World now has nine original Blender actor models inspired by classic gothic and Halloween cinema: zombies,
+  bats, Dracula, a vampire countess, Frankenstein's monster, a mummy, a broom-riding witch, skeletons and a werewolf.
+  Film references guide silhouette, palette and movement only; no character design is copied.
+- Per-actor motion data gives the procession distinct movement: zombies and mummies shamble, Dracula floats,
+  vampires stalk, Frankenstein's monster lumbers, skeletons skitter, werewolves trot, bats flutter erratically and
+  the witch glides. Empty-lot routes let graveyard actors circle tombstones without entering resource lots.
+- The sample places 113 Haunted actors while remaining at 550 draw calls. Ambient actors receive world lighting but
+  skip individual shadow-map passes, keeping both worlds below the 600-call budget. Reduced motion freezes route and
+  part animation in seeded static poses.
+- Distinctness tests now include ambient actor files, GLB bytes and behaviour configurations. Modern City and Haunted
+  World share the engine and graph semantics only; their actor art and movement tables remain separate.
+
 ## G9 summary
 
 - A shared `ambient` engine now plans deterministic, seeded routes on sidewalks, traffic lanes and in the sky. Actors
@@ -65,7 +79,7 @@ a plain description and deduces the world name.
   data-driven, and reduced motion freezes actors in stable static poses.
 - Actor GLBs keep named Blender parts (`body`, legs, arms, wheels, wings and tails). Each part is instanced across all
   copies of one actor and animated in code, with no skeletal clips or pointer interaction. The sample renders 99 City
-  actors by day and 72 at night while staying at 494 draw calls, below the 600-call budget.
+  actors by day and 72 at night while staying at 476 draw calls, below the 600-call budget.
 - Modern City adds four original Blender actors: coral electric taxis, colourful pedestrians, golden street dogs and
   white-and-coral gulls. Cars stay in lanes, people and dogs use sidewalks, and daylight gulls circle above blocks.
 - Haunted remains unchanged in G9. Zombies and bats are G10; requiring every new-world concept to identify its ambient

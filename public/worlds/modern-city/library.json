@@ -358,7 +358,9 @@
         "perDistrict": 4,
         "speed": 0.42,
         "scale": 0.42,
-        "when": "always"
+        "when": "always",
+        "motion": "stride",
+        "wander": 0.12
       },
       {
         "file": "models/actor-car.glb",
@@ -367,7 +369,9 @@
         "perDistrict": 2,
         "speed": 1.1,
         "scale": 0.42,
-        "when": "always"
+        "when": "always",
+        "motion": "cruise",
+        "wander": 0.04
       },
       {
         "file": "models/actor-pet.glb",
@@ -376,7 +380,9 @@
         "perDistrict": 2,
         "speed": 0.5,
         "scale": 0.46,
-        "when": "always"
+        "when": "always",
+        "motion": "trot",
+        "wander": 0.28
       },
       {
         "file": "models/actor-bird.glb",
@@ -385,7 +391,9 @@
         "perDistrict": 3,
         "speed": 1.25,
         "scale": 0.5,
-        "when": "day"
+        "when": "day",
+        "motion": "glide",
+        "wander": 0.22
       }
     ]
   },
