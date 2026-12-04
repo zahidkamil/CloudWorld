@@ -23,9 +23,9 @@ export const REQUIRED_FAMILIES = [
 const ENTRY = /^- `([^`]+)` \| model: `([^`]+)` \| (planned|built) \| (.+)$/;
 const KEBAB_GLB = /^[a-z0-9]+(?:-[a-z0-9]+)*\.glb$/;
 // `aws_instance.large`: a size tier picked from instance_type. `prop:food-cart`: decorative street life.
-// `fill:palm-grove`: ambient terrain that fills the open ground between districts.
+// `fill:palm-grove`: ambient terrain between districts. `actor:pedestrian`: animated decorative life.
 const KEY =
-  /^(structure:(region|az|vpc|subnet)|family:[a-z]+|aws_[a-z0-9_]+(\.(tiny|small|large|huge))?|(?:prop|fill):[a-z0-9]+(?:-[a-z0-9]+)*)$/;
+  /^(structure:(region|az|vpc|subnet)|family:[a-z]+|aws_[a-z0-9_]+(\.(tiny|small|large|huge))?|(?:prop|fill|actor):[a-z0-9]+(?:-[a-z0-9]+)*)$/;
 /** Looks must paint a picture: silhouette, materials, colours, and what it means for the AWS resource. */
 const MIN_LOOK = 40;
 
@@ -155,10 +155,20 @@ export function validateWorld(id, dir, root, publicDir) {
         } else {
           const fillFiles = new Set((library.fill?.items ?? []).map((i) => i.file));
           const propFiles = new Set((Array.isArray(library.props) ? library.props : []).map((p) => p.file));
+          const actorFiles = new Set(
+            (Array.isArray(library.ambient?.actors) ? library.ambient.actors : []).map((actor) => actor.file),
+          );
           for (const entry of entries) {
             if (entry.key.startsWith('prop:')) {
               if (!propFiles.has(`models/${entry.model}`))
                 errors.push(`${id}: library.json props must include models/${entry.model} for ${entry.key}`);
+              continue;
+            }
+            if (entry.key.startsWith('actor:')) {
+              if (!actorFiles.has(`models/${entry.model}`))
+                errors.push(
+                  `${id}: library.json ambient.actors must include models/${entry.model} for ${entry.key}`,
+                );
               continue;
             }
             if (entry.key.startsWith('fill:')) {

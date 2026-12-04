@@ -14,9 +14,11 @@ Conventions (checked by scripts/validate-glb.mjs and the blender-model-review ho
 - Every selectable resource model gets the automatic CloudWorld neon octagonal plinth; `fill-`, `prop-` and `actor-` models do not.
 - At most three materials per model: `paint` (vertex coloured, so one material carries every painted colour),
   `glow` (warm emissive: windows, lanterns) and `neon` (accent emissive: signs, ghost light).
+  Actor files preserve meshes marked with `kit.part(...)` so the runtime can instance and animate legs, wings, wheels and tails.
   `paint` colours are shaded when baked: darker at the base and on undersides, a little lighter at the top, and
   a small tint change per part (turn off with `baked_shading=False`). This costs no extra draw calls.
-  Meshes are joined per material, so each model costs at most three draw calls.
+  Landmark meshes are joined per material (three draw calls at most). Actor meshes are joined per named part and
+  material so every actor type costs one instanced draw call per animated part and role, regardless of actor count.
 - Draco compression (the app self-hosts the decoder in public/draco/), no UVs, cameras, lights, animations,
   or external textures.
 """
@@ -88,6 +90,14 @@ class Kit:
     def start(self):
         for obj in list(self.collection.objects):
             bpy.data.objects.remove(obj, do_unlink=True)
+
+    def part(self, name, *objects):
+        """Marks one or more actor meshes as a named procedural part (body, legL, wingR, tail...)."""
+        if not name or any(not c.isalnum() for c in name):
+            raise ValueError("Actor part names must be non-empty letters and numbers: " + str(name))
+        for obj in objects:
+            obj["cw_part"] = name
+        return objects[0] if len(objects) == 1 else objects
 
     # ---------- primitives (Blender Z up; `at` is the base position) ----------
     def _finish(self, obj, color, role, rot=(0, 0, 0)):
@@ -254,22 +264,28 @@ class Kit:
 
 
     # ---------- export ----------
-    def export(self, filename):
+    def export(self, filename, preserve_parts=False):
         meshes = [o for o in self.collection.objects if o.type == "MESH"]
         if not meshes:
             raise RuntimeError("No meshes for " + filename)
-        groups = {role: [o for o in meshes if o.get("cw_role") == role] for role in ROLES}
-        for role in ROLES:
-            group = groups[role]
+        if preserve_parts:
+            groups = {}
+            for obj in meshes:
+                key = (obj.get("cw_part", "body"), obj.get("cw_role"))
+                groups.setdefault(key, []).append(obj)
+            named_groups = [((part, role), group) for (part, role), group in groups.items()]
+        else:
+            groups = {role: [o for o in meshes if o.get("cw_role") == role] for role in ROLES}
+            named_groups = [((None, role), group) for role, group in groups.items()]
+        for (part, role), group in named_groups:
             if len(group) > 1:
                 bpy.ops.object.select_all(action="DESELECT")
                 for o in group:
                     o.select_set(True)
                 bpy.context.view_layer.objects.active = group[0]
                 bpy.ops.object.join()
-                group[0].name = "cw_" + role
-            elif group:
-                group[0].name = "cw_" + role
+            if group:
+                group[0].name = f"cw_{part}_{role}" if preserve_parts else "cw_" + role
         meshes = [o for o in self.collection.objects if o.type == "MESH"]
         bbox_min = [1e9, 1e9, 1e9]
         bbox_max = [-1e9, -1e9, -1e9]
@@ -314,11 +330,12 @@ class Kit:
         return info
 
     def build_all(self, factories):
-        """factories: {filename: callable(kit)}. Returns export info per file."""
+        """factories: {filename: callable(kit)}. Actor files preserve named parts for runtime animation."""
         for filename, factory in factories.items():
             self.start()
             factory(self)
+            is_actor = filename.startswith("actor-")
             if not filename.startswith(("fill-", "prop-", "actor-")):
                 self.resource_plinth()
-            self.export(filename)
+            self.export(filename, preserve_parts=is_actor)
         return self.exported

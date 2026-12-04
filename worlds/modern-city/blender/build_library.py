@@ -698,6 +698,7 @@ def shop_row(k):
 
 
 exec(open(os.path.join(REPO, "worlds/modern-city/blender/fill_models.py")).read())
+exec(open(os.path.join(REPO, "worlds/modern-city/blender/actor_models.py")).read())
 
 FACTORIES = {
     "ec2-stucco-lowrise.glb": ec2_stucco,
@@ -731,6 +732,10 @@ FACTORIES = {
     "prop-food-cart.glb": food_cart,
     "prop-cafe.glb": cafe,
     "prop-shop-row.glb": shop_row,
+    "actor-pedestrian.glb": actor_pedestrian,
+    "actor-car.glb": actor_car,
+    "actor-pet.glb": actor_pet,
+    "actor-bird.glb": actor_bird,
     "fill-dingbat.glb": fill_dingbat,
     "fill-office.glb": fill_office,
     "fill-warehouse.glb": fill_warehouse,
@@ -793,6 +798,12 @@ PROPS = [
     {"key": "prop:juice-shack", "file": "prop-cafe.glb", "placement": "lot", "perDistrict": 1, "scale": 0.44},
     {"key": "prop:shop-row", "file": "prop-shop-row.glb", "placement": "lot", "perDistrict": 1, "scale": 0.44},
 ]
+AMBIENT_ACTORS = [
+    {"key": "actor:pedestrian", "file": "actor-pedestrian.glb", "kind": "walker", "placement": "sidewalk", "perDistrict": 4, "speed": 0.42, "scale": 0.42, "when": "always"},
+    {"key": "actor:car", "file": "actor-car.glb", "kind": "vehicle", "placement": "lane", "perDistrict": 2, "speed": 1.1, "scale": 0.42, "when": "always"},
+    {"key": "actor:pet", "file": "actor-pet.glb", "kind": "walker", "placement": "sidewalk", "perDistrict": 2, "speed": 0.5, "scale": 0.46, "when": "always"},
+    {"key": "actor:bird", "file": "actor-bird.glb", "kind": "flyer", "placement": "sky", "perDistrict": 3, "speed": 1.25, "scale": 0.5, "when": "day"},
+]
 
 FILL_CFG = {
     "path": {"color": "#3b3e48", "width": 1.2},
@@ -822,8 +833,6 @@ library = {
     "id": WORLD,
     "name": "Modern City",
     "referenceImages": ["docs/images/City-Theme.jpeg"],
-    "sky": SKY_CFG,
-    "nightSky": NIGHT_SKY_CFG,
     "globe": {"space": "#061a38", "ocean": "#1f78c8", "land": "#82ae55", "coast": "#dff5b2", "ice": "#f4fbff", "atmosphere": "#86d7ff", "stars": "#e3f6ff", "spin": 0.28},
     "palette": {"sky": "#a6d8f5", "ground": "#8fa874", "earth": "#c47a52", "base": "#e9dcc3", "roof": "#cfd3dc", "accent": "#ff7f6e", "glow": "#ffd479"},
     "scene": scene,
@@ -843,8 +852,16 @@ library = {
         {"file": "models/" + p["file"], "placement": p["placement"], "perDistrict": p["perDistrict"], "scale": p["scale"]}
         for p in PROPS
     ],
+    "ambient": {
+        "actors": [
+            {key: value for key, value in actor.items() if key != "key"} | {"file": "models/" + actor["file"]}
+            for actor in AMBIENT_ACTORS
+        ]
+    },
     "fill": FILL_CFG,
     "preview": "preview.webp",
+    "sky": SKY_CFG,
+    "nightSky": NIGHT_SKY_CFG,
 }
 with open(os.path.join(REPO, "public/worlds", WORLD, "library.json"), "w") as fh:
     json.dump(library, fh, indent=2)

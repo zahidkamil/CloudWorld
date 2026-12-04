@@ -68,6 +68,16 @@ large and xlarge are large, 2xlarge and up (or metal) are huge.
 - `prop:juice-shack` | model: `prop-cafe.glb` | built | A cream stucco juice shack with a terracotta roof, glowing windows, a coral awning, a neon sign and turquoise-and-white umbrella tables out front. Fills an empty lot. Inspired by the sidewalk cafés of Venice Beach.
 - `prop:shop-row` | model: `prop-shop-row.glb` | built | Three narrow storefronts in cream, turquoise and stucco with coral, gold and magenta awnings and glowing shop windows. Fills an empty lot. Inspired by the pastel storefronts of The Grand Budapest Hotel and Melrose Avenue.
 
+## Ambient actors (decoration only, never resources)
+
+These original Blender actors move on deterministic, seeded routes. Cars stay in lanes, people and pets use sidewalks,
+and birds circle above blocks. They never receive a resource plinth, label or pointer interaction.
+
+- `actor:pedestrian` | model: `actor-pedestrian.glb` | built | A colourful downtown walker in a coral shirt and mismatched indigo trousers, with swinging arms, a turquoise satchel, dark hair and a yellow belt bright enough to read from the isometric camera. Inspired by the sunlit street crowds of La La Land and Grand Central Market.
+- `actor:car` | model: `actor-car.glb` | built | A compact coral electric taxi with a white roof, panoramic blue glass, cyan destination light, glowing headlamps and four spinning wheels, looping through each block's traffic lanes. Inspired by the jewel-coloured traffic of La La Land and the compact taxis of Downtown Los Angeles.
+- `actor:pet` | model: `actor-pet.glb` | built | A friendly golden street dog with a cream muzzle, floppy brown ears, turquoise collar, four trotting legs and a wagging tail, wandering the sidewalks beside pedestrians. Inspired by the dogs and walkers along Venice Beach and Echo Park Lake.
+- `actor:bird` | model: `actor-bird.glb` | built | A white-and-coral city gull with a dark eye mask, yellow beak, fan tail and broad flapping wings, circling high over the avenues in daylight. Inspired by the gulls above Santa Monica Pier and the airborne city vignettes of Kiki's Delivery Service.
+
 ## Ambient terrain (decoration only, never resources)
 
 These fill the open ground between districts so no slab looks bare. They are chosen by the `fill` block in `library.json`:

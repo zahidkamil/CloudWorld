@@ -5,6 +5,7 @@ import { useSession } from '@/app/store';
 import { computeHighlights, NO_HIGHLIGHTS } from '@/engine/graph/highlight';
 import { layoutGraph } from '@/engine/layout/layout';
 import { mapConnections } from '@/engine/places';
+import { planAmbientActors } from '@/themes/kits/ambient/ambientPlan';
 import { assignFill, planFill } from '@/themes/kits/fill/fillPlan';
 import type { ScenePalette } from '@/engine/render/palette';
 import { WorldCanvas } from '@/engine/render/WorldCanvas';
@@ -103,6 +104,15 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
       ? assignFill(planFill(layout, fill.path?.width).spots, fill).reduce((n, a) => n + a.spots.length, 0)
       : 0;
   }, [activeLibrary?.fill, layout]);
+  const ambientActorCount = useMemo(() => {
+    const actors = activeLibrary?.ambient?.actors;
+    return actors
+      ? planAmbientActors(layout.districts, actors, lightingPreset).reduce(
+          (count, group) => count + group.routes.length,
+          0,
+        )
+      : 0;
+  }, [activeLibrary?.ambient?.actors, layout.districts, lightingPreset]);
   const highlights = useMemo(
     () => (graph ? computeHighlights(graph, selectedId, hoveredId, selectedType) : NO_HIGHLIGHTS),
     [graph, selectedId, hoveredId, selectedType],
@@ -140,6 +150,7 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
         'data-landmarks': String(layout.lots.length),
         'data-islands': String(layout.islands.length),
         'data-fill-items': String(fillCount),
+        'data-ambient-actors': view === 'diorama' ? String(ambientActorCount) : '0',
         'data-connection-links': String(highlights.links.length),
         'data-focus-mode': selectedKnown || selectedType ? 'true' : 'false',
       }}
@@ -162,6 +173,7 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
             focusNonce={focus?.nonce ?? 0}
             fitNonce={fitNonce}
             reducedMotion={reducedMotion}
+            lightingPreset={lightingPreset}
             insets={insets}
             onSelect={select}
             onHover={hover}

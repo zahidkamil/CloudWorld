@@ -1,5 +1,6 @@
 import { QuadraticBezierLine } from '@react-three/drei';
 import { Suspense } from 'react';
+import { AmbientField } from '@/themes/kits/ambient/AmbientField';
 import { FillField } from '@/themes/kits/fill/FillField';
 import { PropField } from '@/themes/kits/streets/PropField';
 import { StreetField } from '@/themes/kits/streets/StreetField';
@@ -38,6 +39,7 @@ interface WorldSceneProps {
   focusNonce: number;
   fitNonce: number;
   reducedMotion: boolean;
+  lightingPreset: 'day' | 'night';
   /** Pixels covered by side panels. The scene is framed in the free area between them. */
   insets: { left: number; right: number };
   onSelect: (id: string) => void;
@@ -70,6 +72,7 @@ export function WorldScene({
   focusNonce,
   fitNonce,
   reducedMotion,
+  lightingPreset,
   insets,
   onSelect,
   onHover,
@@ -176,6 +179,15 @@ export function WorldScene({
           props={library.props}
           districts={layout.districts}
           lots={layout.lots}
+          opacity={sceneryOpacity}
+        />
+      )}
+      {library?.ambient && (
+        <AmbientField
+          library={library}
+          districts={layout.districts}
+          lightingPreset={lightingPreset}
+          reducedMotion={reducedMotion}
           opacity={sceneryOpacity}
         />
       )}

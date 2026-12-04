@@ -77,7 +77,7 @@ describe('world library', () => {
     });
   });
 
-  it('accepts scene palettes, streets and an array of props', () => {
+  it('accepts scene palettes, streets, props and ambient actors', () => {
     const scene = {
       background: '#000000',
       ground: '#111111',
@@ -116,14 +116,45 @@ describe('world library', () => {
         treeStyle: 'palm',
       },
       props: [{ file: 'models/prop-cab.glb', placement: 'road', perDistrict: 2, scale: 0.3 }],
+      ambient: {
+        actors: [
+          {
+            file: 'models/actor-person.glb',
+            kind: 'walker',
+            placement: 'sidewalk',
+            perDistrict: 4,
+            speed: 0.4,
+            scale: 0.35,
+            when: 'always',
+          },
+        ],
+      },
     });
     expect(parsed.props).toHaveLength(1);
+    expect(parsed.ambient?.actors[0]).toMatchObject({ kind: 'walker', placement: 'sidewalk' });
     expect(parsed.streets?.treeStyle).toBe('palm');
     expect(parsed.globe).toMatchObject({ ocean: '#1133aa', spin: 0.02 });
     expect(() =>
       worldLibrarySchema.parse({
         ...library,
         props: [{ file: 'models/prop-cab.glb', placement: 'roof', perDistrict: 2, scale: 0.3 }],
+      }),
+    ).toThrow();
+    expect(() =>
+      worldLibrarySchema.parse({
+        ...library,
+        ambient: {
+          actors: [
+            {
+              file: 'models/actor-car.glb',
+              kind: 'vehicle',
+              placement: 'sidewalk',
+              perDistrict: 2,
+              speed: 1,
+              scale: 0.4,
+            },
+          ],
+        },
       }),
     ).toThrow();
   });

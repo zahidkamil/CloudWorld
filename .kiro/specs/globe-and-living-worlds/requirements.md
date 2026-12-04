@@ -43,9 +43,9 @@ stay in one view, and the globe is a location map you open and close.
 
 ### R5 Ambient life
 
-1. Each world has animated actors (`ambient` in `library.json`): City people walking and birds flying, Haunted
-   zombies walking and bats flying, Aqua fish swimming.
-2. The engine, behaviours (walker, flyer, swimmer) and the Blender pipeline are shared. Every world builds its own
+1. Each world has animated actors (`ambient` in `library.json`): City people walking, cars driving, pets trotting and birds
+   flying; Haunted zombies walking and bats flying; Aqua fish swimming.
+2. The engine, behaviours (walker, vehicle, flyer, swimmer) and the Blender pipeline are shared. Every world builds its own
    actor models and layouts. No actor file is shared between worlds.
 3. Actors are instanced parts animated in code, and stay inside the draw-call budget. Reduced motion shows static poses.
 

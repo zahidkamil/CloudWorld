@@ -83,14 +83,18 @@ Orbit limited to keep the slab visible. Zoom between whole-slab and street-level
   globe street lamps and tall street palms. Colours live in `library.json` `streets`.
 - Props from `library.json` `props`: convertibles on the avenues, taco carts on the sidewalks, and a juice shack
   or shop row on every empty lot. Placement is deterministic from the layout.
-- Props are decoration. They never represent AWS resources and are not selectable.
+- Ambient actors from `library.json` `ambient`: coral electric taxis loop the lanes, colourful pedestrians and golden
+  dogs wander the sidewalks, and white-and-coral gulls circle above the blocks by day. Seeded route phases and speeds
+  make the movement feel unscripted while staying deterministic. Reduced motion freezes each actor in a static pose.
+- Props and actors are decoration. They never represent AWS resources and are not selectable.
 
 ## Model style guide
 
 - Built with the shared kit `worlds/_shared/blender/cw_kit.py`: Blender Z up, exported with `+Y up`, so
   models stand upright in three.js with no extra rotation.
 - Three materials at most: `paint` (vertex colours), `glow` (warm windows `#ffd479`), `neon` (cyan
-  `#5ff0e6`). Meshes joined per material: three draw calls per model.
+  `#5ff0e6`). Landmark meshes join per material. Actor meshes join per named part and material so the shared engine
+  can instance and animate legs, wings, wheels and tails without skeletal clips.
 - Budget: about 1,500 triangles per landmark, 3,000 for hero services. Draco compressed, under 40 KB each.
 - 1 unit = 1 metre in Blender, footprint about 5.8 x 5.8, pivot at base centre. `library.json` scales
   landmarks by 0.42 so they fit a 3.2 m lot. Heights are measured at export and stored per model.

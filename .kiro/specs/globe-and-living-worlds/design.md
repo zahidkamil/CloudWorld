@@ -79,9 +79,10 @@ fades out as the sky fades in.
 
 - Authored with the shared Blender kit. Named parts (`body`, `legL`, `legR`, `wingL`, `wingR`, `tail`), joined per part and material
   (the kit exports part-joined GLBs for actors).
-- Each part is one instanced mesh, animated on a shared clock (leg swing, wing flap, tail wiggle, sway).
-- Walkers loop sidewalks and lanes (extending `streetPlan`). Flyers orbit above districts. Swimmers loop in a water volume.
-- Per-world behaviour tables: speed, gait, density, wander. City people stride, Haunted zombies shamble, bats flap erratically.
+- Each part is one instanced mesh, animated on a shared clock (leg swing, wheel spin, wing flap, tail wiggle, sway).
+- Walkers loop sidewalks, vehicles loop traffic lanes, flyers orbit above districts, and swimmers loop in a water volume.
+- Per-world behaviour tables: speed, gait, density, wander. City people stride, pets trot and cars roll; Haunted zombies
+  shamble and bats flap erratically.
 
 ## Connections
 

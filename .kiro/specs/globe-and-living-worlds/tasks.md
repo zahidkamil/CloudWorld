@@ -43,9 +43,9 @@ Order matters: each task ends in something you can see. After each task: validat
   - [x] G8.1 `sky` schema block and sky dome that fades out when the World map opens; City bright blue with sun and clouds, Haunted dark night with moon and stars
   - [x] G8.2 HUD toggle shows only when `nightScene` exists
   - _Requirements: R4_
-- [ ] G9. Ambient life engine and City actors
-  - [ ] G9.1 `ambient` schema, actor path planner (sidewalk, lane, sky), instanced part animation, reduced-motion static poses (tests)
-  - [ ] G9.2 Blender kit support for part-joined actor GLBs; City pedestrians and birds
+- [x] G9. Ambient life engine and City actors
+  - [x] G9.1 `ambient` schema, actor path planner (sidewalk, lane, sky), instanced part animation, reduced-motion static poses (tests)
+  - [x] G9.2 Blender kit support for part-joined actor GLBs; City pedestrians, cars, pets and birds
   - _Requirements: R5_
 - [ ] G10. Haunted actors and distinctness
   - [ ] G10.1 Zombies (shamble, lanes and graveyard lots) and bats (erratic flap), each with its own models and behaviours

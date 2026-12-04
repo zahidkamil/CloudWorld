@@ -33,7 +33,7 @@ ambient life per world, constant-size labels, Attack Path removed from the UI. E
 | G6  | Cinematic connection focus and World-map arcs            | ✅ Done (awaiting approval) |
 | G7  | Selectable-resource identity and visual model legend     | ✅ Done (awaiting approval) |
 | G8  | Sky for every world                                      | ✅ Done                     |
-| G9  | Ambient life engine and City actors                      | —                           |
+| G9  | Ambient life engine and City actors                      | ✅ Done (awaiting approval) |
 | G10 | Haunted actors and distinctness                          | —                           |
 | G11 | Skill, template, validator and workflow                  | —                           |
 | G12 | Previews, docs and full verification                     | —                           |
@@ -57,6 +57,19 @@ Start menu (World, Settings), world select, mission picker, saved defaults, lock
 rule (open sensitive ports) are done. Attack paths across resources, more rules, and 3D finding markers stay in Task 9.
 Hooks added: visual review (Playwright MCP), Blender model review (Blender MCP), GLB validation on save. The `create-world` workflow now takes
 a plain description and deduces the world name.
+
+## G9 summary
+
+- A shared `ambient` engine now plans deterministic, seeded routes on sidewalks, traffic lanes and in the sky. Actors
+  vary their starting phase, direction and speed, but never change the infrastructure layout. Day/night filters are
+  data-driven, and reduced motion freezes actors in stable static poses.
+- Actor GLBs keep named Blender parts (`body`, legs, arms, wheels, wings and tails). Each part is instanced across all
+  copies of one actor and animated in code, with no skeletal clips or pointer interaction. The sample renders 99 City
+  actors by day and 72 at night while staying at 494 draw calls, below the 600-call budget.
+- Modern City adds four original Blender actors: coral electric taxis, colourful pedestrians, golden street dogs and
+  white-and-coral gulls. Cars stay in lanes, people and dogs use sidewalks, and daylight gulls circle above blocks.
+- Haunted remains unchanged in G9. Zombies and bats are G10; requiring every new-world concept to identify its ambient
+  life is G11.
 
 ## G7 summary
 

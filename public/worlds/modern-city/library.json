@@ -349,6 +349,46 @@
       "scale": 0.44
     }
   ],
+  "ambient": {
+    "actors": [
+      {
+        "file": "models/actor-pedestrian.glb",
+        "kind": "walker",
+        "placement": "sidewalk",
+        "perDistrict": 4,
+        "speed": 0.42,
+        "scale": 0.42,
+        "when": "always"
+      },
+      {
+        "file": "models/actor-car.glb",
+        "kind": "vehicle",
+        "placement": "lane",
+        "perDistrict": 2,
+        "speed": 1.1,
+        "scale": 0.42,
+        "when": "always"
+      },
+      {
+        "file": "models/actor-pet.glb",
+        "kind": "walker",
+        "placement": "sidewalk",
+        "perDistrict": 2,
+        "speed": 0.5,
+        "scale": 0.46,
+        "when": "always"
+      },
+      {
+        "file": "models/actor-bird.glb",
+        "kind": "flyer",
+        "placement": "sky",
+        "perDistrict": 3,
+        "speed": 1.25,
+        "scale": 0.5,
+        "when": "day"
+      }
+    ]
+  },
   "fill": {
     "path": {
       "color": "#3b3e48",

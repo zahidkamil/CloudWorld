@@ -109,6 +109,37 @@ const propSchema = z.object({
   scale: z.number().positive().max(4),
 });
 
+const actorKindSchema = z.enum(['walker', 'vehicle', 'flyer', 'swimmer']);
+const actorPlacementSchema = z.enum(['sidewalk', 'lane', 'sky', 'water']);
+const actorSchema = z
+  .object({
+    file: modelFile,
+    kind: actorKindSchema,
+    placement: actorPlacementSchema,
+    perDistrict: z.number().int().min(0).max(12),
+    /** World units per second along the actor's route. */
+    speed: z.number().positive().max(6),
+    scale: z.number().positive().max(4),
+    when: z.enum(['always', 'day', 'night']).default('always'),
+  })
+  .superRefine((actor, context) => {
+    const allowed: Record<z.infer<typeof actorKindSchema>, z.infer<typeof actorPlacementSchema>[]> = {
+      walker: ['sidewalk', 'lane'],
+      vehicle: ['lane'],
+      flyer: ['sky'],
+      swimmer: ['water'],
+    };
+    if (!allowed[actor.kind].includes(actor.placement)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['placement'],
+        message: `${actor.kind} actors cannot use ${actor.placement} placement`,
+      });
+    }
+  });
+
+const ambientSchema = z.object({ actors: z.array(actorSchema).min(1).max(16) });
+
 /**
  * Ambient terrain: how a world fills the empty ground between districts so no slab looks bare. Decorative only: fill is
  * never selectable, never overlaps a district, and is placed deterministically from the layout (see themes/kits/fill).
@@ -162,6 +193,8 @@ export const worldLibrarySchema = z.object({
   }),
   models: z.record(z.string(), modelSchema),
   props: z.array(propSchema).max(12).optional(),
+  /** Decorative per-world Blender actors animated by the shared ambient-life engine. */
+  ambient: ambientSchema.optional(),
   fill: fillSchema.optional(),
   preview: z.string().optional(),
 });
@@ -173,6 +206,9 @@ export type LibraryGlobe = z.infer<typeof globeSchema>;
 export type LibrarySky = z.infer<typeof skySchema>;
 export type LibraryStreets = z.infer<typeof streetsSchema>;
 export type LibraryProp = z.infer<typeof propSchema>;
+export type LibraryActor = z.infer<typeof actorSchema>;
+export type LibraryActorKind = z.infer<typeof actorKindSchema>;
+export type LibraryActorPlacement = z.infer<typeof actorPlacementSchema>;
 export type LibraryFill = z.infer<typeof fillSchema>;
 export type LibraryFillItem = z.infer<typeof fillItemSchema>;
 
