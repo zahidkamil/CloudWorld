@@ -101,19 +101,31 @@ when you press **Load world**.
 ## Create your own world
 
 New worlds are made with the **`create-world` Kiro Workflow** from a short written description. A reference image is
-optional.
+optional and only inspires the look.
 
 1. Open this repository in Kiro and enable **Workflows** (Workspace Configuration).
 2. Open Blender, then start the **MCP for Blender** server (3D View, press `N`, **MCP for Blender**,
    **Start MCP Server**).
-3. In Kiro chat, type `/workflow-run` and choose **create-world**, or ask, for example:
+3. In Kiro chat, type `/workflow-run` and choose **create-world** (a form asks for the inputs), or ask, for example:
 
    > Run the `create-world` workflow. Description: "A cozy mushroom village under giant glowing toadstools, with
    > lantern-lit paths and a misty forest floor." Reference image: none.
 
-4. The workflow deduces the name, writes how every AWS resource looks (`worlds/<id>/resources.md`) and pauses so you
-   can edit those looks. It then builds original Blender models, writes `library.json`, adds the world card, captures
-   its preview and runs every check. It never commits; you review the screenshots and approve.
+   | Input                | Value                                                                                         |
+   | -------------------- | --------------------------------------------------------------------------------------------- |
+   | `description`        | Your world in one or more sentences. A name you include is kept.                              |
+   | `referenceImage`     | A file in `docs/images/`, or `none`. Inspiration only.                                        |
+   | `awsIconInspiration` | Optional, off by default. Only `yes` turns it on; empty, `no` or anything else leaves it off. |
+
+   With `AWS icon inspiration: yes`, each AWS resource takes its motif from the official AWS Architecture Icons. Unzip the
+   icon package into `third_party/aws-icons/` first (gitignored). Models never copy an icon, glyph or logo.
+
+4. The workflow deduces the name, writes how every AWS resource looks (`worlds/<id>/resources.md`), the world's sky and
+   planet, and the animated characters who live there, each inspired by specific films, games or places. It pauses so you
+   can edit those looks. Then `world-resource-builder` builds the AWS landmarks and `world-background-builder` builds the
+   moving characters, props, sky and planet. `world-builder` assembles `library.json`, adds the world card, captures its
+   preview and runs every check. Everything happens on a new branch, `world/<id>`, made from the latest `main` (start
+   with a clean working tree). It never commits; you review the screenshots, then commit and open a pull request.
 
 The manual recipe is the `create-cloudworld-world` skill (`.kiro/skills/`), and `worlds/README.md` explains the
 library format. `worlds/aqua-world/` is an example description that has not been built, so it has no card.
@@ -142,7 +154,8 @@ library format. `worlds/aqua-world/` is an example description that has not been
 - **Steering** in `.kiro/steering/` sets the product scope, tech stack, project structure and visual-quality rules.
 - **Hooks** in `.kiro/hooks/` validate source files, world libraries and GLB models on save, and run visual and
   Blender model reviews.
-- **Skill** `create-cloudworld-world`, the **`world-builder` agent** and the **`create-world` Kiro Workflow** turn a
+- **Skill** `create-cloudworld-world`, three **agents** (`world-builder`, `world-resource-builder` for the AWS landmarks,
+  `world-background-builder` for the moving characters, props, sky and planet) and the **`create-world` Kiro Workflow** turn a
   description into a finished world.
 - **MCP servers:** Blender (models and legend thumbnails), Playwright (visual review), Terraform (AWS resource schemas).
 

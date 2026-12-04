@@ -37,3 +37,14 @@ Style source: `docs/images/Aqua-Theme.png`. No company logos on models; labels a
 - `aws_security_group` | model: `security-group.glb` | planned | Ring of glowing lantern posts joined by translucent energy-glass panels around the member buildings. All rings of one group share a glow colour.
 - `aws_iam_role` | model: `iam-role.glb` | planned | White stone castle tower with crenellations, a gold-tipped spire, and small flags, like the castle on the rock island in the reference.
 - `aws_kms_key` | model: `kms-key.glb` | planned | Small sealed glass vault dome with a rotating golden key hovering inside and a ring of cyan seals.
+
+## Ambient actors (animated characters, never resources)
+
+The residents of the reef. Swimmers circle the water around the islands; the researcher walks the boardwalks. Decoration
+only: never selectable and never standing for an AWS resource. Each is built from named parts the engine animates.
+
+- `actor:reef-fish` | model: `actor-reef-fish.glb` | planned | A small tropical reef fish with a coral-orange body, two white stripes, a fan tail and a bright cyan eye, schooling in loose rings around the island rocks in the shallows. Inspired by the clownfish of Finding Nemo and the schooling fish of Blue Planet II.
+- `actor:glow-plankton` | model: `actor-glow-plankton.glb` | planned | A cluster of tiny glowing plankton orbs in cyan and soft violet, drifting slowly upward in lazy loops like sparks of underwater lantern light. Inspired by the bioluminescent night seas of Life of Pi and the glowing bays of Puerto Rico.
+- `actor:jellyfish` | model: `actor-jellyfish.glb` | planned | A translucent violet jellyfish with a round bell, a pale pink rim and four trailing ribbon tentacles that sway as the bell pulses, glowing softly from inside. Inspired by the moon jellies of the Monterey Bay Aquarium and the glowing sea creatures of Avatar's Pandora.
+- `actor:manta-ray` | model: `actor-manta-ray.glb` | planned | A broad blue-grey manta ray with a white belly, wide wing-like fins that flap slowly, a long thin tail and two small head fins, gliding in a wide lazy circle above the reef. Inspired by the manta rays of Planet Earth II and the gentle giants of Finding Dory.
+- `actor:dome-researcher` | model: `actor-dome-researcher.glb` | planned | A friendly ocean researcher in a white and teal dive suit with a round glass helmet, a yellow air tank and a small cyan lamp, walking the lantern-lit boardwalks between domes with a steady stride. Inspired by the cheerful divers of Finding Nemo and the research crews of Subnautica.

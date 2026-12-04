@@ -51,9 +51,9 @@ Order matters: each task ends in something you can see. After each task: validat
   - [x] G10.1 Original movie-inspired ensemble: zombies, bats, Dracula, vampire countess, Frankenstein's monster, mummy, witch, skeleton and werewolf, with distinct routes and gaits
   - [x] G10.2 Distinctness test: no shared actor files or behaviour configurations (the planet land mask is exempt)
   - _Requirements: R5.2_
-- [ ] G11. Skill, template, validator and workflow
-  - [ ] G11.1 Skill, template and `create-world` workflow require `globe`, `sky`, `ambient` and `actor:*` entries with vivid imagery
-  - [ ] G11.2 `validate-worlds` accepts and checks `actor:` keys and the new blocks; add Aqua's fish and plankton as planned entries
+- [x] G11. Skill, template, validator and workflow
+  - [x] G11.1 Skill, template and `create-world` workflow require `globe`, `sky`, `ambient` and `actor:*` entries with vivid imagery; the reference image is optional and inspiration only
+  - [x] G11.2 `validate-worlds` checks the new blocks for built worlds (`livingWorldProblems`, with tests); Aqua's fish, plankton, jellyfish, manta ray and researcher added as planned entries
   - _Requirements: R8_
 - [ ] G12. Previews, docs and full verification
   - [ ] G12.1 New card previews, progress doc and specs, performance tuning

@@ -66,6 +66,75 @@ export function changeGlowProblems(id, library) {
   return problems;
 }
 
+const HEX = /^#[0-9a-f]{6}$/i;
+/** A built world needs at least this many animated characters, spread over at least this many kinds. */
+export const MIN_ACTORS = 3;
+export const MIN_ACTOR_KINDS = 2;
+const SKY_FEATURES = ['sun', 'moon', 'clouds', 'stars', 'mist'];
+const GLOBE_COLOURS = ['space', 'ocean', 'land', 'coast', 'ice', 'atmosphere', 'stars'];
+
+/**
+ * A built world is alive and has its own place in the sky and from space: a `sky` (gradient plus at least one of sun, moon,
+ * clouds, stars or mist), a `globe` palette, and animated `ambient.actors` backed by `actor:*` entries in resources.md.
+ * Without them the renderer would fall back to a bare backdrop, a default planet and an empty street.
+ */
+export function livingWorldProblems(id, library, entries) {
+  const problems = [];
+
+  const sky = library?.sky;
+  if (!sky || typeof sky !== 'object') {
+    problems.push(
+      `${id}: built world needs a "sky" in library.json (top, horizon and bottom colours plus a sun, moon, clouds, stars or mist)`,
+    );
+  } else {
+    for (const key of ['top', 'horizon', 'bottom']) {
+      if (typeof sky[key] !== 'string' || !HEX.test(sky[key]))
+        problems.push(`${id}: library.json sky.${key} must be a #rrggbb colour`);
+    }
+    if (!SKY_FEATURES.some((feature) => sky[feature] && typeof sky[feature] === 'object'))
+      problems.push(
+        `${id}: library.json sky is only a gradient; add at least one of ${SKY_FEATURES.join(', ')} so the sky suits the world`,
+      );
+  }
+
+  const globe = library?.globe;
+  if (!globe || typeof globe !== 'object') {
+    problems.push(
+      `${id}: built world needs a "globe" palette in library.json (${GLOBE_COLOURS.join(', ')} and spin)`,
+    );
+  } else {
+    for (const key of GLOBE_COLOURS) {
+      if (typeof globe[key] !== 'string' || !HEX.test(globe[key]))
+        problems.push(`${id}: library.json globe.${key} must be a #rrggbb colour`);
+    }
+    if (typeof globe.spin !== 'number') problems.push(`${id}: library.json globe.spin must be a number`);
+  }
+
+  const actors = Array.isArray(library?.ambient?.actors) ? library.ambient.actors : [];
+  if (actors.length < MIN_ACTORS) {
+    problems.push(
+      `${id}: built world needs ${MIN_ACTORS}+ ambient.actors in library.json (animated characters), found ${actors.length}`,
+    );
+  } else {
+    const kinds = new Set(actors.map((actor) => actor?.kind));
+    if (kinds.size < MIN_ACTOR_KINDS)
+      problems.push(
+        `${id}: ambient.actors use only ${[...kinds].join(', ')}; add a different kind (walker, vehicle, flyer or swimmer)`,
+      );
+  }
+  for (const actor of actors) {
+    if (typeof actor?.file !== 'string' || !actor.file.startsWith('models/actor-'))
+      problems.push(`${id}: ambient actor file "${actor?.file}" must be models/actor-*.glb`);
+  }
+
+  const actorEntries = (entries ?? []).filter((entry) => entry.key.startsWith('actor:'));
+  if (actorEntries.length < MIN_ACTORS)
+    problems.push(
+      `${id}: resources.md needs ${MIN_ACTORS}+ actor:* entries (vivid looks for the characters), found ${actorEntries.length}`,
+    );
+  return problems;
+}
+
 /** Parses the small front-matter subset we use: `key: value` lines and `- item` lists. */
 export function parseFrontMatter(text) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
@@ -242,6 +311,7 @@ export function validateWorld(id, dir, root, publicDir) {
           errors.push(`${id}: built world needs a valid preview file named by library.json`);
         }
         errors.push(...changeGlowProblems(id, library));
+        errors.push(...livingWorldProblems(id, library, entries));
       } catch {
         errors.push(`${id}: library.json is not valid JSON`);
       }

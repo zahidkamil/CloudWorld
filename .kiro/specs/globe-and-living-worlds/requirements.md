@@ -63,7 +63,10 @@ stay in one view, and the globe is a location map you open and close.
 ### R8 World creation
 
 1. The `create-cloudworld-world` skill, template, workflow and validator require a `globe` palette, a `sky`, an `ambient`
-   block with `actor:*` entries (walker, flyer, swimmer) and the existing vivid imagery rules.
+   block with `actor:*` entries (walker, flyer, swimmer) and the existing vivid imagery rules. The validator enforces them
+   for `built` worlds: a sky with a gradient and at least one of sun, moon, clouds, stars or mist; every globe colour; and 3+
+   actors of 2+ kinds, each with an `actor:*` entry in `resources.md`.
+2. A reference image is optional and inspiration only. A written description is enough to create a world.
 
 ### R9 Ambient terrain
 

@@ -5,11 +5,84 @@ import {
   changeGlowProblems,
   DARK_SCENE_MAX_CHANGE_GLOW,
   DEFAULT_CHANGE_GLOW,
+  livingWorldProblems,
+  parseResources,
   relativeLuminance,
 } from './validate-worlds.mjs';
 
 const load = (id: string) =>
   JSON.parse(readFileSync(join(process.cwd(), 'public', 'worlds', id, 'library.json'), 'utf8'));
+
+const entriesOf = (id: string) =>
+  parseResources(readFileSync(join(process.cwd(), 'worlds', id, 'resources.md'), 'utf8')).entries;
+
+describe('Living world data: sky, globe and characters', () => {
+  const globe = {
+    space: '#000011',
+    ocean: '#112233',
+    land: '#334455',
+    coast: '#ff8800',
+    ice: '#ccddee',
+    atmosphere: '#445566',
+    stars: '#ffffff',
+    spin: 0.2,
+  };
+  const sky = { top: '#102030', horizon: '#304050', bottom: '#506070', moon: { color: '#ffffff' } };
+  const actor = (kind: string, name: string) => ({ file: `models/actor-${name}.glb`, kind });
+  const actors = [actor('walker', 'a'), actor('walker', 'b'), actor('flyer', 'c')];
+  const entries = ['a', 'b', 'c'].map((name, i) => ({
+    key: `actor:${name}`,
+    model: `actor-${name}.glb`,
+    status: 'built',
+    look: 'x'.repeat(50),
+    line: i + 1,
+  }));
+  const good = { sky, globe, ambient: { actors } };
+
+  it('accepts a world with a sky, a globe and three characters of two kinds', () => {
+    expect(livingWorldProblems('w', good, entries)).toEqual([]);
+  });
+
+  it('asks for a sky, and for more than a bare gradient', () => {
+    expect(livingWorldProblems('w', { ...good, sky: undefined }, entries)[0]).toMatch(/needs a "sky"/);
+    const gradient = { top: sky.top, horizon: sky.horizon, bottom: sky.bottom };
+    expect(livingWorldProblems('w', { ...good, sky: gradient }, entries)[0]).toMatch(/only a gradient/);
+    expect(livingWorldProblems('w', { ...good, sky: { ...sky, top: 'blue' } }, entries)[0]).toMatch(
+      /sky.top/,
+    );
+  });
+
+  it('asks for every planet colour', () => {
+    expect(livingWorldProblems('w', { ...good, globe: undefined }, entries)[0]).toMatch(/needs a "globe"/);
+    const { coast: _coast, ...partial } = globe;
+    expect(livingWorldProblems('w', { ...good, globe: partial }, entries)[0]).toMatch(/globe.coast/);
+  });
+
+  it('asks for three characters of at least two kinds, named actor-*.glb', () => {
+    const few = { ...good, ambient: { actors: actors.slice(0, 2) } };
+    expect(livingWorldProblems('w', few, entries)[0]).toMatch(/3\+ ambient.actors/);
+    const oneKind = {
+      ...good,
+      ambient: { actors: [actor('walker', 'a'), actor('walker', 'b'), actor('walker', 'c')] },
+    };
+    expect(livingWorldProblems('w', oneKind, entries)[0]).toMatch(/only walker/);
+    const badName = {
+      ...good,
+      ambient: { actors: [...actors.slice(0, 2), { file: 'models/ghost.glb', kind: 'flyer' }] },
+    };
+    expect(livingWorldProblems('w', badName, entries)[0]).toMatch(/models\/actor-\*\.glb/);
+  });
+
+  it('asks for the matching actor:* entries in resources.md', () => {
+    expect(livingWorldProblems('w', good, entries.slice(0, 2))[0]).toMatch(/3\+ actor:\* entries/);
+  });
+
+  it('is satisfied by the built worlds', () => {
+    for (const id of ['modern-city', 'haunted-world']) {
+      expect(livingWorldProblems(id, load(id), entriesOf(id)), id).toEqual([]);
+    }
+  });
+});
 
 describe('Changes view glow per environment', () => {
   it('uses the app default for scenes that set no glow', () => {

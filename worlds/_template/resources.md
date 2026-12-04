@@ -7,7 +7,8 @@ Entry format (one line per entry, exactly this shape):
 ```
 
 - `<key>`: `structure:*`, `family:*`, an AWS service key such as `aws_instance`, a size tier such as
-  `aws_instance.large`, or a decorative prop such as `prop:food-cart`.
+  `aws_instance.large`, a decorative prop such as `prop:food-cart`, ambient terrain such as `fill:palm-grove`, or an
+  animated character such as `actor:street-dog`.
 - `<status>`: `planned` (not modelled yet) or `built` (the `.glb` exists in `public/worlds/<id>/models/`).
 - File names are kebab-case, unique within the world, and never copied from another world. Selectable resource GLBs automatically get the shared neon octagonal plinth; `fill-*`, `prop-*` and `actor-*` files never do. Several keys may
   share one file.
@@ -94,3 +95,23 @@ the edge. Each look is vivid and ends with `Inspired by ...`.
 - `fill:garden` | model: `fill-garden.glb` | planned | ...
 - `fill:landmark` | model: `fill-landmark.glb` | planned | ...
 - `fill:edge-silhouette` | model: `fill-edge-silhouette.glb` | planned | ...
+
+## Ambient actors (animated characters, never resources)
+
+Who lives in this world. List 3 to 6 `actor:*` entries and set them in `library.json` `ambient.actors` with a kind and a
+placement: `walker` (sidewalk, lane or lot), `vehicle` (lane), `flyer` (sky) or `swimmer` (water). Use at least two kinds. Actor
+files are named `actor-*.glb`, never share a file with another world, never get the resource plinth, are never selectable
+and never enlarge on hover. The engine animates their named parts (body, legs, arms, wheels, wings, tail), so build each
+actor as separate parts.
+
+Write each look as a small character sheet: who it is, its silhouette, clothes or body, palette colours, one or two signature
+details (a lantern, a wagging tail, a trailing scarf), what glows, where it moves and how (stride, shamble, glide, swim),
+and what film, game or place inspired it. Borrow silhouette, palette and gait only. Never copy a character design.
+
+Too thin: `A zombie.`
+Good: `A friendly graveyard zombie in a torn indigo undertaker coat with moss-green skin, mismatched boots, one reaching arm and
+warm lantern eyes. It shambles through family plots, never gory. Inspired by the cemetery walkers of Night of the Living Dead.`
+
+- `actor:walker` | model: `actor-walker.glb` | planned | ...
+- `actor:vehicle-or-creature` | model: `actor-creature.glb` | planned | ...
+- `actor:flyer` | model: `actor-flyer.glb` | planned | ...

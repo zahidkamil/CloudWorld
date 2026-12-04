@@ -23,20 +23,20 @@ Source of truth for task status. Detailed subtasks live in `.kiro/specs/*/tasks.
 Spec: `.kiro/specs/globe-and-living-worlds/`. Planet view from space, one AZ at a time, connections between AZs and regions, a sky and
 ambient life per world, constant-size labels, Attack Path removed from the UI. Each task ends in a visible result and waits for approval.
 
-| #   | Task                                                     | Status  |
-| --- | -------------------------------------------------------- | ------- |
-| G1  | Larger labels at a constant screen size                  | ✅ Done |
-| G2  | Remove Attack Path from the UI                           | ✅ Done |
-| G3  | Geography, land mask and globe maths (pure)              | ✅ Done |
-| G4  | World map: planet scene, per-world `globe` palette       | ✅ Done |
-| G5  | Ambient terrain and world fabric (fill the empty ground) | ✅ Done |
-| G6  | Cinematic connection focus and World-map arcs            | ✅ Done |
-| G7  | Selectable-resource identity and visual model legend     | ✅ Done |
-| G8  | Sky for every world                                      | ✅ Done |
-| G9  | Ambient life engine and City actors                      | ✅ Done |
-| G10 | Haunted actors and distinctness                          | ✅ Done |
-| G11 | Skill, template, validator and workflow                  | —       |
-| G12 | Previews, docs and full verification                     | —       |
+| #   | Task                                                     | Status                      |
+| --- | -------------------------------------------------------- | --------------------------- |
+| G1  | Larger labels at a constant screen size                  | ✅ Done                     |
+| G2  | Remove Attack Path from the UI                           | ✅ Done                     |
+| G3  | Geography, land mask and globe maths (pure)              | ✅ Done                     |
+| G4  | World map: planet scene, per-world `globe` palette       | ✅ Done                     |
+| G5  | Ambient terrain and world fabric (fill the empty ground) | ✅ Done                     |
+| G6  | Cinematic connection focus and World-map arcs            | ✅ Done                     |
+| G7  | Selectable-resource identity and visual model legend     | ✅ Done                     |
+| G8  | Sky for every world                                      | ✅ Done                     |
+| G9  | Ambient life engine and City actors                      | ✅ Done                     |
+| G10 | Haunted actors and distinctness                          | ✅ Done                     |
+| G11 | Skill, template, validator and workflow                  | ✅ Done (awaiting approval) |
+| G12 | Previews, docs and full verification                     | —                           |
 
 Decisions: all Regions and AZs stay in one flat view (no one-AZ-at-a-time navigation); the globe is a World map toggle; one fixed sky per world (no required light/dark modes, `nightScene` stays optional); one shared land-mask planet shape with
 per-world palettes; actors are procedural instanced parts, with the engine shared and models owned by each world; Attack Path is hidden,
@@ -52,16 +52,16 @@ Spec: `.kiro/specs/plan-changes/`. A **Changes** dropdown tints what a plan adds
 (red) or replaces (white) and labels each tinted resource; the rest fades like a selection, and both panels show the
 changes in colour. Built on the `plan-changes` branch, all tasks together at the owner's request.
 
-| #   | Task                                                | Status                      |
-| --- | --------------------------------------------------- | --------------------------- |
-| C1  | Spec and both change samples                        | ✅ Done                     |
-| C2  | Changes dropdown and tinted 3D view                 | ✅ Done                     |
-| C3  | Safe field diff and inspector details               | ✅ Done                     |
-| C4  | Colours in the legend, inspector lists and labels   | ✅ Done                     |
-| C5  | Verification and documentation                      | ✅ Done                     |
-| C6  | Owner feedback: lighter tint, white replace, labels | ✅ Done                     |
-| C7  | Tint glow per environment (less in dark scenes)     | ✅ Done                     |
-| C8  | Labels follow the Labels button; collapsible panels | ✅ Done (awaiting approval) |
+| #   | Task                                                | Status                |
+| --- | --------------------------------------------------- | --------------------- |
+| C1  | Spec and both change samples                        | ✅ Done               |
+| C2  | Changes dropdown and tinted 3D view                 | ✅ Done               |
+| C3  | Safe field diff and inspector details               | ✅ Done               |
+| C4  | Colours in the legend, inspector lists and labels   | ✅ Done               |
+| C5  | Verification and documentation                      | ✅ Done               |
+| C6  | Owner feedback: lighter tint, white replace, labels | ✅ Done               |
+| C7  | Tint glow per environment (less in dark scenes)     | ✅ Done               |
+| C8  | Labels follow the Labels button; collapsible panels | ✅ Done (PR #4, live) |
 
 Decisions: plans still load by upload, paste or sample (no CLI or local server); redaction cannot be turned off;
 replacements are white and their own dropdown choice; the tint is a light wash that keeps each model's own colours;
@@ -87,7 +87,8 @@ are the original samples edited in Terraform's JSON plan format by `scripts/make
   With Labels on, a selection names its linked resources and the Changes view names its tinted resources; with no focus
   every resource is named. Panel colours are unchanged. The Model legend and Infrastructure panel collapse to a tab.
   The Aqua card is removed. The README is final.
-- 261 unit tests and 87 Playwright tests pass on Chromium, Firefox and WebKit.
+- 261 unit tests and 87 Playwright tests pass on Chromium, Firefox and WebKit. PRs #1 to #4 are merged; every merge to
+  `main` deploys to GitHub Pages, and the deploy for PR #4 succeeded.
 
 ## Cross-browser coverage
 
@@ -107,6 +108,26 @@ a plain description and deduces the world name.
 - Selecting a resource now also names every resource linked to it: direct dependencies get a cyan-bordered label and
   shared peers an amber dashed one, matching their connection lines. Linked labels are smaller than the selected label,
   drawn below it, and visible at any camera distance. Clearing the selection removes them.
+
+## G11 summary (awaiting approval)
+
+- A new world made with the `create-world` workflow now gets a **globe** (its planet on the World map), a **sky** (gradient plus a
+  sun, moon, clouds, stars or mist) and 3 to 6 animated **characters** (`actor:*`), each written as a vivid character sheet inspired
+  by specific films, games or places. The template (`worlds/_template`), the `create-cloudworld-world` skill, every step of the
+  `create-world` recipe and the `world-builder` agent ask for them.
+- A reference image is optional and inspiration only (mood, palette, silhouettes; never copied or traced). The description alone
+  defines a world.
+- `npm run validate:worlds` fails a `built` world without a complete globe palette, a sky with at least one feature, or 3+ actors of 2+
+  kinds backed by 3+ `actor:*` entries (`livingWorldProblems`). Modern City and Haunted World pass unchanged; planned worlds are not checked.
+- Aqua's instruction set gained five planned characters (reef fish, glow plankton, jellyfish, manta ray, dome researcher).
+- Guard tests keep the template, skill and recipe in step with the validator (`scripts/world-recipe.test.ts`). 271 unit tests pass;
+  no app code changed, so the Playwright suite was not re-run.
+- Not covered: the recipe's concept prompt still does not ask for the `fill:*` ambient terrain that the validator requires of a built world.
+- Model building is split across two new agents in `.kiro/agents/`. `world-resource-builder` builds the AWS landmarks into
+  `blender/resource_models.py`. `world-background-builder` builds the characters (walkers, vehicles, flyers, swimmers with named,
+  animated parts), props, fill, sky and planet into `blender/background_models.py`. `world-builder` assembles both into
+  `build_library.py` and `library.json`. A new optional workflow input, `awsIconInspiration`, lets the resource builder take each
+  service's motif from the AWS icons in `third_party/aws-icons/` without reproducing them.
 
 ## G10 summary
 
@@ -133,7 +154,7 @@ a plain description and deduces the world name.
 - Modern City adds four original Blender actors: coral electric taxis, colourful pedestrians, golden street dogs and
   white-and-coral gulls. Cars stay in lanes, people and dogs use sidewalks, and daylight gulls circle above blocks.
 - Haunted remains unchanged in G9. Zombies and bats are G10; requiring every new-world concept to identify its ambient
-  life is G11.
+  life is G11 (done).
 
 ## G7 summary
 
@@ -193,7 +214,13 @@ a plain description and deduces the world name.
 
 ## Notes
 
-- Reference images: `docs/images/City-Theme.jpeg`, `Haunted-Theme.jpeg`, `Aqua-Theme.png`, `Game.png`. Images are optional for new worlds (a written brief works).
+- Reference images: `docs/images/City-Theme.jpeg`, `Haunted-Theme.jpeg`, `Aqua-Theme.png`, `Game.png`. Images are optional for new worlds and inspiration only (a written brief works).
 - Playwright MCP needs Google Chrome installed (`chrome` channel). Until then, screenshots use
   `scripts/capture.mjs` with Playwright's bundled Chromium.
 - `minimatch` is overridden to `^11.0.8` to clear GHSA-g3hv-75wg-m249 in typescript-eslint's dev dependency.
+
+## AWS Icons world (merged to `main` in 1936b0b, in progress)
+
+- New world `aws-icons`: every resource is its official AWS Architecture Icon, extruded into a standing tile on a dark plinth. 51 GLBs, legend thumbnails and preview generated by `scripts/build-aws-icon-models.mjs` from `worlds/aws-icons/icon-map.json` (icon pack unzipped in gitignored `third_party/aws-icons/`).
+- Status `in-progress` (no fill, props or actors). AWS icons are AWS trademarks and must stay unmodified.
+- `scripts/capture-world.mjs` opens a world with a bundled sample and saves a screenshot.
