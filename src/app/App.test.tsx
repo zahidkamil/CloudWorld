@@ -47,12 +47,14 @@ describe('App navigation', () => {
     expect(screen.getByRole('heading', { name: 'CloudWorld' })).toBeInTheDocument();
   });
 
-  it('shows the locked world as coming soon and cannot be entered', async () => {
+  it('offers only the built worlds, with no locked card', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: /^World/ }));
-    const aqua = screen.getByRole('button', { name: /Aqua World.*Coming soon/ });
-    expect(aqua).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^Modern City\./ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^Haunted World\./ })).toBeEnabled();
+    expect(screen.queryByText('Coming soon')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Aqua World/ })).toBeNull();
   });
 
   it('settings change the default world, and it is saved and preselected', async () => {

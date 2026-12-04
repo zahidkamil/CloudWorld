@@ -33,7 +33,8 @@ describe('settings', () => {
   it.each([
     ['not json', '{oops'],
     ['wrong version', JSON.stringify({ version: 2, defaultWorld: 'modern-city' })],
-    ['locked world', JSON.stringify({ version: 1, defaultWorld: 'aqua-world' })],
+    // A world with no card (an unbuilt example, or one that was removed) is never a valid default.
+    ['unknown world', JSON.stringify({ version: 1, defaultWorld: 'aqua-world' })],
   ])('ignores corrupted data (%s)', (_name, raw) => {
     expect(loadSettings(memory(raw))).toEqual(DEFAULT_SETTINGS);
   });

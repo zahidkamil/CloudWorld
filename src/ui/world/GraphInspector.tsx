@@ -127,6 +127,8 @@ export function GraphInspector() {
   const [openMode, setOpenMode] = useState<{ mode: OpenMode; n: number }>({ mode: 'default', n: 0 });
   const { width, max, handleProps } = useResizableWidth('cloudworld.inspectorWidth');
   const setInspectorWidth = usePanelLayout((s) => s.setInspectorWidth);
+  const collapsed = usePanelLayout((s) => s.inspectorCollapsed);
+  const toggleCollapsed = usePanelLayout((s) => s.toggleInspector);
   useEffect(() => setInspectorWidth(width), [width, setInspectorWidth]);
   // A newly selected resource's details start at the top, however far down the list it was clicked.
   const body = useRef<HTMLDivElement>(null);
@@ -166,12 +168,42 @@ export function GraphInspector() {
     />
   );
 
+  if (collapsed) {
+    return (
+      <button
+        type="button"
+        className="panel-tab panel-tab--right"
+        aria-expanded="false"
+        aria-label="Expand the right panel"
+        title="Show the infrastructure panel"
+        onClick={toggleCollapsed}
+      >
+        Infrastructure <span aria-hidden="true">‹</span>
+      </button>
+    );
+  }
+  const collapse = (
+    <button
+      type="button"
+      className="panel-collapse"
+      aria-expanded="true"
+      aria-label="Collapse the right panel"
+      title="Hide the infrastructure panel"
+      onClick={toggleCollapsed}
+    >
+      <span aria-hidden="true">›</span>
+    </button>
+  );
+
   if (!graph) {
     return (
       <aside className="graph-inspector" aria-label="Infrastructure" style={panelStyle}>
         {handle}
         <div className="graph-inspector__body">
-          <h3>Infrastructure</h3>
+          <div className="inspector-title">
+            <h3>Infrastructure</h3>
+            {collapse}
+          </div>
           <p>No Terraform plan is loaded.</p>
           <div className="graph-inspector__actions">
             {BUNDLED_SAMPLES.map((sample, i) => (
@@ -212,7 +244,10 @@ export function GraphInspector() {
       {handle}
       <div ref={body} className="graph-inspector__body">
         <header>
-          <h3>Infrastructure</h3>
+          <div className="inspector-title">
+            <h3>Infrastructure</h3>
+            {collapse}
+          </div>
           <span>
             {graph.resources.length} resources · {regionCount} {regionCount === 1 ? 'region' : 'regions'}
           </span>

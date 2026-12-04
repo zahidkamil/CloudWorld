@@ -23,23 +23,32 @@ describe('shouldShowResourceLabel', () => {
     expect(shouldShowResourceLabel('dim', 'other', 'peer', false)).toBe(false);
   });
 
-  it('names every resource linked to the selection, without hover or the label layer', () => {
-    expect(shouldShowResourceLabel('dependency', 'db', null, false)).toBe(true);
-    expect(shouldShowResourceLabel('peer', 'web-2', null, false)).toBe(true);
+  it('names linked and changed resources only when the Labels button is on', () => {
     expect(isLinkedLabel('dependency')).toBe(true);
     expect(isLinkedLabel('peer')).toBe(true);
     // Unrelated, hovered-only and type-highlighted resources are not "linked".
     for (const state of ['dim', 'none', 'hover', 'primary', 'type'] as const) {
       expect(isLinkedLabel(state)).toBe(false);
     }
-    expect(shouldShowResourceLabel('dim', 'other', null, false)).toBe(false);
-    expect(shouldShowResourceLabel('none', 'other', null, false)).toBe(false);
+    // Labels off: a selection or a change choice names nothing beyond the hovered and selected resource.
+    expect(shouldShowResourceLabel('dependency', 'db', null, false, false, true)).toBe(false);
+    expect(shouldShowResourceLabel('peer', 'web-2', null, false, false, true)).toBe(false);
+    expect(shouldShowResourceLabel('none', 'new-topic', null, false, true, true)).toBe(false);
+    expect(shouldShowResourceLabel('primary', 'web-1', null, false, false, true)).toBe(true);
   });
 
-  it('names every resource the Changes view tints, and no other unrelated resource', () => {
-    expect(shouldShowResourceLabel('none', 'new-topic', null, false, true)).toBe(true);
-    expect(shouldShowResourceLabel('none', 'unchanged', null, false, false)).toBe(false);
-    expect(shouldShowResourceLabel('dim', 'unchanged', null, false)).toBe(false);
+  it('with Labels on, names only what is in focus while something is selected or Changes is on', () => {
+    // Nothing in focus: the Labels button names every resource.
+    expect(shouldShowResourceLabel('none', 'any', null, true, false, false)).toBe(true);
+    // A selection: the selected resource and its dependencies and peers, nothing else.
+    expect(shouldShowResourceLabel('dependency', 'db', null, true, false, true)).toBe(true);
+    expect(shouldShowResourceLabel('peer', 'web-2', null, true, false, true)).toBe(true);
+    expect(shouldShowResourceLabel('dim', 'other', null, true, false, true)).toBe(false);
+    // The Changes view: the tinted resources, nothing else.
+    expect(shouldShowResourceLabel('none', 'new-topic', null, true, true, true)).toBe(true);
+    expect(shouldShowResourceLabel('dim', 'unchanged', null, true, false, true)).toBe(false);
+    // A hovered resource is always named.
+    expect(shouldShowResourceLabel('dim', 'other', 'other', true, false, true)).toBe(true);
   });
 
   it('treats hovered, selected and type-highlighted resources as priority labels', () => {

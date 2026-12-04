@@ -333,3 +333,68 @@
   pointer-events: none;
   white-space: nowrap;
 }
+
+/* Side panels collapse to a small tab, so the world can use the full width. */
+.panel-collapse {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.85);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.panel-collapse:hover {
+  border-color: var(--teal);
+}
+.model-legend .panel-collapse {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.inspector-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.panel-tab {
+  position: absolute;
+  z-index: 9;
+  top: 84px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.23);
+  border-radius: 10px;
+  background: rgba(7, 12, 28, 0.9);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(12px);
+  color: #e8edf7;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.panel-tab:hover {
+  border-color: var(--teal);
+}
+.panel-tab--left {
+  left: 14px;
+}
+.panel-tab--right {
+  right: 14px;
+}
+@media (max-width: 900px) {
+  .panel-tab--left {
+    display: none;
+  }
+}
+.graph-inspector .panel-collapse span {
+  color: inherit;
+}

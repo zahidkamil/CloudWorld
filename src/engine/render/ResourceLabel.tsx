@@ -17,11 +17,14 @@ interface ResourceLabelProps {
   change?: ChangeKind;
   visible: boolean;
   /**
-   * Hovered, selected or type-highlighted: shown from any distance and drawn above the other labels. Dependency and
-   * peer labels are also shown from any distance, one layer below.
+   * Hovered, selected or type-highlighted: shown from any distance and drawn above the other labels. When the Labels
+   * button shows them, dependency, peer and changed labels are also shown from any distance, one layer below.
    */
   priority: boolean;
-  /** The explicit Labels HUD control. It reveals every resource as a compact label layer. */
+  /**
+   * The explicit Labels HUD control. It reveals every resource as a compact label layer, or only the resources in
+   * focus while one is selected or the Changes view is on (`visible` already reflects that).
+   */
   showLayer: boolean;
 }
 

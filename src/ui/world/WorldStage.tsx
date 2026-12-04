@@ -74,7 +74,9 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
   const [reducedMotion] = useState(prefersReducedMotion);
   const [library, setLibrary] = useState<WorldLibrary | null>(null);
   const inspectorWidth = usePanelLayout((s) => s.inspectorWidth);
-  const insets = insetsFor({ inspectorWidth }, window.innerWidth);
+  const legendCollapsed = usePanelLayout((s) => s.legendCollapsed);
+  const inspectorCollapsed = usePanelLayout((s) => s.inspectorCollapsed);
+  const insets = insetsFor({ inspectorWidth, legendCollapsed, inspectorCollapsed }, window.innerWidth);
 
   useEffect(() => {
     let cancelled = false;

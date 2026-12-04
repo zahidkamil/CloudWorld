@@ -29,19 +29,12 @@ export const ALL_WORLDS: readonly WorldCardInfo[] = [
     accent: '#fb923c',
     available: true,
   },
-  {
-    id: 'aqua-world',
-    name: 'Aqua World',
-    tagline: 'Glass domes and boardwalks beneath a sparkling sea',
-    blurb: 'Reef islands, waterfalls, and curious sea life',
-    accent: '#38bdf8',
-    available: false,
-  },
 ];
 
 /**
  * Every world. A new world made with the create-world workflow is added here, with a preview at
  * public/worlds/<id>/preview.webp. Worlds with `available: false` are shown as coming soon.
+ * (`worlds/aqua-world/` is an unbuilt example description and has no card.)
  */
 
 /** Worlds that can be entered today. */
