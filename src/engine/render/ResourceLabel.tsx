@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useState } from 'react';
 import { Vector3 } from 'three';
 import type { HighlightState } from '@/engine/graph/highlight';
-import { isLabelInRange } from './resourceLabelVisibility';
+import { isLabelInRange, isLinkedLabel } from './resourceLabelVisibility';
 
 interface ResourceLabelProps {
   x: number;
@@ -13,7 +13,10 @@ interface ResourceLabelProps {
   name: string;
   state: HighlightState;
   visible: boolean;
-  /** Hovered, selected or type-highlighted: shown from any distance and drawn above the other labels. */
+  /**
+   * Hovered, selected or type-highlighted: shown from any distance and drawn above the other labels. Dependency and
+   * peer labels are also shown from any distance, one layer below.
+   */
   priority: boolean;
   /** The explicit Labels HUD control. It reveals every resource as a compact label layer. */
   showLayer: boolean;
@@ -37,17 +40,20 @@ export function ResourceLabel({
   const camera = useThree((s) => s.camera);
   const position = useMemo(() => new Vector3(x, y, z), [x, y, z]);
   const [inRange, setInRange] = useState(true);
+  // Labels of resources linked to the selection stay visible at any distance, below the selected and hovered labels.
+  const linked = !priority && isLinkedLabel(state);
   useFrame(() => {
-    const next = isLabelInRange(priority, camera.position.distanceTo(position), showLayer);
+    const next = isLabelInRange(priority || linked, camera.position.distanceTo(position), showLayer);
     if (next !== inRange) setInRange(next);
   });
   if (!visible || !inRange) return null;
+  const variant = linked ? ' resource-label--linked' : showLayer && !priority ? ' resource-label--layer' : '';
   return (
     <Html
       position={[x, y, z]}
       center
-      zIndexRange={priority ? [8, 4] : [3, 0]}
-      className={`resource-label resource-label--${state}${showLayer && !priority ? ' resource-label--layer' : ''}`}
+      zIndexRange={priority ? [12, 9] : linked ? [8, 4] : [3, 0]}
+      className={`resource-label resource-label--${state}${variant}`}
       pointerEvents="none"
     >
       <span className="resource-label__type">{type}</span>
