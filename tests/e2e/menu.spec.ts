@@ -19,14 +19,15 @@ test.describe('Start menu @smoke', () => {
     await expect(page.getByLabel('Theme')).toHaveValue('haunted-world');
   });
 
-  test('the world screen marks the default and keeps the locked world locked', async ({ page }) => {
+  test('the world screen marks the default and offers only the built worlds', async ({ page }) => {
     await page.goto('./');
     await page
       .getByRole('navigation', { name: 'Main menu' })
       .getByRole('button', { name: /^World/ })
       .click();
     await expect(page.getByRole('button', { name: /^Modern City\./ })).toContainText('Default');
-    await expect(page.getByRole('button', { name: /^Aqua World\. Coming soon/ })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Haunted World\./ })).toBeEnabled();
+    await expect(page.getByText('Coming soon')).toHaveCount(0);
   });
 
   test('choosing a world starts it directly, with no mission picker and no Attack Path', async ({ page }) => {

@@ -2,48 +2,49 @@
 
 Source of truth for task status. Detailed subtasks live in `.kiro/specs/*/tasks.md`.
 
-| #   | Task                                                         | Status                      |
-| --- | ------------------------------------------------------------ | --------------------------- |
-| 1   | Executable project and Kiro source of truth                  | ✅ Done                     |
-| 2   | Terraform ingestion, topology resolution, graph inspector    | ✅ Done                     |
-| 3   | Multi-region 3D vertical slice and early Pages build         | ✅ Done (awaiting approval) |
-| 4   | Expanded AWS registry, legend, shared highlighting           | ✅ Done (awaiting approval) |
-| 5   | World library system and Modern City (Blender MCP models)    | ✅ Done (awaiting approval) |
-| 6   | Haunted World library (Blender MCP models)                   | ✅ Done (awaiting approval) |
-| 7   | Game interface and synchronized navigation                   | —                           |
-| 8   | Region/AZ variation and saved themes                         | —                           |
-| 9   | Defender rules (paused: Attack Path UI removed, engine kept) | —                           |
-| 10  | Guided Defender mission (paused) and Explorer polish         | —                           |
-| 11  | Aqua world, built with the `create-world` Kiro Workflow      | —                           |
-| 12  | Production validation, docs, deployment                      | —                           |
-| 13  | Create World with an LLM key (DEFERRED, likely out of scope) | —                           |
+| #   | Task                                                         | Status                         |
+| --- | ------------------------------------------------------------ | ------------------------------ |
+| 1   | Executable project and Kiro source of truth                  | ✅ Done                        |
+| 2   | Terraform ingestion, topology resolution, graph inspector    | ✅ Done                        |
+| 3   | Multi-region 3D vertical slice and early Pages build         | ✅ Done                        |
+| 4   | Expanded AWS registry, legend, shared highlighting           | ✅ Done                        |
+| 5   | World library system and Modern City (Blender MCP models)    | ✅ Done                        |
+| 6   | Haunted World library (Blender MCP models)                   | ✅ Done                        |
+| 7   | Game interface and synchronized navigation                   | —                              |
+| 8   | Region/AZ variation and saved themes                         | —                              |
+| 9   | Defender rules (paused: Attack Path UI removed, engine kept) | —                              |
+| 10  | Guided Defender mission (paused) and Explorer polish         | —                              |
+| 11  | Aqua world (card removed; instruction set kept as example)   | ⏸ Not built                    |
+| 12  | Production validation, docs, deployment                      | ✅ Live on Pages; README final |
+| 13  | Create World with an LLM key (DEFERRED, likely out of scope) | —                              |
 
 ## Globe and Living Worlds (new spec, approved November 14, 2026)
 
 Spec: `.kiro/specs/globe-and-living-worlds/`. Planet view from space, one AZ at a time, connections between AZs and regions, a sky and
 ambient life per world, constant-size labels, Attack Path removed from the UI. Each task ends in a visible result and waits for approval.
 
-| #   | Task                                                     | Status                      |
-| --- | -------------------------------------------------------- | --------------------------- |
-| G1  | Larger labels at a constant screen size                  | ✅ Done (awaiting approval) |
-| G2  | Remove Attack Path from the UI                           | ✅ Done (awaiting approval) |
-| G3  | Geography, land mask and globe maths (pure)              | ✅ Done (awaiting approval) |
-| G4  | World map: planet scene, per-world `globe` palette       | ✅ Done (awaiting approval) |
-| G5  | Ambient terrain and world fabric (fill the empty ground) | ✅ Done (awaiting approval) |
-| G6  | Cinematic connection focus and World-map arcs            | ✅ Done (awaiting approval) |
-| G7  | Selectable-resource identity and visual model legend     | ✅ Done (awaiting approval) |
-| G8  | Sky for every world                                      | ✅ Done                     |
-| G9  | Ambient life engine and City actors                      | ✅ Done                     |
-| G10 | Haunted actors and distinctness                          | ✅ Done (awaiting approval) |
-| G11 | Skill, template, validator and workflow                  | —                           |
-| G12 | Previews, docs and full verification                     | —                           |
+| #   | Task                                                     | Status  |
+| --- | -------------------------------------------------------- | ------- |
+| G1  | Larger labels at a constant screen size                  | ✅ Done |
+| G2  | Remove Attack Path from the UI                           | ✅ Done |
+| G3  | Geography, land mask and globe maths (pure)              | ✅ Done |
+| G4  | World map: planet scene, per-world `globe` palette       | ✅ Done |
+| G5  | Ambient terrain and world fabric (fill the empty ground) | ✅ Done |
+| G6  | Cinematic connection focus and World-map arcs            | ✅ Done |
+| G7  | Selectable-resource identity and visual model legend     | ✅ Done |
+| G8  | Sky for every world                                      | ✅ Done |
+| G9  | Ambient life engine and City actors                      | ✅ Done |
+| G10 | Haunted actors and distinctness                          | ✅ Done |
+| G11 | Skill, template, validator and workflow                  | —       |
+| G12 | Previews, docs and full verification                     | —       |
 
 Decisions: all Regions and AZs stay in one flat view (no one-AZ-at-a-time navigation); the globe is a World map toggle; one fixed sky per world (no required light/dark modes, `nightScene` stays optional); one shared land-mask planet shape with
 per-world palettes; actors are procedural instanced parts, with the engine shared and models owned by each world; Attack Path is hidden,
 and `engine/security` stays on disk.
 
 World instruction sets (`worlds/modern-city`, `haunted-world`, `aqua-world`), the `create-cloudworld-world` Skill,
-the `world-builder` agent and the `create-world` Kiro Workflow are written. Modern City and Haunted World are `built`; Aqua is built in Task 11.
+the `world-builder` agent and the `create-world` Kiro Workflow are written. Modern City and Haunted World are `built`. Aqua stays a `planned`
+example instruction set with no card in the app; new worlds come from the `create-world` workflow with a written prompt.
 
 ## Plan Changes View (new spec, approved December 3, 2026)
 
@@ -53,13 +54,14 @@ changes in colour. Built on the `plan-changes` branch, all tasks together at the
 
 | #   | Task                                                | Status                      |
 | --- | --------------------------------------------------- | --------------------------- |
-| C1  | Spec and both change samples                        | ✅ Done (awaiting approval) |
-| C2  | Changes dropdown and tinted 3D view                 | ✅ Done (awaiting approval) |
-| C3  | Safe field diff and inspector details               | ✅ Done (awaiting approval) |
-| C4  | Colours in the legend, inspector lists and labels   | ✅ Done (awaiting approval) |
-| C5  | Verification and documentation                      | ✅ Done (awaiting approval) |
-| C6  | Owner feedback: lighter tint, white replace, labels | ✅ Done (awaiting approval) |
-| C7  | Tint glow per environment (less in dark scenes)     | ✅ Done (awaiting approval) |
+| C1  | Spec and both change samples                        | ✅ Done                     |
+| C2  | Changes dropdown and tinted 3D view                 | ✅ Done                     |
+| C3  | Safe field diff and inspector details               | ✅ Done                     |
+| C4  | Colours in the legend, inspector lists and labels   | ✅ Done                     |
+| C5  | Verification and documentation                      | ✅ Done                     |
+| C6  | Owner feedback: lighter tint, white replace, labels | ✅ Done                     |
+| C7  | Tint glow per environment (less in dark scenes)     | ✅ Done                     |
+| C8  | Labels follow the Labels button; collapsible panels | ✅ Done (awaiting approval) |
 
 Decisions: plans still load by upload, paste or sample (no CLI or local server); redaction cannot be turned off;
 replacements are white and their own dropdown choice; the tint is a light wash that keeps each model's own colours;
@@ -81,7 +83,11 @@ are the original samples edited in Terraform's JSON plan format by `scripts/make
 - Dimmed and faded materials now draw in a single pass, so the Changes view (and selection focus) uses fewer draw calls
   than the normal world: 463 vs 494 for Multi-region changes in Modern City, 533 vs 568 in Haunted World.
 - Single-AZ changes (+2 ~5 -1 -/+1, 23 landmarks) and Multi-region changes (+3 ~5 -2 -/+1, 63 landmarks) are bundled.
-- 253 unit tests and 84 Playwright tests pass on Chromium, Firefox and WebKit.
+- C8: resource names follow the **Labels** button. With Labels off, only the hovered and selected resource are named.
+  With Labels on, a selection names its linked resources and the Changes view names its tinted resources; with no focus
+  every resource is named. Panel colours are unchanged. The Model legend and Infrastructure panel collapse to a tab.
+  The Aqua card is removed. The README is final.
+- 261 unit tests and 87 Playwright tests pass on Chromium, Firefox and WebKit.
 
 ## Cross-browser coverage
 
@@ -96,7 +102,7 @@ rule (open sensitive ports) are done. Attack paths across resources, more rules,
 Hooks added: visual review (Playwright MCP), Blender model review (Blender MCP), GLB validation on save. The `create-world` workflow now takes
 a plain description and deduces the world name.
 
-## Linked-resource labels (after G10, awaiting approval)
+## Linked-resource labels (after G10; since C8 shown with the Labels button)
 
 - Selecting a resource now also names every resource linked to it: direct dependencies get a cyan-bordered label and
   shared peers an amber dashed one, matching their connection lines. Linked labels are smaller than the selected label,
@@ -191,4 +197,3 @@ a plain description and deduces the world name.
 - Playwright MCP needs Google Chrome installed (`chrome` channel). Until then, screenshots use
   `scripts/capture.mjs` with Playwright's bundled Chromium.
 - `minimatch` is overridden to `^11.0.8` to clear GHSA-g3hv-75wg-m249 in typescript-eslint's dev dependency.
-- The world screen currently shows a placeholder diorama; Task 3 replaces it with the graph-driven world.

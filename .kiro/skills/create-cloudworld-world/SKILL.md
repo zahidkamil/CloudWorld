@@ -1,6 +1,6 @@
 ---
 name: create-cloudworld-world
-description: Create, extend, or validate a CloudWorld world (theme library). Use when asked to add a new world such as Aqua, to write or edit how AWS resources look in a world, to build a world's Blender models from a reference image, or to validate worlds/<id>/ libraries.
+description: Create, extend, or validate a CloudWorld world (theme library). Use when asked to add a new world from a written description (an image is optional), to write or edit how AWS resources look in a world, to build a world's Blender models, or to validate worlds/<id>/ libraries.
 ---
 
 # Create a CloudWorld world
@@ -9,9 +9,10 @@ A world is an instruction-set library in `worlds/<world-id>/` plus generated ass
 `public/worlds/<world-id>/`. The renderer is world-agnostic: it reads `library.json`. Adding a world
 never needs renderer code changes.
 
-Read `worlds/README.md` for the folder layout and the entry format. Existing examples:
-`worlds/modern-city/` (`docs/images/City-Theme.jpeg`), `worlds/haunted-world/`
-(`docs/images/Haunted-Theme.jpeg`) and `worlds/aqua-world/` (`docs/images/Aqua-Theme.png`).
+Read `worlds/README.md` for the folder layout and the entry format. Built examples:
+`worlds/modern-city/` (`docs/images/City-Theme.jpeg`) and `worlds/haunted-world/`
+(`docs/images/Haunted-Theme.jpeg`). `worlds/aqua-world/` is an unbuilt instruction set (`status: planned`, no card in
+the app) that shows what the concept step writes.
 
 ## Running it as a Kiro Workflow
 
@@ -23,7 +24,8 @@ Inputs are just two:
 
 - `description`: one or many sentences describing the world, for example "A cozy mushroom village under giant glowing toadstools,
   with lantern-lit paths and a misty forest floor."
-- `referenceImage`: a file name inside `docs/images/`, or `none`. An image is optional.
+- `referenceImage`: a file name inside `docs/images/`, or `none` (an empty value also means no image). An image is
+  optional: the description alone is enough.
 
 The first step deduces the world name and id from the description (a name in the description wins), writes the instruction set, and
 pauses so the user can review `worlds/<id>/resources.md`. The next steps build models, integrate the world, then run the inspection

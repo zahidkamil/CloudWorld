@@ -45,3 +45,9 @@ then commit and push.
   - [x] C7.3 `validate:worlds` fails a dark scene (background luminance below 0.05) above 0.12; skill, template,
         world README, both `world.md` files and the `create-world` workflow tell new worlds to set it for their light
   - _Requirements: R3.2_
+- [x] C8. Labels follow the Labels button; collapsible panels
+  - [x] C8.1 Pure `shouldShowResourceLabel(..., changed, focusActive)`: hover and selection always; everything else only
+        with Labels on, narrowed to the resources in focus while a selection or the Changes view is active (tests)
+  - [x] C8.2 Model legend and Infrastructure panel collapse to a tab; the camera frames the freed space
+  - [x] C8.3 Aqua card removed (instruction set kept); `create-world` runs from a prompt alone; final README
+  - _Requirements: R3.5_

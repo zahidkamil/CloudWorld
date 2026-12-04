@@ -61,7 +61,7 @@ In Kiro chat, either type `/workflow-run` and select **create-world**, or ask:
 The workflow has two inputs:
 
 - `description`: one or many sentences. A name in the description wins; otherwise the workflow deduces a 1–3 word name and kebab-case id.
-- `referenceImage`: a file inside `docs/images/`, or `none`.
+- `referenceImage`: a file inside `docs/images/`, or `none`. It is optional; the description alone is enough.
 
 ### What happens
 
@@ -81,8 +81,8 @@ all committed `public/worlds/<id>/` models to Pages. The manual recipe is `.kiro
 
 ## Existing worlds
 
-| World           | Status  | Look                                                                    | Reference image                  |
-| --------------- | ------- | ----------------------------------------------------------------------- | -------------------------------- |
-| `modern-city`   | built   | Los Angeles downtown: stucco low-rises to supertalls, palms, taco carts | `docs/images/City-Theme.jpeg`    |
-| `haunted-world` | built   | Vampire estate: cottages to Dracula's castle, crypts, cauldrons         | `docs/images/Haunted-Theme.jpeg` |
-| `aqua-world`    | planned | Undersea research domes (built via the workflow in Task 11)             | `docs/images/Aqua-Theme.png`     |
+| World           | Status  | Look                                                                                   | Reference image                  |
+| --------------- | ------- | -------------------------------------------------------------------------------------- | -------------------------------- |
+| `modern-city`   | built   | Los Angeles downtown: stucco low-rises to supertalls, palms, taco carts                | `docs/images/City-Theme.jpeg`    |
+| `haunted-world` | built   | Vampire estate: cottages to Dracula's castle, crypts, cauldrons                        | `docs/images/Haunted-Theme.jpeg` |
+| `aqua-world`    | planned | Undersea research domes. An example instruction set, not built and not shown as a card | `docs/images/Aqua-Theme.png`     |

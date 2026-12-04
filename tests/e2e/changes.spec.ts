@@ -30,9 +30,13 @@ test.describe('Changes view @smoke', () => {
     await expect(canvas).toHaveAttribute('data-change-tints', 'create:2,update:5,delete:1,replace:1');
     // Unchanged resources fade exactly like they do while something is selected.
     await expect(canvas).toHaveAttribute('data-highlights', 'dim:14,none:9');
-    // Every tinted resource is named, with its Terraform symbol and change colour.
+    // Names follow the Labels button: none while it is off.
     const changedLabels = page.locator('.resource-label--changed');
+    await expect(page.locator('.resource-label')).toHaveCount(0);
+    // With Labels on, only the tinted resources are named, with their Terraform symbol and change colour.
+    await page.getByRole('button', { name: 'Labels' }).click();
     await expect(changedLabels).toHaveCount(9);
+    await expect(page.locator('.resource-label')).toHaveCount(9);
     await changes.selectOption('create');
     await expect(canvas).toHaveAttribute('data-change-tints', 'create:2');
     await expect(changedLabels).toHaveCount(2);

@@ -9,6 +9,7 @@ import {
 } from '@/engine/graph/changes';
 import type { InfrastructureGraph } from '@/engine/graph/types';
 import { groupByType } from '@/engine/graph/typeGroups';
+import { usePanelLayout } from './panelLayout';
 import {
   loadWorldLibrary,
   resolveLibraryModel,
@@ -91,10 +92,36 @@ export function ModelLegend({
     [graph, library, themeId, changeFilter],
   );
   const changesOn = changeFilter !== 'off';
+  const collapsed = usePanelLayout((s) => s.legendCollapsed);
+  const toggle = usePanelLayout((s) => s.toggleLegend);
   if (!graph || !library || data.length === 0) return null;
+  if (collapsed) {
+    return (
+      <button
+        type="button"
+        className="panel-tab panel-tab--left"
+        aria-expanded="false"
+        aria-label="Expand the left panel"
+        title="Show the model legend"
+        onClick={toggle}
+      >
+        <span aria-hidden="true">›</span> Model legend
+      </button>
+    );
+  }
   return (
     <aside className="model-legend" aria-label="AWS model legend">
       <header>
+        <button
+          type="button"
+          className="panel-collapse"
+          aria-expanded="true"
+          aria-label="Collapse the left panel"
+          title="Hide the model legend"
+          onClick={toggle}
+        >
+          <span aria-hidden="true">‹</span>
+        </button>
         <span className="model-legend__kicker">Selectable resources</span>
         <h3>Model legend</h3>
         <p>

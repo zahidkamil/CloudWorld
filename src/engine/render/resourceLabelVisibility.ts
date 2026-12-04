@@ -24,8 +24,10 @@ export function isLinkedLabel(state: HighlightState): boolean {
 }
 
 /**
- * Selected, hovered and linked resources are named even when the all-label layer is off, and so is every resource
- * the Changes view tints (`changed`).
+ * Hovered, selected and type-highlighted resources are always named. Every other label belongs to the Labels button:
+ * with nothing in focus it names every resource; while a resource is selected or the Changes view is on
+ * (`focusActive`), it names only the resources in focus: those linked to the selection and those the Changes view
+ * tints (`changed`).
  */
 export function shouldShowResourceLabel(
   state: HighlightState,
@@ -33,8 +35,11 @@ export function shouldShowResourceLabel(
   hoveredId: string | null,
   showLabels: boolean,
   changed = false,
+  focusActive = false,
 ): boolean {
-  return showLabels || changed || isPriorityLabel(state, resourceId, hoveredId) || isLinkedLabel(state);
+  if (isPriorityLabel(state, resourceId, hoveredId)) return true;
+  if (!showLabels) return false;
+  return !focusActive || changed || isLinkedLabel(state);
 }
 
 /**

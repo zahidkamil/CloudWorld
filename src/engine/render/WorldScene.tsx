@@ -144,6 +144,8 @@ export function WorldScene({
   const sceneryOpacity = focusActive ? 0.12 : 1;
   // Each world sets how strongly a changed model glows (`changeGlow` in its scene palette); dark scenes use less.
   const changeGlow = palette.changeGlow ?? CHANGE_TINT_GLOW;
+  // A selection or the Changes view narrows the Labels button to the resources in focus.
+  const labelFocus = Boolean(selectedId) || changeFocus;
   const streetOpacity = focusActive ? 0.24 : 1;
 
   return (
@@ -207,9 +209,16 @@ export function WorldScene({
         const state = highlights.states.get(p.id) ?? 'none';
         const change = changeTints.get(p.id);
         const tint = change ? CHANGE_COLOR[change] : undefined;
-        // A hovered dependency or peer keeps its relationship colour, but must still reveal its Type (name).
-        // Every resource the Changes view tints is named too.
-        const labelVisible = shouldShowResourceLabel(state, p.id, hoveredId, showLabels, Boolean(change));
+        // Hovered and selected resources are always named. Everything else follows the Labels button, which names
+        // only what is in focus (linked to the selection, or tinted by the Changes view) while there is a focus.
+        const labelVisible = shouldShowResourceLabel(
+          state,
+          p.id,
+          hoveredId,
+          showLabels,
+          Boolean(change),
+          labelFocus,
+        );
         return (
           <group key={p.id}>
             {p.model ? (

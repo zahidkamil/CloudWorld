@@ -39,8 +39,11 @@ bundled sample). There is no CLI and no local server.
 3. Every other resource and the scenery fade to the same transparency a selection uses.
 4. Selecting a resource keeps the tints. The selection beacon, relationship rings and lines, and linked labels work as
    before.
-5. Every resource the choice tints is labelled `Type (name)` from any distance, with Terraform's symbol (`+`, `~`, `-`,
-   `-/+`) and a border in the change colour. The labels go when the view is turned off.
+5. Resource names follow the HUD **Labels** button (owner decision, C8). With Labels off, only the hovered and the
+   selected resource are named. With Labels on and the Changes view on, only the tinted resources are named, with
+   Terraform's symbol (`+`, `~`, `-`, `-/+`) and a border in the change colour; with a selection, the selected resource
+   and its linked resources are named. The panel colours (legend counts, inspector names and field diffs) never depend
+   on Labels.
 6. The view adds no draw calls compared with the normal world.
 
 ### R4 Panels
