@@ -107,12 +107,12 @@ export default function WorldStage({ themeId, view }: { themeId: string; view: '
   const ambientActorCount = useMemo(() => {
     const actors = activeLibrary?.ambient?.actors;
     return actors
-      ? planAmbientActors(layout.districts, actors, lightingPreset).reduce(
+      ? planAmbientActors(layout.districts, actors, lightingPreset, layout.lots).reduce(
           (count, group) => count + group.routes.length,
           0,
         )
       : 0;
-  }, [activeLibrary?.ambient?.actors, layout.districts, lightingPreset]);
+  }, [activeLibrary?.ambient?.actors, layout.districts, layout.lots, lightingPreset]);
   const highlights = useMemo(
     () => (graph ? computeHighlights(graph, selectedId, hoveredId, selectedType) : NO_HIGHLIGHTS),
     [graph, selectedId, hoveredId, selectedType],

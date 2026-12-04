@@ -126,12 +126,19 @@ describe('world library', () => {
             speed: 0.4,
             scale: 0.35,
             when: 'always',
+            motion: 'stride',
+            wander: 0.2,
           },
         ],
       },
     });
     expect(parsed.props).toHaveLength(1);
-    expect(parsed.ambient?.actors[0]).toMatchObject({ kind: 'walker', placement: 'sidewalk' });
+    expect(parsed.ambient?.actors[0]).toMatchObject({
+      kind: 'walker',
+      placement: 'sidewalk',
+      motion: 'stride',
+      wander: 0.2,
+    });
     expect(parsed.streets?.treeStyle).toBe('palm');
     expect(parsed.globe).toMatchObject({ ocean: '#1133aa', spin: 0.02 });
     expect(() =>

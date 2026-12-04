@@ -81,8 +81,9 @@ fades out as the sky fades in.
   (the kit exports part-joined GLBs for actors).
 - Each part is one instanced mesh, animated on a shared clock (leg swing, wheel spin, wing flap, tail wiggle, sway).
 - Walkers loop sidewalks, vehicles loop traffic lanes, flyers orbit above districts, and swimmers loop in a water volume.
-- Per-world behaviour tables: speed, gait, density, wander. City people stride, pets trot and cars roll; Haunted zombies
-  shamble and bats flap erratically.
+- Per-world behaviour tables: speed, gait, density, wander. City people stride, pets trot and cars roll. Haunted
+  zombies and mummies shamble, Dracula floats, vampires stalk, Frankenstein's monster lumbers, skeletons skitter,
+  werewolves trot, bats flutter erratically and the witch glides.
 
 ## Connections
 
