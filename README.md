@@ -54,7 +54,7 @@ original and made in Blender through the Blender MCP.
 ## See what a plan changes
 
 <p align="center">
-  <img src="docs/assets/changes.png"
+  <img src="docs/images/changes.png"
        alt="Terraform 3D Visualizes"
        width="800">
 </p>
