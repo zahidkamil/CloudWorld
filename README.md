@@ -38,6 +38,12 @@ Workflow (see [Built with Kiro](#built-with-kiro)).
 Both worlds read the same graph. Switching worlds never changes the layout, the selection or the plan. Every model is
 original and made in Blender through the Blender MCP.
 
+<p align="center">
+  <img src="docs/images/dependencies.png"
+       alt="Terraform 3D Visualizes"
+       width="800">
+</p>
+
 ## Finding your way around
 
 - **Left: Model legend.** The exact model each AWS type uses in this world, with counts. Click a row to highlight every
