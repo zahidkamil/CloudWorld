@@ -8,7 +8,9 @@ infrastructure that already exists, and CloudWorld shows what Terraform will add
 
 **Demo Video:** https://github.com/user-attachments/assets/2b99bf8d-bfa1-4c96-98b8-c74da9af483d
 
-
+<p align="center">
+<img width="800" height="450" alt="IntroStartKiro-ezgif com-optimize" src="https://github.com/user-attachments/assets/dd1e1df7-1f44-4580-b16b-dc18979aef32" />
+</p>
 
 Everything runs in your browser. No AWS credentials, backend, account or install is needed, and your plan never leaves
 your machine.
