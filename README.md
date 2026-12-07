@@ -53,6 +53,12 @@ original and made in Blender through the Blender MCP.
 
 ## See what a plan changes
 
+<p align="center">
+  <img src="docs/assets/changes.png"
+       alt="Terraform 3D Visualizes"
+       width="800">
+</p>
+
 A plan of infrastructure that already exists records what Terraform will do to each resource. Pick a choice in the
 **Changes** dropdown in the top bar:
 
